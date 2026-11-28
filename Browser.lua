@@ -2064,6 +2064,17 @@ function ns.RefreshBrowser()
         return
     end
     frame.previewPane:Hide()
+    -- Bosses tab: TL;DR of each boss fight
+    if ns.char.listMode == "bosses" then
+        ns.UpdateListTabs("bosses", guide)
+        frame.listScroll:Hide()
+        frame.raidPane:Hide()
+        for _, h in pairs(frame.headers or {}) do h:Hide() end
+        countText:SetText("")
+        ns.ShowBossPage(frame.previewPane, guide)
+        frame.previewPane:Show()
+        return
+    end
     -- About tab: version, links, patch notes
     if ns.char.listMode == "about" then
         ns.UpdateListTabs("about", guide)
@@ -2507,6 +2518,7 @@ local LIST_TABS = {
     { mode = "consumables", text = "Consumables", tip = "Raid shopping list: flask, elixirs, food, weapon oil or stone and potions." },
     { mode = "raid",        text = "Raid Check",  tip = "Is your character ready to raid? Hit, defense, empty slots, enchants and your gear's stats against the BiS set." },
     { mode = "pet",         text = "Pet",         tip = "Hunters: which pet to bring to raids for your spec, and whether your current pet is the one.", hunter = true },
+    { mode = "bosses",      text = "Bosses",      tip = "Boss fights in a line or two each, to jog your memory before the pull. Bosses that drop your gear are marked." },
     { mode = "about",       text = "About",       tip = "Version, links and patch notes: what's new in each update." },
 }
 
@@ -2551,7 +2563,7 @@ function ns.UpdateListTabs(mode, guide)
     if not listTabs then return end
     local have = { ranked = true, bis = true, realistic = guide and guide.realistic ~= nil,
                    enchants = guide and guide.enchants ~= nil, consumables = guide and guide.consumables ~= nil,
-                   raid = true, pet = true, about = true }
+                   raid = true, pet = true, about = true, bosses = true }
     for i, info in ipairs(LIST_TABS) do
         local tab = listTabs[i]
         -- the Pet tab is only there for hunters; the shown tabs close up
@@ -3189,6 +3201,58 @@ function ns.ShowPreview(pane, p)
     if p.sources then add(" "); add(D .. p.sources .. "|r") end
     pane.text:SetText(table.concat(out, "\n"))
     pane.child:SetHeight((pane.text:GetStringHeight() or 400) + 20)
+end
+
+-- Bosses tab: each dungeon's bosses with a one- or two-line reminder of the
+-- fight. Bosses that drop an item on the spec's list are marked and listed
+-- first, and dungeons with your drops come first.
+function ns.ShowBossPage(pane, guide)
+    local w = math.max(300, (pane:GetWidth() or 640) - 60)
+    pane.child:SetWidth(w)
+    pane.text:SetWidth(w)
+    local G, W, D, Y = "|cffffd100", "|cffffffff", "|cffaaaaaa", "|cff33ff33"
+    -- which bosses drop something on this spec's list
+    local drops = {}
+    if guide and ns.FindBoss then
+        for _, r in ipairs(ns.GetRankedRows(guide)) do
+            local boss = ns.FindBoss(r.source)
+            if boss then
+                local name = (C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(r.id)) or nil
+                drops[boss.name] = drops[boss.name] or {}
+                local label = (name or ("item " .. r.id)) .. (r.place and (" (" .. ns.PLACE_NAMES[r.place] .. ")") or "")
+                local dup = false
+                for _, x in ipairs(drops[boss.name]) do if x == label then dup = true end end
+                if not dup then table.insert(drops[boss.name], label) end
+            end
+        end
+    end
+    local order = {}
+    for i, d in ipairs(ns.DungeonOrder or {}) do
+        local mine = 0
+        for _, b in ipairs(ns.BossTips[d] or {}) do if drops[b[1]] then mine = mine + 1 end end
+        table.insert(order, { name = d, mine = mine, i = i })
+    end
+    table.sort(order, function(a, b)
+        if (a.mine > 0) ~= (b.mine > 0) then return a.mine > 0 end
+        return a.i < b.i
+    end)
+    local out = {}
+    local function add(t) table.insert(out, t) end
+    add(G .. "Boss fights, the short version|r  " .. D .. "(" .. Y .. "*|r" .. D .. " = drops gear from your list)|r")
+    for _, d in ipairs(order) do
+        add(" ")
+        add(G .. d.name .. "|r" .. (d.mine > 0 and ("  " .. Y .. d.mine .. " with your gear|r") or ""))
+        for _, b in ipairs(ns.BossTips[d.name] or {}) do
+            local mine = drops[b[1]]
+            add((mine and (Y .. "* |r") or "   ") .. W .. b[1] .. "|r" .. (mine and ("  " .. Y .. "drops your " .. table.concat(mine, ", ") .. "|r") or ""))
+            for k = 2, #b do add("      " .. D .. b[k] .. "|r") end
+        end
+    end
+    add(" ")
+    add(D .. "Older dungeons use their Classic tactics; Forever may have changed some bosses. Blackmaw Hold and The Shaper's Terrace: from Forever dungeon guides.|r")
+    pane.text:SetText(table.concat(out, "\n"))
+    pane.child:SetHeight((pane.text:GetStringHeight() or 400) + 20)
+    if pane.scroll and pane.scroll.SetVerticalScroll then pane.scroll:SetVerticalScroll(0) end
 end
 
 -- About tab: what the addon is, version, links and the patch notes

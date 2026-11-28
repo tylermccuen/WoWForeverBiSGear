@@ -19,6 +19,7 @@ Data\Crafting.lua
 Data\DropRates.lua
 Data\Bosses.lua
 Data\Pets.lua
+Data\BossTips.lua
 Data\PlayerNotes.lua
 Data\PatchNotes.lua
 Data\Quests.lua
