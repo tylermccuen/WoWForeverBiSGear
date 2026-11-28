@@ -340,18 +340,19 @@ function ns.RunRaidCheck(cb)
                 local text, enchanted = ns.SlotEnchant(slot)
                 if enchanted then
                     line("pass", slot .. ": " .. (text or "enchanted"))
-                    table.insert(report.enchants, { slot = slot, ok = true, text = text or "enchanted" })
+                    table.insert(report.enchants, { slot = slot, ok = true, text = text or "enchanted",
+                        enchantID = row[2], source = row[3], note = row.note })
                 else
                     local bisName = itemNameOf(row[2]):gsub("^Enchant ", "")
                     local id = tonumber((equipped[inv] or ""):match("item:(%d+)"))
                     if id and firstIds[id] then
                         line("fail", slot .. ": ready to enchant  |cff999999(" .. bisName .. ")|r")
                         table.insert(report.enchants, { slot = slot, ok = false, ready = true,
-                            text = "ready: " .. bisName })
+                            text = "ready: " .. bisName, enchantID = row[2], source = row[3], note = row.note })
                     else
                         line("info", slot .. ": not enchanted, but an upgrade is coming  |cff999999(" .. bisName .. ")|r")
                         table.insert(report.enchants, { slot = slot, ok = false, ready = false,
-                            text = bisName .. " after your upgrade" })
+                            text = bisName .. " after your upgrade", enchantID = row[2], source = row[3], note = row.note })
                     end
                 end
             end
@@ -527,6 +528,36 @@ local function newBar(parent)
 end
 
 -- Widgets are created once per view and re-used; get(pool, i, make) returns the i-th
+-- Tooltip for an enchant: the enchant itself (what it does), its materials
+-- with how many you have, and where the recipe comes from
+function ns.EnchantTooltip(owner, e)
+    GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
+    if e.enchantID then GameTooltip:SetItemByID(e.enchantID) else GameTooltip:AddLine(e.slot or "") end
+    if e.note then GameTooltip:AddLine("Gives: " .. e.note, 0.2, 1, 0.2) end
+    local craft = e.enchantID and ns.Crafting and ns.Crafting[e.enchantID]
+    if craft and craft.mats and #craft.mats > 0 then
+        GameTooltip:AddLine(" ")
+        GameTooltip:AddLine("Materials", 1, 0.82, 0)
+        local count = (C_Item and C_Item.GetItemCount) or GetItemCount
+        for _, m in ipairs(craft.mats) do
+            local have = 0
+            if count then local ok, n = pcall(count, m[1], true); have = ok and tonumber(n) or 0 end
+            local r, g, b = 1, 0.4, 0.4
+            if have >= m[2] then r, g, b = 0.2, 1, 0.2 elseif have > 0 then r, g, b = 1, 0.82, 0 end
+            GameTooltip:AddDoubleLine(m[2] .. "x " .. m[3], "have " .. have, 1, 1, 1, r, g, b)
+        end
+    end
+    local from = (craft and craft.from) or e.source
+    if craft and craft.prof then
+        GameTooltip:AddLine(" ")
+        GameTooltip:AddLine(craft.prof .. (craft.skill and (" " .. craft.skill) or ""), 1, 0.82, 0)
+    end
+    if from then
+        GameTooltip:AddLine((craft and craft.recipe and (craft.recipe .. ": ") or "Get it from: ") .. (ns.AnnotateCost and ns.AnnotateCost(from) or from), 1, 1, 1, true)
+    end
+    GameTooltip:Show()
+end
+
 local function get(pool, i, make)
     if not pool[i] then pool[i] = make() end
     return pool[i]
@@ -651,9 +682,24 @@ local function render(view, report)
         local color = e.ok and "|cffaaaaaa" or e.ready and "|cff66ff66" or "|cff888888"
         fs:SetText(icon .. e.slot .. "  " .. color .. e.text .. "|r")
         fs:Show()
+        -- hover: what the enchant does, its materials (with how many you have)
+        -- and where to get the recipe
+        local hit = get(view.enchHits, i, function()
+            local h = CreateFrame("Frame", nil, c)
+            h:EnableMouse(true)
+            h:SetScript("OnEnter", function(self) if self.e then ns.EnchantTooltip(self, self.e) end end)
+            h:SetScript("OnLeave", function() GameTooltip:Hide() end)
+            return h
+        end)
+        hit.e = e
+        hit:ClearAllPoints()
+        hit:SetPoint("TOPLEFT", fs, "TOPLEFT", 0, 2)
+        hit:SetSize(colW, 18)
+        hit:Show()
         leftY = leftY - 18
     end
     for i = #ench + 1, #view.enchLines do view.enchLines[i]:Hide() end
+    for i = #ench + 1, #view.enchHits do view.enchHits[i]:Hide() end
 
     -- gear vs BiS
     if not wide then rightY = leftY - 10 end
@@ -763,6 +809,7 @@ function ns.CreateRaidView(parent, top, bottom, width)
     -- the summary line some code still writes to
     view.summary = b.title
 
+    view.enchHits = {}
     view.enchHead = view.child:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     view.gearHead = view.child:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     view.notes = view.child:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")

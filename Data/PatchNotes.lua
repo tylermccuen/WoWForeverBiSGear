@@ -3,6 +3,7 @@ local _, ns = ...
 -- Made by tools/gen_patchnotes.py from CHANGELOG.md. Don't edit by hand.
 ns.PatchNotes = {
     { version = [=[1.10.1]=], notes = {
+        [=[**Enchant details in the Raid Check:** hover an enchant in the Raid Check (the tab or the panel by the character window) to see what it does, its materials with how many you have, and where to get the recipe.]=],
         [=[**Finds more of your gear:** a quiver or ammo pouch you have equipped, and items in your bank's bags, now count as owned (open your bank once so the addon can see it).]=],
         [=[**Bosses tab:** raid boss fights in a line or two each, to jog your memory before the pull. Onyxia's Lair is there now (all three phases); Barrow Deeps and Hyjal Summit get their bosses once the raids open on December 9.]=],
         [=[**Item links in chat:** Shift-clicking an item in the addon now puts a fresh link from the game into chat, so the message sends (a link kept from earlier could be out of date, and chat refused to send it).]=],

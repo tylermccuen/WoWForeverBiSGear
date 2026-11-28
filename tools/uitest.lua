@@ -808,6 +808,18 @@ check("owned: equipped ammo pouch (newer bag slots) and bank bags", function()
   if pouch ~= "equipped" then error("equipped pouch: " .. tostring(pouch)) end
   if quiver ~= "bank" then error("bank quiver: " .. tostring(quiver)) end
 end)
+check("raid check: enchant hover shows materials and source", function()
+  local id
+  for k, c in pairs(ns.Crafting) do if c.mats and #c.mats > 0 and c.from then id = k break end end
+  local lines = {}
+  local saveAdd, saveDbl = GameTooltip.AddLine, GameTooltip.AddDoubleLine
+  GameTooltip.AddLine = function(_, t) table.insert(lines, tostring(t)) end
+  GameTooltip.AddDoubleLine = function(_, a, b) table.insert(lines, tostring(a) .. " | " .. tostring(b)) end
+  ns.EnchantTooltip(UIParent, { slot = "Neck", enchantID = id, note = "Agility +5" })
+  GameTooltip.AddLine, GameTooltip.AddDoubleLine = saveAdd, saveDbl
+  local all = table.concat(lines, "\n")
+  if not (all:find("Materials", 1, true) and all:find("have ", 1, true) and all:find("Gives: Agility +5", 1, true)) then error(all) end
+end)
 check("open settings + link popup", function() ns.OpenOptions(); ns.ShowLinkPopupForItem(15411) end)
 check("gear tab: 1st / 2nd / 3rd place", function()
   if not _G.ForeverBiSFrame:IsShown() then ns.ToggleBrowser() end
