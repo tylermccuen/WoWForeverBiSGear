@@ -780,20 +780,33 @@ check("shift-click puts a fresh link in chat", function()
   C_Item.GetItemInfo = saveInfo; IsModifiedClick = nil; ChatEdit_InsertLink = nil
   if not sentLink or not sentLink:find("[Thing]", 1, true) then error("used the old link: " .. tostring(sentLink)) end
 end)
-check("Bosses tab: TL;DR per boss, yours marked", function()
+check("Bosses tab: raid bosses only", function()
   ns.char.selectedClass, ns.char.selectedSpec, ns.char.listMode = "HUNTER", "Marksmanship", "bosses"
   local f = _G.ForeverBiSFrame
   if not f:IsShown() then ns.ToggleBrowser() end
   ns.RefreshBrowser()
   local text = f.previewPane.text:GetText() or ""
-  for _, want in ipairs({ "Blackmaw Behemoth", "Kill Clawbert first", "Baron Rivendare", "Darkmaster Gandling", "drops your" }) do
+  for _, want in ipairs({ "Onyxia's Lair", "Deep Breath", "Barrow Deeps", "Hyjal Summit" }) do
     if not text:find(want, 1, true) then error("missing: " .. want) end
   end
-  -- every boss the addon knows has a tip
-  local tipped = {}
-  for _, list in pairs(ns.BossTips) do for _, b in ipairs(list) do tipped[b[1]] = true end end
-  for name in pairs(ns.Bosses) do if not tipped[name] then error("no tip for " .. name) end end
+  if text:find("Baron Rivendare", 1, true) then error("dungeon bosses still listed") end
   ns.char.listMode = "ranked"; ns.RefreshBrowser()
+end)
+check("owned: equipped ammo pouch (newer bag slots) and bank bags", function()
+  local saveInv, saveNum, saveID = GetInventoryItemID, C_Container.GetContainerNumSlots, C_Container.GetContainerItemID
+  GetInventoryItemID = function(_, slot) if slot == 33 then return 2663 end end   -- Ribbly's Bandolier in a newer bag slot
+  C_Container.GetContainerNumSlots = function(bag) return bag == 7 and 1 or 0 end
+  C_Container.GetContainerItemID = function(bag) if bag == 7 then return 2662 end end -- Ribbly's Quiver in a bank bag
+  ns.char.bankItems = {}
+  ns.FireEvent("BANKFRAME_OPENED")
+  ns.RefreshOwned()
+  local pouch, quiver = ns.Owned[2663], ns.Owned[2662]
+  ns.FireEvent("BANKFRAME_CLOSED")
+  GetInventoryItemID, C_Container.GetContainerNumSlots, C_Container.GetContainerItemID = saveInv, saveNum, saveID
+  ns.char.bankItems = {}
+  ns.RefreshOwned()
+  if pouch ~= "equipped" then error("equipped pouch: " .. tostring(pouch)) end
+  if quiver ~= "bank" then error("bank quiver: " .. tostring(quiver)) end
 end)
 check("open settings + link popup", function() ns.OpenOptions(); ns.ShowLinkPopupForItem(15411) end)
 check("gear tab: 1st / 2nd / 3rd place", function()

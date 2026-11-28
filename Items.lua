@@ -609,7 +609,34 @@ local function bankBagIDs()
         end
     end
     if BANK_CONTAINER then add(BANK_CONTAINER) end
+    -- bank bags by number too, in case this client's list doesn't name them
+    -- (5-11 on older clients, 6-12 on newer); bags that don't exist have no slots
+    local first = (NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS or 4) + 1
+    for bag = first, first + (NUM_BANKBAGSLOTS or 7) - 1 do add(bag) end
+    add(-1)
     return ids
+end
+
+-- Item IDs of your equipped bags (where a quiver or ammo pouch goes). The bag
+-- slots are inventory slots 20-23 on older clients and 31-35 on newer ones;
+-- ask the game when it can tell us, else look at both.
+function ns.EquippedBagIDs()
+    local out, slots = {}, {}
+    if C_Container and C_Container.ContainerIDToInventoryID then
+        for bag = 1, (NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS or 4) do
+            local ok, inv = pcall(C_Container.ContainerIDToInventoryID, bag)
+            if ok and type(inv) == "number" then slots[inv] = true end
+        end
+    end
+    if not next(slots) then
+        for inv = 20, 23 do slots[inv] = true end
+        for inv = 31, 35 do slots[inv] = true end
+    end
+    for inv in pairs(slots) do
+        local ok, id = pcall(GetInventoryItemID, "player", inv)
+        if ok and id then table.insert(out, id) end
+    end
+    return out
 end
 
 local bankOpen = false
@@ -640,10 +667,13 @@ function ns.RefreshOwned()
         end
     end
 
-    -- 0 = ammo, 1-19 = gear, 20-23 = equipped bags (quiver / ammo pouch)
-    for invSlot = 0, 23 do
+    -- 0 = ammo, 1-19 = gear, then the equipped bags (quiver / ammo pouch)
+    for invSlot = 0, 19 do
         local ok, id = pcall(GetInventoryItemID, "player", invSlot)
         if ok and id and wanted(id) then now[id] = "equipped" end
+    end
+    for _, id in ipairs(ns.EquippedBagIDs()) do
+        if wanted(id) then now[id] = "equipped" end
     end
 
     -- nothing the guides care about moved: skip the redraw

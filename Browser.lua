@@ -2518,7 +2518,7 @@ local LIST_TABS = {
     { mode = "consumables", text = "Consumables", tip = "Raid shopping list: flask, elixirs, food, weapon oil or stone and potions." },
     { mode = "raid",        text = "Raid Check",  tip = "Is your character ready to raid? Hit, defense, empty slots, enchants and your gear's stats against the BiS set." },
     { mode = "pet",         text = "Pet",         tip = "Hunters: which pet to bring to raids for your spec, and whether your current pet is the one.", hunter = true },
-    { mode = "bosses",      text = "Bosses",      tip = "Boss fights in a line or two each, to jog your memory before the pull. Bosses that drop your gear are marked." },
+    { mode = "bosses",      text = "Bosses",      tip = "Raid boss fights in a line or two each, to jog your memory before the pull." },
     { mode = "about",       text = "About",       tip = "Version, links and patch notes: what's new in each update." },
 }
 
@@ -3203,9 +3203,8 @@ function ns.ShowPreview(pane, p)
     pane.child:SetHeight((pane.text:GetStringHeight() or 400) + 20)
 end
 
--- Bosses tab: each dungeon's bosses with a one- or two-line reminder of the
--- fight. Bosses that drop an item on the spec's list are marked and listed
--- first, and dungeons with your drops come first.
+-- Bosses tab: each raid's bosses with a one- or two-line reminder of the
+-- fight. Bosses that drop an item on the spec's list are marked.
 function ns.ShowBossPage(pane, guide)
     local w = math.max(300, (pane:GetWidth() or 640) - 60)
     pane.child:SetWidth(w)
@@ -3232,16 +3231,14 @@ function ns.ShowBossPage(pane, guide)
         for _, b in ipairs(ns.BossTips[d] or {}) do if drops[b[1]] then mine = mine + 1 end end
         table.insert(order, { name = d, mine = mine, i = i })
     end
-    table.sort(order, function(a, b)
-        if (a.mine > 0) ~= (b.mine > 0) then return a.mine > 0 end
-        return a.i < b.i
-    end)
+    table.sort(order, function(a, b) return a.i < b.i end)
     local out = {}
     local function add(t) table.insert(out, t) end
-    add(G .. "Boss fights, the short version|r  " .. D .. "(" .. Y .. "*|r" .. D .. " = drops gear from your list)|r")
+    add(G .. "Raid boss fights, the short version|r  " .. D .. "(" .. Y .. "*|r" .. D .. " = drops gear from your list)|r")
     for _, d in ipairs(order) do
         add(" ")
         add(G .. d.name .. "|r" .. (d.mine > 0 and ("  " .. Y .. d.mine .. " with your gear|r") or ""))
+        if ns.RaidInfo and ns.RaidInfo[d.name] then add(D .. ns.RaidInfo[d.name] .. "|r") end
         for _, b in ipairs(ns.BossTips[d.name] or {}) do
             local mine = drops[b[1]]
             add((mine and (Y .. "* |r") or "   ") .. W .. b[1] .. "|r" .. (mine and ("  " .. Y .. "drops your " .. table.concat(mine, ", ") .. "|r") or ""))
@@ -3249,7 +3246,7 @@ function ns.ShowBossPage(pane, guide)
         end
     end
     add(" ")
-    add(D .. "Older dungeons use their Classic tactics; Forever may have changed some bosses. Blackmaw Hold and The Shaper's Terrace: from Forever dungeon guides.|r")
+    add(D .. "Onyxia's Lair uses the Classic fight; Forever's version may differ. Barrow Deeps and Hyjal Summit tips will be added once the raids are out.|r")
     pane.text:SetText(table.concat(out, "\n"))
     pane.child:SetHeight((pane.text:GetStringHeight() or 400) + 20)
     if pane.scroll and pane.scroll.SetVerticalScroll then pane.scroll:SetVerticalScroll(0) end
