@@ -820,6 +820,23 @@ check("raid check: enchant hover shows materials and source", function()
   local all = table.concat(lines, "\n")
   if not (all:find("Materials", 1, true) and all:find("have ", 1, true) and all:find("Gives: Agility +5", 1, true)) then error(all) end
 end)
+check("Forever Campfire loads inside Best In Slot without touching its names", function()
+  local before = {}
+  for k, v in pairs(ns) do before[k] = v end
+  for line in io.lines("ForeverBestInSlot.toc") do
+    if line:match("^Campfire\\.*%.lua$") then
+      local path = line:gsub("\\", "/")
+      local chunk = assert(load(io.open(path):read("a"), "@" .. path, "t"))
+      chunk("ForeverBestInSlot", ns)
+    end
+  end
+  local cf = ns.Campfire
+  if not (cf and cf.guideOrder and #cf.guideOrder == 13) then error("Campfire guides missing") end
+  for k, v in pairs(before) do
+    if ns[k] ~= v then error("Campfire changed Best In Slot's ns." .. k) end
+  end
+  if not ns.OpenProfessions then error("no Professions switch") end
+end)
 check("open settings + link popup", function() ns.OpenOptions(); ns.ShowLinkPopupForItem(15411) end)
 check("gear tab: 1st / 2nd / 3rd place", function()
   if not _G.ForeverBiSFrame:IsShown() then ns.ToggleBrowser() end

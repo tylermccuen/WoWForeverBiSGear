@@ -84,6 +84,7 @@ Run the generators from the repo root, e.g. `python3 tools/data/gen_crafting.py`
 ## 3. Checks before every release
 - [ ] `texlua tools/validate.lua .` → 0 errors.
 - [ ] `texlua tools/uitest.lua` → no FAIL lines.
+- [ ] `texlua tools/campfire_test.lua .` → ALL PASSED.
 - [ ] Build a test zip and try it in game (or send it to the player to test).
 - [ ] Add a section at the top of `CHANGELOG.md` (this becomes the CurseForge release notes).
 - [ ] Run `python3 tools/gen_patchnotes.py` so the in-game About tab shows the same notes (`tools/uitest.lua` fails if you forget).
@@ -114,3 +115,11 @@ Run the generators from the repo root, e.g. `python3 tools/data/gen_crafting.py`
 - wowtbc.gg's per-spec page data (`page-data.json`) holds the exact gear and enchant IDs, including which Lesser Arcanum of Voracity stat each spec uses.
 - Item tooltips in Forever show hit on gear as a rating (10 = 1%); ranged-only hit ("hit with ranged weapons") isn't in the API's hit value, so the raid check reads it from gear tooltips.
 - WoW Forever has no Dungeon Journal: boss models come from `Data/Bosses.lua`.
+
+---
+
+## 7. Forever Campfire (profession guides), merged in 1.11.0
+- Lives in `Campfire/` with its own namespace (`root.Campfire`, set at the top of every Campfire file). Saved variables keep their names (`ForeverCampfireDB`, `ForeverCampfireCharDB`) so old progress carries over.
+- If the stand-alone ForeverCampfire addon is still enabled, the built-in copy switches itself off (`root.CampfireOff`).
+- Tests: `texlua tools/campfire_test.lua .` (about 105 checks) next to `tools/uitest.lua`.
+- Its data sources and upkeep are in the project doc "Forever Campfire - notes". The stand-alone repo (tylermccuen/Forever-Campfire) and CurseForge project 1829692 are no longer updated.

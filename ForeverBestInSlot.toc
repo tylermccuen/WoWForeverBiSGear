@@ -1,10 +1,10 @@
 ## Interface: 16001
 ## Title: Forever Best In Slot
-## Notes: Pre-raid Best-in-Slot browser and tooltips for World of Warcraft: Forever, with copy-paste item links.
+## Notes: Pre-raid Best-in-Slot gear, enchants, consumables and raid check for WoW Forever, plus step-by-step profession leveling guides (Forever Campfire).
 ## Author: Zaibrax
 ## Version: @project-version@
-## SavedVariables: ForeverBiSDB
-## SavedVariablesPerCharacter: ForeverBiSCharDB
+## SavedVariables: ForeverBiSDB, ForeverCampfireDB
+## SavedVariablesPerCharacter: ForeverBiSCharDB, ForeverCampfireCharDB
 ## IconTexture: Interface\Icons\INV_Misc_Book_09
 ## AddonCompartmentFunc: ForeverBiS_OnAddonCompartmentClick
 ## AddonCompartmentFuncOnEnter: ForeverBiS_OnAddonCompartmentEnter
@@ -34,3 +34,37 @@ Boss.lua
 Quests.lua
 Minimap.lua
 Options.lua
+
+# Forever Campfire: profession guides (its own namespace, see Campfire\Core.lua)
+Campfire\Core.lua
+Campfire\Data\Items.lua
+Campfire\Data\Cooking.lua
+Campfire\Data\Fishing.lua
+Campfire\Data\FishAndCook.lua
+Campfire\Data\Mining.lua
+Campfire\Data\Herbalism.lua
+Campfire\Data\Skinning.lua
+Campfire\Data\FirstAid.lua
+Campfire\Data\Alchemy.lua
+Campfire\Data\Blacksmithing.lua
+Campfire\Data\Enchanting.lua
+Campfire\Data\Engineering.lua
+Campfire\Data\Leatherworking.lua
+Campfire\Data\Tailoring.lua
+Campfire\Data\MapPins.lua
+Campfire\Data\CookingRecipes.lua
+Campfire\Data\RecipeSources.lua
+Campfire\Data\Camp.lua
+Campfire\Engine.lua
+Campfire\Catch.lua
+Campfire\Collection.lua
+Campfire\UI\StepText.lua
+Campfire\UI\Tree.lua
+Campfire\UI\Lists.lua
+Campfire\UI\Main.lua
+Campfire\UI\Tracker.lua
+Campfire\UI\Minimap.lua
+Campfire\UI\MiniGame.lua
+Campfire\UI\MapPins.lua
+Campfire\UI\Controller.lua
+Campfire\Hooks.lua

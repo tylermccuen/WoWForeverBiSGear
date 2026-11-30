@@ -2,6 +2,9 @@ local _, ns = ...
 
 -- Made by tools/gen_patchnotes.py from CHANGELOG.md. Don't edit by hand.
 ns.PatchNotes = {
+    { version = [=[1.11.0]=], notes = {
+        [=[**Forever Campfire is now part of Best In Slot:** the profession leveling guides (Cooking, Fishing, Mining, Herbalism, Skinning, First Aid and every crafting profession), with their map pins, camp tiers, Cooking recipe list, catch log and Sizzle!, come built in. Open them with the new **Professions** tab or `/fc`; the Campfire window's "Gear (BiS)" button brings you back. Your Campfire settings and progress carry over. If you still have the separate Forever Campfire addon, you can disable it: while it's enabled, Best In Slot leaves the guides to it.]=],
+    } },
     { version = [=[1.10.1]=], notes = {
         [=[**Enchant details in the Raid Check:** hover an enchant in the Raid Check (the tab or the panel by the character window) to see what it does, its materials with how many you have, and where to get the recipe.]=],
         [=[**Finds more of your gear:** a quiver or ammo pouch you have equipped, and items in your bank's bags, now count as owned (open your bank once so the addon can see it).]=],
