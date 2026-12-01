@@ -54,6 +54,7 @@ local DEFAULTS = {
   trackerScale = 1,
   minimap = { hide = true, angle = 200 },   -- Best In Slot's minimap button opens both
   minigame = true,       -- Sizzle! mini-game while crafting
+  professionPanel = true, -- mini guide beside the profession window
   minigameBest = 0,
 }
 

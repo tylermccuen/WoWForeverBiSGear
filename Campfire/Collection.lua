@@ -15,14 +15,19 @@ local function skillKeyForOpenWindow()
       end
     end
   end
-  if GetTradeSkillLine then
-    local name = GetTradeSkillLine()
+  local names = {}
+  if GetTradeSkillLine then table.insert(names, (GetTradeSkillLine())) end
+  -- Enchanting (and Beast Training) use the older craft window
+  if GetCraftDisplaySkillLine then table.insert(names, (GetCraftDisplaySkillLine())) end
+  for _, name in ipairs(names) do
     for key, s in pairs(ns.SKILLS) do
       if name == s.name or name == ns.SkillDisplayName(key) then return key end
     end
   end
   return nil
 end
+-- Which profession's window is open (a key of ns.SKILLS), or nil.
+ns.OpenProfessionKey = skillKeyForOpenWindow
 
 function ns.ScanKnownRecipes()
   local key = skillKeyForOpenWindow()

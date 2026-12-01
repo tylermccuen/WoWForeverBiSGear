@@ -605,6 +605,7 @@ SlashCmdList.FOREVERCAMPFIRE = function(msg)
     local step = key and ns.CurrentStep(ns.guides[key])
     if step and ns.ShowStepOnMap then ns.ShowStepOnMap(step) else ns.Print("No map pins for your current step.") end
   elseif msg == "pins" then ns.db.mapPins = not ns.db.mapPins; ns.Print("Map pins for your current step: " .. (ns.db.mapPins and "on" or "off")); if ns.RefreshMapPins then ns.RefreshMapPins() end
+  elseif msg == "panel" then if ns.ToggleProfessionPanel then ns.ToggleProfessionPanel() end
   elseif msg == "sizzle" or msg == "game" then if ns.ShowMiniGame then ns.ShowMiniGame() end
   elseif msg == "shop" then ns.ShowMain(); if ns.ToggleShop then ns.ToggleShop(true) end
   elseif msg == "mem" or msg == "memory" then
@@ -621,6 +622,6 @@ SlashCmdList.FOREVERCAMPFIRE = function(msg)
     ns.Print("Reset recipe choices and window positions. /reload to re-center windows.")
     ns.RequestRefresh()
   else
-    ns.Print("/fc — open guide | cooking | fishing | both | mining | herbalism | skinning | shop | map | pins | catches | sizzle | tracker | lock | minimap | mem | reset")
+    ns.Print("/fc — open guide | cooking | fishing | both | mining | herbalism | skinning | shop | map | pins | catches | sizzle | panel | tracker | lock | minimap | mem | reset")
   end
 end

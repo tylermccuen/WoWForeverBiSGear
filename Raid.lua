@@ -904,6 +904,7 @@ local function rightOverhang(char)
     end
     return math.max(0, far - edge)
 end
+ns.RightOverhang = rightOverhang
 ns.CharacterOverhang = function() return CharacterFrame and rightOverhang(CharacterFrame) or 0 end
 
 local function placePanel(char)

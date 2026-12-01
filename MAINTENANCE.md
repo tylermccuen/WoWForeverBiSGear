@@ -121,5 +121,6 @@ Run the generators from the repo root, e.g. `python3 tools/data/gen_crafting.py`
 ## 7. Forever Campfire (profession guides), merged in 1.11.0
 - Lives in `Campfire/` with its own namespace (`root.Campfire`, set at the top of every Campfire file). Saved variables keep their names (`ForeverCampfireDB`, `ForeverCampfireCharDB`) so old progress carries over.
 - If the stand-alone ForeverCampfire addon is still enabled, the built-in copy switches itself off (`root.CampfireOff`).
+- The mini guide beside the profession window is `Campfire/UI/ProfessionPanel.lua`. It finds the open profession with `ns.OpenProfessionKey()` (Collection.lua) and sits past any side buttons using `RightOverhang` from Raid.lua. Setting: `professionPanel`; `/fc panel` toggles it.
 - Tests: `texlua tools/campfire_test.lua .` (about 105 checks) next to `tools/uitest.lua`.
 - Its data sources and upkeep are in the project doc "Forever Campfire - notes". The stand-alone repo (tylermccuen/Forever-Campfire) and CurseForge project 1829692 are no longer updated.

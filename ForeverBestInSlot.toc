@@ -65,6 +65,7 @@ Campfire\UI\Main.lua
 Campfire\UI\Tracker.lua
 Campfire\UI\Minimap.lua
 Campfire\UI\MiniGame.lua
+Campfire\UI\ProfessionPanel.lua
 Campfire\UI\MapPins.lua
 Campfire\UI\Controller.lua
 Campfire\Hooks.lua

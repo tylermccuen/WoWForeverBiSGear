@@ -514,6 +514,45 @@ do
 end
 C_TradeSkillUI = nil
 
+do -- profession mini guide beside the profession window
+  local savedProfs = S.profs
+  S.profs = { cooking = { 120, 150 }, enchanting = { 40, 75 } }
+  ns.Refresh()
+  local ev = ns.professionPanelEvents
+  local fire = ev.scripts.OnEvent
+  ns.db.professionPanel = true
+  TradeSkillFrame = mock(); TradeSkillFrame:Show()
+  GetTradeSkillLine = function() return "Cooking" end
+  fire(ev, "TRADE_SKILL_SHOW")
+  local p = ns.ProfessionPanelFrame()
+  check(ns.ProfessionPanelShown() and p.guideKey == "cooking", "opening Cooking shows the mini guide for Cooking")
+  check(p.step.text and p.step.text:find(ns.CurrentStep(ns.guides.cooking).title, 1, true), "mini guide shows the current step")
+  check(p.now.text and p.now.text ~= "", "mini guide says what to craft now")
+  check(p.mats.text and p.mats.text:find("/"), "mini guide lists materials as have/need")
+  fire(ev, "TRADE_SKILL_CLOSE"); TradeSkillFrame:Hide()
+  check(not ns.ProfessionPanelShown(), "closing the profession window hides the mini guide")
+  GetTradeSkillLine = nil
+  CraftFrame = mock(); CraftFrame:Show()
+  GetCraftDisplaySkillLine = function() return "Enchanting" end
+  fire(ev, "CRAFT_SHOW")
+  check(ns.ProfessionPanelShown() and p.guideKey == "enchanting", "Enchanting's craft window shows the Enchanting guide")
+  fire(ev, "CRAFT_CLOSE")
+  SlashCmdList.FOREVERCAMPFIRE("panel")
+  check(ns.db.professionPanel == false, "/fc panel turns the mini guide off")
+  fire(ev, "CRAFT_SHOW")
+  check(not ns.ProfessionPanelShown(), "mini guide stays hidden when turned off")
+  SlashCmdList.FOREVERCAMPFIRE("panel")
+  check(ns.db.professionPanel == true and ns.ProfessionPanelShown(), "/fc panel turns it back on beside the open window")
+  fire(ev, "CRAFT_CLOSE"); CraftFrame:Hide()
+  GetCraftDisplaySkillLine = function() return "Beast Training" end
+  CraftFrame:Show(); fire(ev, "CRAFT_SHOW")
+  check(not ns.ProfessionPanelShown(), "no mini guide for windows without a guide (Beast Training)")
+  CraftFrame:Hide(); fire(ev, "CRAFT_CLOSE")
+  GetCraftDisplaySkillLine = nil; TradeSkillFrame = nil; CraftFrame = nil
+  S.profs = savedProfs
+  ns.Refresh()
+end
+
 -- Scenario 11: UI builds and updates without errors
 for _, k in ipairs(ns.guideOrder) do ns.ShowMain(k) end; ns.ToggleShop(true); ns.UpdateTracker()
 ns.ShowMiniGame()

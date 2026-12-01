@@ -209,6 +209,7 @@ function ns.InitUI()
   hookTooltips()
   if ns.InitMinimap then ns.InitMinimap() end
   if ns.InitMiniGame then ns.InitMiniGame() end
+  if ns.InitProfessionPanel then ns.InitProfessionPanel() end
   if ns.InitMapPins then pcall(ns.InitMapPins) end
   ns.RequestRefresh()
 end
