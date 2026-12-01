@@ -72,7 +72,7 @@ local function tooltipLines(tt, id, name)
       else
         txt = label .. ": you'll catch these here"
       end
-      if shown == 0 then tt:AddLine("|TInterface\\Icons\\Spell_Fire_Fire:12|t " .. C.gold .. "Forever Campfire" .. C.r) end
+      if shown == 0 then tt:AddLine("|TInterface\\Icons\\Spell_Fire_Fire:12|t " .. C.gold .. "Profession guide" .. C.r) end
       tt:AddLine("  " .. txt, 1, 1, 1)
       shown = shown + 1
       seen[step] = true

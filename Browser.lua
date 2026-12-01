@@ -2519,7 +2519,7 @@ local LIST_TABS = {
     { mode = "raid",        text = "Raid Check",  tip = "Is your character ready to raid? Hit, defense, empty slots, enchants and your gear's stats against the BiS set." },
     { mode = "pet",         text = "Pet",         tip = "Hunters: which pet to bring to raids for your spec, and whether your current pet is the one.", hunter = true },
     { mode = "bosses",      text = "Bosses",      tip = "Raid boss fights in a line or two each, to jog your memory before the pull." },
-    { mode = "professions", text = "Professions", tip = "Forever Campfire: step-by-step leveling guides for every profession, with your skill, map pins and the camp.", action = true },
+    { mode = "professions", text = "Professions", tip = "Step-by-step leveling guides for every profession, with your skill, map pins and the camp.", action = true },
     { mode = "about",       text = "About",       tip = "Version, links and patch notes: what's new in each update." },
 }
 
@@ -3288,14 +3288,14 @@ function ns.ShowAboutPage(pane)
     local out = {}
     local function add(s) table.insert(out, s) end
     add(G .. "Forever Best In Slot|r  " .. D .. "version " .. version .. "|r")
-    add("Pre-raid best-in-slot gear, enchants, consumables and a raid check for every spec in WoW Forever, plus Forever Campfire's step-by-step leveling guides for every profession (the Professions tab).")
+    add("Pre-raid best-in-slot gear, enchants, consumables and a raid check for every spec in WoW Forever, plus step-by-step leveling guides for every profession (the Professions tab).")
     add(" ")
     add(D .. "Made by|r " .. W .. "Zaibrax|r")
     add(D .. "Download and comments:|r CurseForge, \"WoW Forever BiS Gear\"")
     add(D .. "Report a wrong item:|r leave a comment on the CurseForge page")
     add(D .. "Commands:|r " .. G .. "/bis|r opens this window,  " .. G .. "/bis raid|r the raid check,  "
         .. G .. "/bis spec|r what the game says your spec is,  " .. G .. "/bis holiday|r the holiday theme,  "
-        .. G .. "/bis reset|r window size and position,  " .. G .. "/fc|r profession guides (Forever Campfire)")
+        .. G .. "/bis reset|r window size and position,  " .. G .. "/fc|r profession guides")
     add(" ")
     add(G .. "Patch notes|r  " .. D .. "(the short version; full notes on CurseForge)|r")
     local shown = 0
@@ -3513,11 +3513,11 @@ function ns.ResetWindow()
     ns.Print("Window size and position reset.")
 end
 
--- Professions: switch to the Campfire window in the same spot
+-- Professions: switch to the profession guide window in the same spot
 function ns.OpenProfessions()
     local cf = ns.Campfire
     if not (cf and cf.ShowMain) then
-        ns.Print(ns.CampfireOff and "The separate Forever Campfire addon is enabled; open it with /fc (you can disable it now, it's part of Best In Slot)."
+        ns.Print(ns.CampfireOff and "An older separate copy of the profession guides is still enabled. Disable it in your AddOns list and /reload to use the built-in guides."
             or "Profession guides aren't loaded.")
         return
     end

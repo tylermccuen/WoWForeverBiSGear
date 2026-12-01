@@ -2,8 +2,12 @@ local _, ns = ...
 
 -- Made by tools/gen_patchnotes.py from CHANGELOG.md. Don't edit by hand.
 ns.PatchNotes = {
+    { version = [=[1.11.1]=], notes = {
+        [=[**Inspecting someone else's profession:** looking at another player's (or a guild member's) profession window no longer opens your profession mini guide, and their recipes are no longer counted as yours in the Recipes list.]=],
+        [=[**One addon, one name:** the profession guides now go by "Profession Guides" everywhere (window title, tracker, tooltips, chat messages and the Keybindings menu), so nothing refers to the old separate addon. `/fc` still opens them.]=],
+    } },
     { version = [=[1.11.0]=], notes = {
-        [=[**Forever Campfire is now part of Best In Slot:** the profession leveling guides (Cooking, Fishing, Mining, Herbalism, Skinning, First Aid and every crafting profession), with their map pins, camp tiers, Cooking recipe list, catch log and Sizzle!, come built in. Open them with the new **Professions** tab or `/fc`; the Campfire window's "Gear (BiS)" button brings you back. Your Campfire settings and progress carry over. If you still have the separate Forever Campfire addon, you can disable it: while it's enabled, Best In Slot leaves the guides to it.]=],
+        [=[**Profession guides built in:** step-by-step leveling guides for Cooking, Fishing, Mining, Herbalism, Skinning, First Aid and every crafting profession, with map pins, camp tiers, the Cooking recipe list, a catch log and Sizzle!. Open them with the new **Professions** tab or `/fc`; the guide window's "Gear (BiS)" button brings you back. If you used the older separate profession guide addon, your settings and progress carry over; disable that addon, since while it's enabled Best In Slot leaves the guides to it.]=],
         [=[**Mini guide beside your profession window:** open a profession (Cooking, Enchanting, Tailoring and the rest) and a small panel appears next to it, like the Raid Check beside the character window. It shows your skill, the step you're on, what to craft now, each material with how many you have and need, and what comes next. An "Other recipe" button switches between recipes when a step has more than one, and "Full guide" opens the whole guide. Close it with its X or the "Craft panel" box, and bring it back with `/fc panel`.]=],
     } },
     { version = [=[1.10.1]=], notes = {

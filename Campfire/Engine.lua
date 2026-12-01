@@ -1,4 +1,4 @@
--- Forever Campfire: skill detection, step progress, alerts, events.
+-- Profession guides: skill detection, step progress, alerts, events.
 local ADDON, root = ...
 local ns = root.Campfire or {}
 root.Campfire = ns
@@ -584,7 +584,6 @@ end)
 -- Slash commands
 ---------------------------------------------------------------------------
 SLASH_FOREVERCAMPFIRE1 = "/fc"
-SLASH_FOREVERCAMPFIRE2 = "/campfire"
 SlashCmdList.FOREVERCAMPFIRE = function(msg)
   msg = (msg or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
   if msg == "" then ns.ToggleMain()

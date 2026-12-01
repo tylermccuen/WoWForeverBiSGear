@@ -423,7 +423,7 @@ do
     end
   end)
   check(ok, "every key binding runs without errors")
-  check(BINDING_HEADER_FORECAMP == "Forever Campfire" and BINDING_NAME_FORECAMP_NEXTSTEP, "key bindings have names in the Keybindings menu")
+  check(BINDING_HEADER_FORECAMP == "Forever Best In Slot: Professions" and BINDING_NAME_FORECAMP_NEXTSTEP, "key bindings have names in the Keybindings menu")
 end
 do
   local missing = {}
@@ -531,6 +531,25 @@ do -- profession mini guide beside the profession window
   check(p.mats.text and p.mats.text:find("/"), "mini guide lists materials as have/need")
   fire(ev, "TRADE_SKILL_CLOSE"); TradeSkillFrame:Hide()
   check(not ns.ProfessionPanelShown(), "closing the profession window hides the mini guide")
+  -- inspecting another player's Cooking: no mini guide, and their recipes aren't saved as yours
+  local before = ns.char.known and ns.char.known.cooking
+  C_TradeSkillUI = { IsTradeSkillLinked = function() return true, "Someone" end,
+    GetAllRecipeIDs = function() return { 1, 2, 3 } end,
+    GetRecipeInfo = function(id) return { learned = true, name = "Their Recipe " .. id } end }
+  TradeSkillFrame:Show(); fire(ev, "TRADE_SKILL_SHOW")
+  check(not ns.ProfessionPanelShown(), "no mini guide when inspecting another player's profession")
+  ns.ScanKnownRecipes()
+  local after = ns.char.known and ns.char.known.cooking
+  check(after == before, "another player's recipes aren't saved as yours")
+  -- switching from their window to yours shows it again
+  C_TradeSkillUI = { IsTradeSkillLinked = function() return false end }
+  fire(ev, "TRADE_SKILL_DATA_SOURCE_CHANGED")
+  check(ns.ProfessionPanelShown(), "back to your own profession shows the mini guide again")
+  C_TradeSkillUI = { IsTradeSkillGuild = function() return true end }
+  fire(ev, "TRADE_SKILL_DATA_SOURCE_CHANGED")
+  check(not ns.ProfessionPanelShown(), "no mini guide for a guild member's profession list")
+  C_TradeSkillUI = nil
+  fire(ev, "TRADE_SKILL_CLOSE"); TradeSkillFrame:Hide()
   GetTradeSkillLine = nil
   CraftFrame = mock(); CraftFrame:Show()
   GetCraftDisplaySkillLine = function() return "Enchanting" end

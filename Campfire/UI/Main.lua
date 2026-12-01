@@ -494,7 +494,7 @@ local function build()
     GameTooltip:Show()
   end)
   gear:SetScript("OnLeave", function() GameTooltip:Hide() end)
-  title:SetText("|TInterface\\Icons\\Spell_Fire_Fire:18|t Forever Campfire")
+  title:SetText("|TInterface\\Icons\\Spell_Fire_Fire:18|t Profession Guides")
 
   local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
   close:SetPoint("TOPRIGHT", -4, -4)

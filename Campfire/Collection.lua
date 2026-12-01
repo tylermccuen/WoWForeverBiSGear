@@ -29,7 +29,26 @@ end
 -- Which profession's window is open (a key of ns.SKILLS), or nil.
 ns.OpenProfessionKey = skillKeyForOpenWindow
 
+-- True when the open profession window shows someone else's recipes: another
+-- player's profession (inspect or a chat link), a guild member's, or an NPC
+-- crafter's. Then it isn't yours, so the addon leaves it alone.
+function ns.ViewingOthersProfession()
+  local api = C_TradeSkillUI or {}
+  local checks = { api.IsTradeSkillLinked, api.IsTradeSkillGuild, api.IsNPCCrafting,
+                  rawget(_G, "IsTradeSkillLinked"), rawget(_G, "IsTradeSkillGuild") }
+  for i = 1, 5 do   -- not ipairs: missing functions leave gaps
+    local fn = checks[i]
+    if fn then
+      local ok, yes = pcall(fn)
+      if ok and yes then return true end
+    end
+  end
+  return false
+end
+
 function ns.ScanKnownRecipes()
+  -- someone else's window would list their recipes as yours
+  if ns.ViewingOthersProfession() then return end
   local key = skillKeyForOpenWindow()
   if not key then return end
   local known, n = {}, 0

@@ -199,6 +199,8 @@ end
 -- Show beside the open profession window, for a profession that has a guide.
 function ns.ShowProfessionPanel(skillKey)
   if not ns.db then return end
+  -- inspecting another player's (or a guild member's) profession: not your guide
+  if ns.ViewingOthersProfession and ns.ViewingOthersProfession() then ns.HideProfessionPanel() return end
   openKey = skillKey or (ns.OpenProfessionKey and ns.OpenProfessionKey())
   local key = guideFor(openKey)
   if not key then if p then p:Hide() end return end

@@ -8,7 +8,7 @@
     <Binding name="FOREVERBIS_RESET" category="ADDONS">
         if ForeverBiS_Reset then ForeverBiS_Reset() end
     </Binding>
-    <!-- Forever Campfire (profession guides) -->
+    <!-- Profession guides -->
   <Binding name="FORECAMP_TOGGLE" header="FORECAMP" category="ADDONS">ForeverCampfire_Binding("toggle")</Binding>
   <Binding name="FORECAMP_NEXTTAB" category="ADDONS">ForeverCampfire_Binding("nexttab")</Binding>
   <Binding name="FORECAMP_PREVTAB" category="ADDONS">ForeverCampfire_Binding("prevtab")</Binding>

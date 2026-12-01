@@ -16,7 +16,7 @@ end
 
 local function tooltip(owner)
   GameTooltip:SetOwner(owner, "ANCHOR_LEFT")
-  GameTooltip:SetText("|T" .. ICON .. ":16|t Forever Campfire")
+  GameTooltip:SetText("|T" .. ICON .. ":16|t Profession Guides")
   for _, key in ipairs(ns.guideOrder) do
     local g = ns.guides[key]
     if #g.skills == 1 then

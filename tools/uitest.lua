@@ -820,7 +820,7 @@ check("raid check: enchant hover shows materials and source", function()
   local all = table.concat(lines, "\n")
   if not (all:find("Materials", 1, true) and all:find("have ", 1, true) and all:find("Gives: Agility +5", 1, true)) then error(all) end
 end)
-check("Forever Campfire loads inside Best In Slot without touching its names", function()
+check("Profession guides load inside Best In Slot without touching its names", function()
   local before = {}
   for k, v in pairs(ns) do before[k] = v end
   for line in io.lines("ForeverBestInSlot.toc") do

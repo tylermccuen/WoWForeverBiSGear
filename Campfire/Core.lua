@@ -1,10 +1,10 @@
--- Forever Campfire: shared namespace, saved settings, helpers.
+-- Profession guides: shared namespace, saved settings, helpers.
 local ADDON, root = ...
--- Forever Campfire, merged into Best In Slot: it keeps its own namespace
+-- Profession guides (once a separate addon), part of Best In Slot: it keeps its own namespace
 -- (root.Campfire) so its names never clash with the gear guide's.
 local ns = root.Campfire or {}
 root.Campfire = ns
--- If the old stand-alone Forever Campfire addon is still enabled, let it run
+-- If the old stand-alone profession guide addon is still enabled, let it run
 -- instead of this copy (two copies would fight over the same windows).
 do
     local getState = C_AddOns and C_AddOns.GetAddOnEnableState or GetAddOnEnableState
@@ -209,7 +209,7 @@ end
 
 function ns.Print(msg)
   local f = DEFAULT_CHAT_FRAME
-  if f then f:AddMessage("|cffff9933Forever Campfire|r: " .. msg) end
+  if f then f:AddMessage("|cff33ccffForever BiS:|r " .. msg) end
 end
 
 ---------------------------------------------------------------------------

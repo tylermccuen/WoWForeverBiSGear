@@ -8,7 +8,7 @@ local ns = root.Campfire or {}
 root.Campfire = ns
 if root.CampfireOff then return end
 
-BINDING_HEADER_FORECAMP = "Forever Campfire"
+BINDING_HEADER_FORECAMP = "Forever Best In Slot: Professions"
 BINDING_NAME_FORECAMP_TOGGLE = "Open or close the guide"
 BINDING_NAME_FORECAMP_NEXTTAB = "Next tab"
 BINDING_NAME_FORECAMP_PREVTAB = "Previous tab"
