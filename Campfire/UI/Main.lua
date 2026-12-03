@@ -443,6 +443,22 @@ local function button(parent, text, w)
   return b
 end
 
+-- Mouse wheel: a short, even step (about two rows) instead of the template's
+-- half-a-page jump, and it works anywhere over the panel, not just over rows.
+local WHEEL_STEP = 60
+function ns.SmoothWheel(scroll, area)
+  local function wheel(_, delta)
+    local range = (scroll.GetVerticalScrollRange and scroll:GetVerticalScrollRange()) or 0
+    local cur = (scroll.GetVerticalScroll and scroll:GetVerticalScroll()) or 0
+    local y = math.max(0, math.min(range, cur - delta * WHEEL_STEP))
+    if y ~= cur then scroll:SetVerticalScroll(y) end
+  end
+  for _, fr in ipairs({ scroll, area }) do
+    if fr then fr:EnableMouseWheel(true); fr:SetScript("OnMouseWheel", wheel) end
+  end
+  return wheel
+end
+
 local function build()
   f = CreateFrame("Frame", "ForeverCampfireFrame", UIParent, "BackdropTemplate")
   ns.RegisterControllerFrame(f)
@@ -456,9 +472,15 @@ local function build()
   f:SetMovable(true); f:SetResizable(true); f:EnableMouse(true); f:SetClampedToScreen(true)
   if f.SetClampRectInsets then f:SetClampRectInsets(0, 0, 0, -70) end
   setBounds(f)
-  f:RegisterForDrag("LeftButton")
-  f:SetScript("OnDragStart", f.StartMoving)
-  f:SetScript("OnDragStop", function(self) self:StopMovingOrSizing(); savePos(self, "mainPos") end)
+  -- Move the window by its title bar only, so a click in the lists can't
+  -- start dragging the whole window.
+  local drag = CreateFrame("Frame", nil, f)
+  drag:SetPoint("TOPLEFT", 8, -6); drag:SetPoint("TOPRIGHT", -8, -6); drag:SetHeight(32)
+  drag:EnableMouse(true)
+  drag:RegisterForDrag("LeftButton")
+  drag:SetScript("OnDragStart", function() f:StartMoving() end)
+  drag:SetScript("OnDragStop", function() f:StopMovingOrSizing(); savePos(f, "mainPos") end)
+  f.dragBar = drag
   f:SetScript("OnShow", function() ns.RequestRefresh() end)
   -- While you drag the corner the layout is redone at most 10 times a second,
   -- and once more when you let go.
@@ -551,6 +573,7 @@ local function build()
       ns.LayoutRecipes(listContent, self:GetWidth(), collectionFor(selected), offset, self:GetHeight())
     end
   end)
+  ns.SmoothWheel(treeScroll, treePanel)
   treeContent = CreateFrame("Frame", nil, treeScroll)
   treeContent:SetSize(10, 10)
   treeScroll:SetScrollChild(treeContent)
@@ -582,6 +605,7 @@ local function build()
   d.inner = CreateFrame("Frame", nil, d.scroll)
   d.inner:SetSize(10, 10)
   d.scroll:SetScrollChild(d.inner)
+  ns.SmoothWheel(d.scroll, d)
   local function fs(font, anchor, gap)
     local t = d.inner:CreateFontString(nil, "OVERLAY", font)
     if anchor then t:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -gap) else t:SetPoint("TOPLEFT", 0, 0) end
@@ -752,4 +776,21 @@ function ns.NavView()
   ns.UpdateMain()
 end
 
-ns.OnRefresh(function() ns.UpdateMain() end)
+-- Background refreshes (bags, skill-ups, the clock) wait while you're holding
+-- a mouse button over the window, so the rows don't move under a click.
+local refreshWaiting = false
+local function busy()
+  return f and f:IsShown() and IsMouseButtonDown and IsMouseButtonDown()
+    and f.IsMouseOver and f:IsMouseOver()
+end
+local function backgroundUpdate()
+  if busy() and C_Timer and C_Timer.After then
+    if not refreshWaiting then
+      refreshWaiting = true
+      C_Timer.After(0.3, function() refreshWaiting = false; backgroundUpdate() end)
+    end
+    return
+  end
+  ns.UpdateMain()
+end
+ns.OnRefresh(backgroundUpdate)

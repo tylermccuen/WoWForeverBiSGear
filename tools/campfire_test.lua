@@ -576,6 +576,16 @@ end
 for _, k in ipairs(ns.guideOrder) do ns.ShowMain(k) end; ns.ToggleShop(true); ns.UpdateTracker()
 ns.ShowMiniGame()
 check(true, "UI builds for all tabs, shop, tracker, mini-game")
+do -- mouse wheel scrolls a short, even step and stops at the ends
+  local sc = mock(); local y = 0
+  sc.GetVerticalScrollRange = function() return 500 end
+  sc.GetVerticalScroll = function() return y end
+  sc.SetVerticalScroll = function(_, v) y = v end
+  local wheel = ns.SmoothWheel(sc, mock())
+  wheel(nil, -1); check(y == 60, "one wheel notch down scrolls about two rows")
+  for _ = 1, 20 do wheel(nil, -1) end; check(y == 500, "scrolling stops at the bottom")
+  for _ = 1, 20 do wheel(nil, 1) end; check(y == 0, "scrolling stops at the top")
+end
 SlashCmdList.FOREVERCAMPFIRE("help")
 
 print(fails == 0 and "ALL PASSED" or (fails .. " FAILED"))

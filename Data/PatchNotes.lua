@@ -3,6 +3,7 @@ local _, ns = ...
 -- Made by tools/gen_patchnotes.py from CHANGELOG.md. Don't edit by hand.
 ns.PatchNotes = {
     { version = [=[1.11.1]=], notes = {
+        [=[**Smoother profession guide window:** the mouse wheel scrolls a couple of rows at a time instead of jumping half a page, and works anywhere over the list or the step details, not just over a row. The window now moves only by its title bar, so clicking in the lists can't drag it, and rows no longer shift under your cursor while you're clicking (background updates wait until you let go).]=],
         [=[**Inspecting someone else's profession:** looking at another player's (or a guild member's) profession window no longer opens your profession mini guide, and their recipes are no longer counted as yours in the Recipes list.]=],
         [=[**One addon, one name:** the profession guides now go by "Profession Guides" everywhere (window title, tracker, tooltips, chat messages and the Keybindings menu), so nothing refers to the old separate addon. `/fc` still opens them.]=],
     } },
