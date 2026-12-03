@@ -418,7 +418,7 @@ do
   check(fork and before ~= after, "Switch option binding changes the recipe choice")
   ns.ClearChoice(fork)
   local ok = pcall(function()
-    for _, a in ipairs({ "nexttab", "prevtab", "view", "shop", "shop", "tracker", "tracker", "trackernext", "sizzle", "toggle", "toggle", "nope" }) do
+    for _, a in ipairs({ "nexttab", "prevtab", "view", "shop", "shop", "tracker", "tracker", "trackernext", "toggle", "toggle", "nope" }) do
       ForeverCampfire_Binding(a)
     end
   end)
@@ -441,36 +441,6 @@ do
   check(line and line:find("Alchemy trainer at 235"), "trainer recipes name the trainer and skill")
   line = ns.LearnLine("enchanting", "Enchant Cloak - Minor Protection")
   check(line and line:find("Formula: Imbue Cloak %- Protection") and line:find("Trainers don't teach it"), "recipe items say trainers don't teach them")
-end
-do
-  local ev = ns.miniGameEvents
-  local fire = ev.scripts.OnEvent
-  ns.db.minigame = true
-  ns.HideMiniGame()
-  fire(ev, "UNIT_SPELLCAST_START", "player", "guid", 2545)
-  check(not ns.MiniGameShown(), "Sizzle! stays hidden for casts with no profession window open")
-  fire(ev, "TRADE_SKILL_SHOW")
-  fire(ev, "UNIT_SPELLCAST_SUCCEEDED", "player", "guid", 2545)
-  check(ns.MiniGameShown(), "Sizzle! opens on a craft while a profession window is open")
-  ns.HideMiniGame()
-  local oldName = C_Spell
-  C_Spell = { GetSpellName = function(id) return id == 7620 and "Fishing" or "Cooking" end }
-  fire(ev, "UNIT_SPELLCAST_START", "player", "guid", 7620)
-  check(not ns.MiniGameShown(), "Sizzle! never opens for Fishing")
-  -- controller: A flips while it's up
-  local oldPad = C_GamePad
-  C_GamePad = { IsEnabled = function() return true end }
-  ns.ShowMiniGame()
-  local frame = ns.SizzleFrame()
-  local before = ns.SizzleFlips()
-  frame.scripts.OnGamePadButtonDown(frame, "PAD1")
-  check(ns.SizzleFlips() == before + 1, "Sizzle!: the A button flips on a controller")
-  frame.scripts.OnGamePadButtonDown(frame, "PADDUP")
-  check(ns.SizzleFlips() == before + 1, "Sizzle!: other controller buttons are left alone")
-  C_GamePad = oldPad
-  ns.HideMiniGame()
-  C_Spell = oldName
-  fire(ev, "TRADE_SKILL_CLOSE")
 end
 do
   local bw, bh = ns.MainSizeLimits(5000, 5000)
@@ -574,8 +544,7 @@ end
 
 -- Scenario 11: UI builds and updates without errors
 for _, k in ipairs(ns.guideOrder) do ns.ShowMain(k) end; ns.ToggleShop(true); ns.UpdateTracker()
-ns.ShowMiniGame()
-check(true, "UI builds for all tabs, shop, tracker, mini-game")
+check(true, "UI builds for all tabs, shop, tracker")
 do -- mouse wheel scrolls a short, even step and stops at the ends
   local sc = mock(); local y = 0
   sc.GetVerticalScrollRange = function() return 500 end

@@ -53,9 +53,7 @@ local DEFAULTS = {
   mapPins = true,        -- draw the current step's pins on the world map       -- show tabs for professions you haven't learned
   trackerScale = 1,
   minimap = { hide = true, angle = 200 },   -- Best In Slot's minimap button opens both
-  minigame = true,       -- Sizzle! mini-game while crafting
   professionPanel = true, -- mini guide beside the profession window
-  minigameBest = 0,
 }
 
 local CHAR_DEFAULTS = {
@@ -82,6 +80,8 @@ function ns.InitDB()
   fill(ForeverCampfireDB, DEFAULTS)
   fill(ForeverCampfireCharDB, CHAR_DEFAULTS)
   ns.db = ForeverCampfireDB
+  -- the Sizzle! mini-game was removed in 1.11.1: drop its saved settings
+  ns.db.minigame, ns.db.minigameBest, ns.db.minigamePos = nil, nil, nil
   ns.char = ForeverCampfireCharDB
 end
 

@@ -20,5 +20,4 @@
   <Binding name="FORECAMP_SHOP" category="ADDONS">ForeverCampfire_Binding("shop")</Binding>
   <Binding name="FORECAMP_TRACKER" category="ADDONS">ForeverCampfire_Binding("tracker")</Binding>
   <Binding name="FORECAMP_TRACKERNEXT" category="ADDONS">ForeverCampfire_Binding("trackernext")</Binding>
-  <Binding name="FORECAMP_SIZZLE" category="ADDONS">ForeverCampfire_Binding("sizzle")</Binding>
 </Bindings>

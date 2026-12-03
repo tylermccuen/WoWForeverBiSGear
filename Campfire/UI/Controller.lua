@@ -20,7 +20,6 @@ BINDING_NAME_FORECAMP_VIEW = "Switch Route and Recipes"
 BINDING_NAME_FORECAMP_SHOP = "Shopping list"
 BINDING_NAME_FORECAMP_TRACKER = "Show or hide the tracker"
 BINDING_NAME_FORECAMP_TRACKERNEXT = "Tracker: next profession"
-BINDING_NAME_FORECAMP_SIZZLE = "Sizzle! (flip)"
 
 local actions = {
   toggle = function() ns.ToggleMain() end,
@@ -34,7 +33,6 @@ local actions = {
   shop = function() ns.ToggleShop() end,
   tracker = function() ns.db.tracker = not ns.db.tracker; ns.RequestRefresh() end,
   trackernext = function() ns.CycleTrackerGuide() end,
-  sizzle = function() ns.SizzleHit() end,
 }
 
 function ForeverCampfire_Binding(action)
