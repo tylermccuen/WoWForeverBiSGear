@@ -371,6 +371,9 @@ function ns.Alerts(guide)
 
   if step then
     for _, b in ipairs(ns.StepBlockers(step)) do add("warn", b) end
+    -- the step's recipe isn't learned yet: say where to learn it, first thing
+    local un = ns.UnlearnedText and ns.UnlearnedText(step)
+    if un then table.insert(out, 1, { kind = "warn", text = un }) end
 
     if step.skill == "fishing" and ns.Skill("fishing").known and step.kind == "level" then
       if not poleEquipped() then

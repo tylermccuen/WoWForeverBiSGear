@@ -438,7 +438,7 @@ do
   end
   check(#missing == 0, "every route recipe says where it's learned" .. (#missing > 0 and (" (missing: " .. table.concat(missing, "; ") .. ")") or ""))
   local line = ns.LearnLine("alchemy", "Elixir of Greater Intellect")
-  check(line and line:find("Alchemy trainer at 235"), "trainer recipes name the trainer and skill")
+  check(line and line:find("Alchemy trainer.- at 235"), "trainer recipes name the trainer and skill")
   line = ns.LearnLine("enchanting", "Enchant Cloak - Minor Protection")
   check(line and line:find("Formula: Imbue Cloak %- Protection") and line:find("Trainers don't teach it"), "recipe items say trainers don't teach them")
 end
@@ -542,6 +542,33 @@ do -- profession mini guide beside the profession window
   ns.Refresh()
 end
 
+do -- a step's recipe you haven't learned: the guide says where to learn it
+  local savedProfs, savedKnown, savedFac = S.profs, ns.char.known, ns.faction
+  S.profs = { firstaid = { 245, 300 } }
+  ns.faction = "Horde"
+  ns.char.known = { firstaid = { ["Mageweave Bandage"] = true } }
+  ns.Refresh()
+  local g = ns.guides.firstaid
+  local step = ns.CurrentStep(g)
+  check(step and ns.ChosenOption(step).recipe == "Heavy Mageweave Bandage", "First Aid at 245: the Heavy Mageweave step")
+  local a = ns.Alerts(g)[1]
+  check(a and a.text:find("haven't learned Heavy Mageweave Bandage", 1, true) and a.text:find("Hammerfall", 1, true),
+    "unlearned recipe: first alert names the Horde doctor in Hammerfall")
+  check(ns.StepBody(step):find("Gregory Victor", 1, true), "the step text says where to learn it too")
+  ns.faction = "Alliance"
+  check(ns.Alerts(g)[1].text:find("Theramore", 1, true), "Alliance players are sent to Theramore")
+  ns.MarkRecipeLearned("Heavy Mageweave Bandage")
+  local a2 = ns.Alerts(g)[1]
+  check(not (a2 and a2.text:find("haven't learned", 1, true)), "learning it clears the message")
+  ns.char.known = { firstaid = {} }
+  local s2
+  for _, st in ipairs(g.steps) do local o = ns.ChosenOption(st); if o and o.recipe == "Silk Bandage" then s2 = st end end
+  check((ns.UnlearnedText(s2) or ""):find("Shaina Fuller in Stormwind", 1, true), "trainer recipes name a First Aid trainer")
+  ns.char.known = nil
+  check(ns.UnlearnedText(step) == nil, "no message before the profession window has been opened")
+  S.profs, ns.char.known, ns.faction = savedProfs, savedKnown, savedFac
+  ns.Refresh()
+end
 -- Scenario 11: UI builds and updates without errors
 for _, k in ipairs(ns.guideOrder) do ns.ShowMain(k) end; ns.ToggleShop(true); ns.UpdateTracker()
 check(true, "UI builds for all tabs, shop, tracker")

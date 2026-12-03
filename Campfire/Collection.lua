@@ -75,6 +75,28 @@ function ns.ScanKnownRecipes()
   ns.RequestRefresh()
 end
 
+-- Learning a recipe at a trainer (or from a book) marks it known right away,
+-- so the "not learned yet" message goes without reopening the window.
+function ns.MarkRecipeLearned(name)
+  if not (name and ns.char and ns.char.known) then return end
+  local changed = false
+  for key, known in pairs(ns.char.known) do
+    local list = ns.RecipeSources and ns.RecipeSources[key]
+    if list and list[name] and not known[name] then known[name] = true; changed = true end
+  end
+  if changed then ns.knownVersion = (ns.knownVersion or 0) + 1; ns.RequestRefresh() end
+end
+do
+  local f = CreateFrame("Frame")
+  for _, e in ipairs({ "NEW_RECIPE_LEARNED", "LEARNED_SPELL_IN_SKILL_LINE", "LEARNED_SPELL_IN_TAB" }) do pcall(f.RegisterEvent, f, e) end
+  f:SetScript("OnEvent", function(_, _, id)
+    local name = type(id) == "number" and ((C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(id))
+      or (GetSpellInfo and GetSpellInfo(id)))
+    if name then ns.MarkRecipeLearned(name) end
+  end)
+  ns.recipeLearnEvents = f   -- for the offline test
+end
+
 -- true / false, or nil when this profession's window hasn't been opened yet.
 function ns.KnowsRecipe(skillKey, name)
   local k = ns.char and ns.char.known and ns.char.known[skillKey]
@@ -143,6 +165,35 @@ end)
 
 -- One line saying where a route recipe is learned, or that you know it already.
 -- Uses Data/RecipeSources.lua, or the profession's recipe collection (Cooking).
+-- "Doctor ... in Hammerfall", or "your First Aid trainer (Arnok in Orgrimmar)"
+local function trainerText(skillKey, who)
+  local w = who and ns.FText(who)
+  if w then return w end
+  local prof = ns.SkillDisplayName(skillKey)
+  local g = ns.guides and ns.guides[skillKey]
+  local cap = g and g.capitalTrainer and ns.FText(g.capitalTrainer)
+  return "your " .. prof .. " trainer" .. (cap and (" (" .. cap .. ")") or "")
+end
+
+-- When the current step's recipe isn't learned yet: a one-line "go learn it" message
+-- with where to learn it, or nil. Only once a profession window has shown what you know.
+function ns.UnlearnedText(step)
+  local opt = step and ns.ChosenOption(step)
+  if not (opt and opt.product and opt.recipe and step.skill) then return nil end
+  if ns.KnowsRecipe(step.skill, opt.recipe) ~= false then return nil end
+  local list = ns.RecipeSources and ns.RecipeSources[step.skill]
+  local src = list and list[opt.recipe]
+  local head = "You haven't learned " .. opt.recipe .. " yet. "
+  if src and src[1] == "trainer" then
+    return head .. "Learn it from " .. trainerText(step.skill, src.who) .. (src[2] and (" (needs " .. src[2] .. ")") or "") .. "."
+  elseif src and src[1] ~= "start" then
+    local book, at = src[1], src[2]
+    if ns.Count(book) > 0 then return head .. "Read " .. book .. " in your bags" .. (at and (" (needs " .. at .. ")") or "") .. "." end
+    return head .. "You need " .. book .. (at and (" (usable at " .. at .. ")") or "") .. ". Trainers don't teach it."
+  end
+  return head .. "Learn it from " .. trainerText(step.skill) .. "."
+end
+
 function ns.LearnLine(skillKey, recipe)
   local C = ns.C
   if not skillKey or not recipe then return nil end
@@ -170,7 +221,7 @@ function ns.LearnLine(skillKey, recipe)
   local L = C.gold .. "Learn: " .. C.r
   if kind == "start" then return L .. "you know it as soon as you learn " .. prof .. "." end
   if kind == "trainer" then
-    return L .. "from " .. (who or ("your " .. prof .. " trainer")) .. (skill and (" at " .. skill) or "") .. "."
+    return L .. "from " .. trainerText(skillKey, who) .. (skill and (" at " .. skill) or "") .. "."
   end
   if kind == "item" then
     return L .. C.white .. item .. C.r .. (skill and (", usable at " .. skill) or "") .. ". Trainers don't teach it."

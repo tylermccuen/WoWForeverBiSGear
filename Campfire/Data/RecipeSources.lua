@@ -3,7 +3,7 @@
 --   START          known as soon as you learn the profession
 --   T              taught by trainers (a number after it is the skill it's taught at)
 --   "Item name", N a recipe item (plans, pattern, formula, schematic, manual) usable at skill N
--- Optional `who` replaces "your <profession> trainer".
+-- Optional `who` replaces "your <profession> trainer" (a string or { H = , A = }).
 -- Checked 2026-11-25. Cooking uses its recipe collection instead.
 local ADDON, root = ...
 local ns = root.Campfire or {}
@@ -12,6 +12,9 @@ if root.CampfireOff then return end
 
 ns.Lazy("RecipeSources", function()
   local START, T = "start", "trainer"
+  -- the Triage doctors teach the last First Aid recipes (after the Triage quest)
+  local DOCTOR = { H = "Doctor Gregory Victor in Hammerfall (Arathi Highlands)",
+                   A = "Doctor Gustaf VanHowzen in Theramore Isle (Dustwallow Marsh)" }
   return {
     checked = "2026-11-25",
 
@@ -21,9 +24,9 @@ ns.Lazy("RecipeSources", function()
       ["Healing Potion"] = { T }, ["Wool Bandage"] = { T }, ["Heavy Wool Bandage"] = { T }, ["Silk Bandage"] = { T },
       ["Heavy Silk Bandage"] = { "Manual: Heavy Silk Bandage", 180 },
       ["Mageweave Bandage"] = { "Manual: Mageweave Bandage", 210 },
-      ["Heavy Mageweave Bandage"] = { T, 240, who = "the doctor from the Triage quest" },
-      ["Runecloth Bandage"] = { T, 260, who = "the doctor from the Triage quest" },
-      ["Heavy Runecloth Bandage"] = { T, 290, who = "the doctor from the Triage quest" },
+      ["Heavy Mageweave Bandage"] = { T, 240, who = DOCTOR },
+      ["Runecloth Bandage"] = { T, 260, who = DOCTOR },
+      ["Heavy Runecloth Bandage"] = { T, 290, who = DOCTOR },
       ["Major Healing Potion"] = { "Manual: Major Healing Potion", 275 },
     },
 

@@ -42,6 +42,7 @@ function ns.StepBody(step)
   local state = ns.StepState(step)
 
   for _, b in ipairs(ns.StepBlockers(step)) do add(C.red .. b .. C.r) end
+  if state ~= "done" then local un = ns.UnlearnedText and ns.UnlearnedText(step); if un then add(C.orange .. un .. C.r) end end
 
   local opt = ns.ChosenOption(step)
   if opt then

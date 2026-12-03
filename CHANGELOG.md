@@ -1,6 +1,7 @@
 # Forever Best In Slot
 
 ## 1.11.1
+- **Where to learn a recipe:** when the profession guide's current step uses a recipe you haven't learned yet, the mini guide beside your profession window, the tracker and the step itself now say so first, and where to learn it: which trainer (with their city), the Triage doctor for the last First Aid bandages (Hammerfall or Theramore), or which book to get or read. It goes away as soon as you learn it.
 - **Sizzle! removed:** the crafting mini-game is gone, along with its setting and key binding.
 - **New source for 2nd and 3rd place:** the 2nd and 3rd place picks, the Realistic set and the hit cap numbers now come from Icy Veins' WoW Forever gear guides (their Complete and Affordable pre-raid sets and Other Options by Slot), cross-checked with Wowhead. A site we used before turned out to sell gold and boosts, so everything taken from it has been removed. Nearly every slot still has a 2nd and 3rd place: 414 of 418 slots have a 2nd and 409 have a 3rd. 1st place (the BiS list) hasn't changed.
 - **Smoother profession guide window:** the mouse wheel scrolls a couple of rows at a time instead of jumping half a page, and works anywhere over the list or the step details, not just over a row. The window now moves only by its title bar, so clicking in the lists can't drag it, and rows no longer shift under your cursor while you're clicking (background updates wait until you let go).
