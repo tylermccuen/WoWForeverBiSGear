@@ -5,7 +5,7 @@ local _, ns = ...
 
     Hard targets (pass / fail), from WoW Forever guides:
       * Hit vs raid bosses: 8% melee / ranged (one weapon, special attacks),
-        17% spells (conquestcapped.com hit cap guide, Oct 2026 beta).
+        17% spells (Wowhead and Icy Veins WoW Forever guides).
         Healers are skipped because heals can't miss.
       * Defense 440 for tanks (uncrittable vs raid bosses; warcrafttavern.com).
       * Every slot filled and every slot on the spec's enchant list enchanted.
@@ -822,7 +822,7 @@ function ns.CreateRaidView(parent, top, bottom, width)
     foot:SetPoint("BOTTOMLEFT", 16, bottom)
     foot:SetPoint("BOTTOMRIGHT", -16, bottom)
     foot:SetJustifyH("LEFT")
-    foot:SetText("Hit: 8% melee/ranged, 17% spells (conquestcapped.com). Tanks: 440 defense.")
+    foot:SetText("Hit: 8% melee/ranged, 17% spells. Tanks: 440 defense.")
     foot:SetWordWrap(true)
     foot:Hide()   -- footers stay clean
 

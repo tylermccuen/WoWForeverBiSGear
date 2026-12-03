@@ -415,7 +415,7 @@ function ns.ClearRowCache() wipe(rowCache); cachedGuides = 0 end
 ----------------------------------------------------------------------
 -- Each slot's picks in order: the BiS list first (two picks for rings and
 -- trinkets, so both are worn), then the Alternatives, then the Realistic set,
--- then the extra picks (Data\Phase1Picks.lua), up to MAX_PLACES. BiS picks are the slot's main rows; the extra places are
+-- then the Realistic set and the other options (Data\Phase1Options.lua), up to MAX_PLACES. BiS picks are the slot's main rows; the extra places are
 -- rows with isAlt = true and isExtra = true, placed under them.
 ns.MAX_PLACES = 3
 ns.PLACE_NAMES = { "1st", "2nd", "3rd" }
@@ -479,7 +479,7 @@ function ns.GetRankedRows(guide)
     local extra = {}
     for _, row in ipairs(guide.alts or {}) do table.insert(extra, row) end
     for _, row in ipairs(guide.realistic or {}) do table.insert(extra, row) end
-    -- then the extra picks from the guides' ranked Other Options tables
+    -- then any extra picks
     for _, row in ipairs(guide.picks or {}) do table.insert(extra, row) end
     -- Hunters can fight with a two-hander or with one-handers: a weapon slot
     -- the BiS list doesn't use gets its own 1st / 2nd / 3rd group, placed

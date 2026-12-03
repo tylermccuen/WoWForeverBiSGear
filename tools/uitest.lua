@@ -57,7 +57,7 @@ CreateAtlasMarkup = function() return "" end
 
 local ns = {}
 local events = {}
-local files = {"Core.lua","Data/Phases.lua","Data/Phase1.lua","Data/Phase2.lua","Data/Crafting.lua","Data/DropRates.lua","Data/Bosses.lua","Data/Pets.lua","Data/BossTips.lua","Data/PlayerNotes.lua","Data/PatchNotes.lua","Data/Quests.lua","Items.lua","LinkPopup.lua","Tooltip.lua","Browser.lua","Raid.lua","Boss.lua","Quests.lua","Minimap.lua","Options.lua"}
+local files = {"Core.lua","Data/Phases.lua","Data/Phase1Options.lua","Data/Phase1.lua","Data/Phase2.lua","Data/Crafting.lua","Data/DropRates.lua","Data/Bosses.lua","Data/Pets.lua","Data/BossTips.lua","Data/PlayerNotes.lua","Data/PatchNotes.lua","Data/Quests.lua","Items.lua","LinkPopup.lua","Tooltip.lua","Browser.lua","Raid.lua","Boss.lua","Quests.lua","Minimap.lua","Options.lua"}
 for _,f in ipairs(files) do assert(loadfile(f))("ForeverBestInSlot", ns) end
 local function fire(ev, ...)
   for _, f in ipairs(ALLFRAMES) do
@@ -119,10 +119,11 @@ end)
 print("   MM hunter enchant rows:", (visibleRows()))
 check("realistic with Tier 0 quest rows", function()
   ns.char.listMode="realistic"; ns.RefreshBrowser()
-  local g = ns.GetGuide("HUNTER","Marksmanship",1)
+  -- the Arcane mage Realistic set has Tier 0.5 (Dungeon Set 2) pieces
+  local g = ns.GetGuide("MAGE","Arcane",1)
   local pre = 0
   for _, r in ipairs(ns.GetGuideRows(g, false, "realistic")) do if r.isPre then pre = pre + 1 end end
-  if pre == 0 then error("no Tier 0 rows in MM realistic") end
+  if pre == 0 then error("no Tier 0 rows in the Arcane realistic set") end
   print("   Tier 0 rows:", pre, " total rows:", (visibleRows()))
 end)
 check("hide finished slots", function()
@@ -618,6 +619,20 @@ check("why-place tooltip talks about the item, not websites", function()
   end
   if not all:find("quest reward", 1, true) then error("no reason given:\n" .. all) end
 end)
+check("no gold-selling or boosting sites in shipped files", function()
+  local banned = { "conquestcapped", "lfcarry", "overgear", "skycoach", "boostroom", "leprestore", "expcarry", "frostyboost" }
+  local files = { "ForeverBestInSlot.toc", "CHANGELOG.md", "README.md" }
+  for line in io.lines("ForeverBestInSlot.toc") do
+    line = line:gsub("\r", "")
+    if not line:match("^#") and line:match("%.lua$") then table.insert(files, (line:gsub("\\", "/"))) end
+  end
+  for _, f in ipairs(files) do
+    local fh = io.open(f); local text = fh and fh:read("a"):lower() or ""; if fh then fh:close() end
+    for _, b in ipairs(banned) do
+      if text:find(b, 1, true) then error(f .. " mentions " .. b) end
+    end
+  end
+end)
 check("About tab with patch notes (and they match CHANGELOG.md)", function()
   local first = io.open("CHANGELOG.md"):read("a"):match("\n## ([^\n]+)")
   if not (ns.PatchNotes and ns.PatchNotes[1] and ns.PatchNotes[1].version == first) then
@@ -637,7 +652,7 @@ check("hunters: a Two Hand group next to one-handers (and the reverse)", functio
   local rows = ns.GetRankedRows(g)
   local th
   for _, r in ipairs(rows) do if r.slot == "Two Hand" and r.place == 1 then th = r end end
-  if not th or th.id ~= 274419 or not th.weaponChoice or th.isAlt then error("no Two Hand group for Marksmanship") end
+  if not th or th.id ~= 250619 or not th.weaponChoice or th.isAlt then error("no Two Hand group for Marksmanship") end
   -- it sits with the other weapons, before Ranged
   local posTH, posR
   for i, r in ipairs(rows) do if r == th then posTH = i end if r.slot == "Ranged" and not posR then posR = i end end

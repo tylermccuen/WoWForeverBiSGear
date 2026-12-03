@@ -53,7 +53,7 @@ ns.PetTames = {
 -- Wild beasts teach Bite, Claw, Dash, Dive and family skills (tame one, let it
 -- teach you, then use Beast Training on your pet); a Pet Trainer sells the
 -- rest. Forever changed the beasts, so these are the highest ranks players
--- have documented so far (guided.news, conquestcapped.com, playhub.com,
+-- have documented so far (guided.news, playhub.com,
 -- checked 2026-11-25); higher ranks may turn up on level 56+ beasts.
 -- from = { name, level, zone, "x, y" or nil }
 ns.PetBestRank = {

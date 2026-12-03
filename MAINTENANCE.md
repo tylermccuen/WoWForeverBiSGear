@@ -6,6 +6,9 @@ Repository: https://github.com/tylermccuen/WoWForeverBiSGear (CurseForge project
 
 ---
 
+## Sources we don't use
+Don't take data from, link to or credit sites that sell gold, boosts or carries (for example conquestcapped.com, lfcarry.com, overgear.com, skycoach.gg, boostroom.com, leprestore.com). `tools/uitest.lua` fails if one of those names appears in a shipped file.
+
 ## 0. WoW Forever roadmap (what's coming and when)
 
 From Blizzard's roadmap (BlizzCon 2026), as summarized by icy-veins.com/wow-forever/roadmap. Recheck it whenever an update is announced; dates after December 2026 are seasons, not exact days.
@@ -27,9 +30,9 @@ Naming: the phase on screen is called **Pre-raid** (its internal id stays 1 so s
 | Data | File | Source | How it's made |
 |---|---|---|---|
 | BiS lists (main picks) | `Data/Phase1.lua` (`guides`) | wowtbc.gg Forever BiS pages | Hand-entered; IDs checked on kovarel.com |
-| Alternatives | `Data/Phase1.lua` (`ALTS`) | conquestcapped.com spec guides | Hand-entered |
-| Realistic sets | `Data/Phase1.lua` (`REALISTIC`) | conquestcapped.com "Realistic" tab | Generated, then pasted in |
-| Hunter quiver / ammo | `Data/Phase1.lua` (`HUNTER_AMMO`) | conquestcapped.com hunter guides | Hand-entered |
+| 2nd / 3rd place (alternatives) | `Data/Phase1Options.lua` (`alts`) | Icy Veins WoW Forever gear guides: Complete set, Affordable set, Other Options by Slot | Generated: `python3 tools/gen_options.py` from `tools/data/icyveins/*.json` |
+| Realistic sets | `Data/Phase1Options.lua` (`realistic`) | Icy Veins "Affordable Pre-Raid Best in Slot" set | Generated (same script) |
+| Hunter quiver / ammo | `Data/Phase1.lua` (`HUNTER_AMMO`) | Standard picks, item data from the Forever databases | Hand-entered |
 | Enchants per spec | `Data/Phase1.lua` (`ENCHANTS`) | wowtbc.gg page data (`/page-data/warcraftforever/bis-list/<spec>/page-data.json`, `pre-raid.enchants`) | `tools/data/gen_enchants.py` |
 | Tier 0 pieces for Tier 0.5 quests | `Data/Phase1.lua` (`TIER0`) | kovarel.com item pages | `tools/data/gen_t0.py` |
 | Consumables per role | `Data/Phase1.lua` (`C`, `CONSUME_PROFILE`) | rankedboost.com Forever consumables guide | Hand-entered |
@@ -37,7 +40,7 @@ Naming: the phase on screen is called **Pre-raid** (its internal id stays 1 so s
 | Drop chances | `Data/DropRates.lua` | kovarel.com item pages (Sources list) | Generated from `tools/data/drops.json` |
 | Bosses (NPC ID, model ID, dungeon) | `Data/Bosses.lua` | kovarel.com (NPC IDs), wowhead.com/forever (model IDs) | `tools/data/gen_bosses.py` |
 | Quest givers | `Data/Quests.lua` | kovarel.com quest pages | `tools/data/gen_quests.py` |
-| Hit / defense targets | `Raid.lua` (`ns.RaidTargets`) | conquestcapped.com hit cap guide; warcrafttavern.com (defense) | Hand-entered |
+| Hit / defense targets | `Raid.lua` (`ns.RaidTargets`) | Wowhead / Icy Veins WoW Forever class guides; warcrafttavern.com (defense) | Hand-entered |
 
 Run the generators from the repo root, e.g. `python3 tools/data/gen_crafting.py`.
 
@@ -48,7 +51,7 @@ Run the generators from the repo root, e.g. `python3 tools/data/gen_crafting.py`
 ### A. A new phase comes out (new raid / new BiS lists)
 - [ ] Create `Data/Phase2.lua` following `UPDATING.md` (BiS lists for all 28 specs, from wowtbc.gg or the guide the player trusts).
 - [ ] Look up every item ID in kovarel.com or wowhead.com/forever. **Never reuse Classic IDs blindly**: crafted and reworked items have new Forever IDs.
-- [ ] Alternatives and Realistic sets for the new phase (conquestcapped.com), if the guides have them.
+- [ ] Alternatives and Realistic sets for the new phase (Icy Veins gear guides; Wowhead as a cross-check).
 - [ ] Enchants: re-pull wowtbc.gg page data; new phases often bring new enchants (`gen_enchants.py`), then verify the enchant item IDs on kovarel.
 - [ ] Consumables: re-check the rankedboost.com consumables guide for new flasks / elixirs / food.
 - [ ] New raid bosses: add them to `tools/data/gen_bosses.py` (NPC ID from kovarel, model ID from Wowhead), regenerate `Data/Bosses.lua`.
@@ -67,12 +70,12 @@ Run the generators from the repo root, e.g. `python3 tools/data/gen_crafting.py`
 
 ### C. Guide sites update their lists
 - [ ] wowtbc.gg: compare each spec's `pre-raid.gear` and `pre-raid.enchants` (page-data JSON) with `Data/Phase1.lua`.
-- [ ] conquestcapped.com: compare Realistic tabs and alternatives.
+- [ ] Icy Veins: re-collect the gear guides (sets and Other Options) and run `tools/gen_options.py`.
 - [ ] Update, re-verify IDs, run the checks.
 
 ### D. Hit / defense numbers change
 - [ ] Check the character panel's **Hit Chance** tooltip in game: it shows the raid-boss caps directly. Update `ns.RaidTargets` in `Raid.lua` if they differ.
-- [ ] Re-read conquestcapped.com's hit cap guide.
+- [ ] Re-check the hit caps on the Wowhead / Icy Veins class guides.
 
 ### E. Client / API changes (new Forever client build)
 - [ ] Test in game: browser opens, tooltips, raid check panel, compact mode beside the character window, boss models, quest hover.

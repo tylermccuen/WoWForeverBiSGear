@@ -3,6 +3,7 @@ local _, ns = ...
 -- Made by tools/gen_patchnotes.py from CHANGELOG.md. Don't edit by hand.
 ns.PatchNotes = {
     { version = [=[1.11.1]=], notes = {
+        [=[**New source for 2nd and 3rd place:** the 2nd and 3rd place picks, the Realistic set and the hit cap numbers now come from Icy Veins' WoW Forever gear guides (their Complete and Affordable pre-raid sets and Other Options by Slot), cross-checked with Wowhead. A site we used before turned out to sell gold and boosts, so everything taken from it has been removed. Nearly every slot still has a 2nd and 3rd place: 414 of 418 slots have a 2nd and 409 have a 3rd. 1st place (the BiS list) hasn't changed.]=],
         [=[**Smoother profession guide window:** the mouse wheel scrolls a couple of rows at a time instead of jumping half a page, and works anywhere over the list or the step details, not just over a row. The window now moves only by its title bar, so clicking in the lists can't drag it, and rows no longer shift under your cursor while you're clicking (background updates wait until you let go).]=],
         [=[**Inspecting someone else's profession:** looking at another player's (or a guild member's) profession window no longer opens your profession mini guide, and their recipes are no longer counted as yours in the Recipes list.]=],
         [=[**One addon, one name:** the profession guides now go by "Profession Guides" everywhere (window title, tracker, tooltips, chat messages and the Keybindings menu), so nothing refers to the old separate addon. `/fc` still opens them.]=],
@@ -43,8 +44,8 @@ ns.PatchNotes = {
         [=[**Phase 1 planning page:** the Phase menu has a new "Coming up" entry, **Phase 1 - raids open Dec 9, 2026**. It shows a countdown, the three raids (Barrow Deeps, Hyjal Summit, Onyxia's Lair), your class's tier set, the WoW Forever timeline through summer 2027, and how to get ready (Onyxia attunement, Guardians of Hyjal reputation, crafted tier professions). The real Phase 1 lists replace it once the raids are out. Pick Pre-raid or a bottom tab to go back to the lists.]=],
     } },
     { version = [=[1.9.0]=], notes = {
-        [=[**More 2nd and 3rd place picks:** every spec's slots were checked against the conquestcapped.com WoW Forever guides, and the easier-to-get options from their Realistic sets and ranked Other Options tables (dungeon blues, quest rewards, crafted and reputation items) now fill 2nd and 3rd place. 406 of 413 gear slots now have a 2nd place pick and 367 have a 3rd (before: 249 and 58).]=],
-        [=[**Why it ranks there:** hover a place in podium view to see what the guides say about that item, such as its hit or spell damage, whether it's in the Realistic set, and its drop chance.]=],
+        [=[**More 2nd and 3rd place picks:** every spec's slots were checked against community WoW Forever guides, and easier-to-get options (dungeon blues, quest rewards, crafted and reputation items) now fill 2nd and 3rd place. 406 of 413 gear slots now have a 2nd place pick and 367 have a 3rd (before: 249 and 58).]=],
+        [=[**Why it ranks there:** hover a place in podium view to see what the item gives, whether it's in the Realistic set, and its drop chance.]=],
         [=[**1st, 2nd and 3rd place:** the BiS and Realistic tabs are now one **Gear** tab. Each slot shows its 1st place item with a gold trophy and a sparkle; click **+2 more** to see 2nd (silver) and 3rd (bronze) place under it, or tick **2nd & 3rd** to open every slot. 1st place comes from the BiS list (rings and trinkets have two, since you wear both), then the Alternatives, then the Realistic set. Some slots have fewer than three picks for now.]=],
         [=[**Podium view:** the **View** button on the Gear tab switches to podium cards: one card per slot with 2nd, 1st and 3rd place standing on silver, gold and bronze steps. Hover an item for its dungeon, boss and drop chance; right-click to copy its link.]=],
         [=[**Sleek window:** a flat dark window with a thin gold border, a slim title bar and flat buttons and tabs. Settings has "Sleek window style" to go back to the game's stone frame (type /reload after changing it).]=],
@@ -113,7 +114,7 @@ ns.PatchNotes = {
         [=[**Hide finished:** a new checkbox hides a slot once you own either its BiS item or its Realistic item.]=],
     } },
     { version = [=[1.5.0]=], notes = {
-        [=[**Realistic pre-raid sets:** every spec now has a second list of gear that's quicker to collect, from conquestcapped.com. Switch between "BiS (best available)" and "Realistic (quick to collect)" with the new list button in the browser.]=],
+        [=[**Realistic pre-raid sets:** every spec now has a second list of gear that's quicker to collect. Switch between "BiS (best available)" and "Realistic (quick to collect)" with the new list button in the browser.]=],
         [=[Tooltips say "Realistic pick for you" for items in your realistic set, show your main BiS pick for that slot, and label realistic specs with "(realistic)".]=],
     } },
     { version = [=[1.4.0]=], notes = {

@@ -16,7 +16,7 @@ local _, ns = ...
 
 local SRC = "TBD"   -- guide site the raid lists come from
 
--- Tier 1 sets (set IDs from conquestcapped.com). Six pieces each: Head,
+-- Tier 1 sets (set IDs from the Wowhead WoW Forever item-set pages). Six pieces each: Head,
 -- Shoulder, Chest, Hands, Legs, Feet. Raid pieces are item level 65; the
 -- Shoulder / Hands / Legs / Feet also come crafted at item level 61.
 ns.TierSets = {
@@ -75,7 +75,7 @@ ns.RegisterPreview({
         "Stock up: Consumables tab. Enchant what you'll keep: Enchants tab. Check hit and enchants: Raid Check tab.",
     },
     unknown = "Blizzard hasn't published the raid loot tables, and Forever hides an item's stats until someone loots it, so no guide has raid BiS lists yet. The Phase 1 lists will be added to the addon in the days after the raids open.",
-    sources = "Dates: Blizzard's WoW Forever roadmap (via icy-veins.com). Raids and tier sets: conquestcapped.com, lfcarry.com.",
+    sources = "Dates: Blizzard's WoW Forever roadmap (via icy-veins.com). Raids and tier sets: wowhead.com/forever.",
 })
 
 if #guides > 0 then
