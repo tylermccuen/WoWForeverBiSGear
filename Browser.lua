@@ -2064,6 +2064,7 @@ function ns.RefreshBrowser()
         return
     end
     frame.previewPane:Hide()
+    if frame.tierPane then frame.tierPane:Hide() end
     -- Bosses tab: TL;DR of each boss fight
     if ns.char.listMode == "bosses" then
         ns.UpdateListTabs("bosses", guide)
@@ -2082,8 +2083,9 @@ function ns.RefreshBrowser()
         frame.raidPane:Hide()
         for _, h in pairs(frame.headers or {}) do h:Hide() end
         countText:SetText("")
-        ns.ShowTierPage(frame.previewPane, guide)
-        frame.previewPane:Show()
+        frame.previewPane:Hide()
+        ns.ShowTierPage(frame.tierPane, guide)
+        frame.tierPane:Show()
         return
     end
     -- About tab: version, links, patch notes
@@ -2525,12 +2527,12 @@ end
 -- List tabs along the bottom edge of the window (like the character panel)
 local LIST_TABS = {
     { mode = "ranked",      text = "Gear",        tip = "1st, 2nd and 3rd place for each slot. 1st place is the best pre-raid item; 2nd and 3rd are good picks that are often easier to get." },
+    { mode = "tiers",       text = "Tier List",   tip = "Which specs are strongest right now, for DPS, tanks and healers, with the date the list is from. Click a spec to see its gear." },
     { mode = "enchants",    text = "Enchants",    tip = "The enchant, arcanum or armor kit for each slot." },
     { mode = "consumables", text = "Consumables", tip = "Raid shopping list: flask, elixirs, food, weapon oil or stone and potions." },
     { mode = "raid",        text = "Raid Check",  tip = "Is your character ready to raid? Hit, defense, empty slots, enchants and your gear's stats against the BiS set." },
     { mode = "pet",         text = "Pet",         tip = "Hunters: which pet to bring to raids for your spec, and whether your current pet is the one.", hunter = true },
     { mode = "bosses",      text = "Bosses",      tip = "Raid boss fights in a line or two each, to jog your memory before the pull." },
-    { mode = "tiers",       text = "Tier List",   tip = "Which specs are strongest right now, for DPS, tanks and healers, with the date the list is from." },
     { mode = "professions", text = "Professions", tip = "Step-by-step leveling guides for every profession, with your skill, map pins and the camp.", action = true },
     { mode = "about",       text = "About",       tip = "Version, links and patch notes: what's new in each update." },
 }
@@ -3022,6 +3024,31 @@ local function createFrame()
     previewPane.text:SetSpacing(3)
     previewPane.child, previewPane.scroll = pChild, pScroll
     frame.previewPane = previewPane
+
+    -- Tier List tab content: tier cards in a scroll area
+    local tierPane = CreateFrame("Frame", nil, frame)
+    tierPane:SetPoint("TOPLEFT", 0, -44)
+    tierPane:SetPoint("BOTTOMRIGHT", 0, 40)
+    tierPane:Hide()
+    tierPane.head = tierPane:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    tierPane.head:SetPoint("TOPLEFT", 16, -24)
+    tierPane.note = tierPane:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    tierPane.note:SetPoint("TOPLEFT", tierPane.head, "BOTTOMLEFT", 0, -4)
+    tierPane.note:SetPoint("RIGHT", tierPane, "RIGHT", -34, 0)
+    tierPane.note:SetJustifyH("LEFT")
+    local tScroll = CreateFrame("ScrollFrame", nil, tierPane, "UIPanelScrollFrameTemplate")
+    tScroll:SetPoint("TOPLEFT", 12, -66)
+    tScroll:SetPoint("BOTTOMRIGHT", -34, 6)
+    local tChild = CreateFrame("Frame", nil, tScroll)
+    tChild:SetSize(600, 400)
+    tScroll:SetScrollChild(tChild)
+    tierPane.dates = tChild:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    tierPane.dates:SetJustifyH("LEFT"); tierPane.dates:SetSpacing(3)
+    tierPane.child, tierPane.scroll = tChild, tScroll
+    tierPane:SetScript("OnSizeChanged", function(self)
+        if self:IsShown() then ns.ShowTierPage(self, currentGuide()) end
+    end)
+    frame.tierPane = tierPane
     scrollChild = CreateFrame("Frame", nil, scroll)
     scrollChild:SetSize(savedWidth() - 46, 1)
 
@@ -3334,43 +3361,162 @@ local function addDataDates(add, G, W, D)
     if client then add(D .. "Your game client: " .. client .. ". If there's been a big patch since these dates, some picks may be out of date.|r") end
 end
 
-local TIER_COLOR = { S = "|cffff8000", A = "|cffa335ee", B = "|cff0070dd", C = "|cff1eff00", D = "|cff9d9d9d" }
+-- Tier List tab: the specs in cards, one card per tier, like the Gear podium
+local TIER_RGB = { S = { 1, 0.5, 0 }, A = { 0.64, 0.21, 0.93 }, B = { 0, 0.44, 0.87 }, C = { 0.12, 1, 0 }, D = { 0.62, 0.62, 0.62 } }
+local TIER_WORD = { S = "the strongest right now", A = "strong", B = "solid", C = "a step behind", D = "furthest behind" }
+local I = "Interface\\Icons\\"
+local SPEC_ICON = {
+    ["WARRIOR:Arms"] = I .. "Ability_Warrior_SavageBlow", ["WARRIOR:Fury"] = I .. "Ability_Warrior_InnerRage",
+    ["WARRIOR:Protection"] = I .. "INV_Shield_06",
+    ["PALADIN:Holy"] = I .. "Spell_Holy_HolyBolt", ["PALADIN:Protection"] = I .. "Spell_Holy_DevotionAura",
+    ["PALADIN:Retribution"] = I .. "Spell_Holy_AuraOfLight",
+    ["HUNTER:Beast Mastery"] = I .. "Ability_Hunter_BeastTaming", ["HUNTER:Marksmanship"] = I .. "Ability_Marksmanship",
+    ["HUNTER:Survival"] = I .. "Ability_Hunter_SwiftStrike",
+    ["ROGUE:Assassination"] = I .. "Ability_Rogue_Eviscerate", ["ROGUE:Combat"] = I .. "Ability_BackStab",
+    ["ROGUE:Subtlety"] = I .. "Ability_Stealth",
+    ["PRIEST:Discipline"] = I .. "Spell_Holy_WordFortitude", ["PRIEST:Holy"] = I .. "Spell_Holy_GuardianSpirit",
+    ["PRIEST:Shadow"] = I .. "Spell_Shadow_ShadowWordPain",
+    ["SHAMAN:Elemental"] = I .. "Spell_Nature_Lightning", ["SHAMAN:Enhancement"] = I .. "Spell_Nature_LightningShield",
+    ["SHAMAN:Restoration"] = I .. "Spell_Nature_MagicImmunity",
+    ["MAGE:Arcane"] = I .. "Spell_Holy_MagicalSentry", ["MAGE:Fire"] = I .. "Spell_Fire_FireBolt02",
+    ["MAGE:Frost"] = I .. "Spell_Frost_FrostBolt02",
+    ["WARLOCK:Affliction"] = I .. "Spell_Shadow_DeathCoil", ["WARLOCK:Demonology"] = I .. "Spell_Shadow_Metamorphosis",
+    ["WARLOCK:Destruction"] = I .. "Spell_Shadow_RainOfFire",
+    ["DRUID:Balance"] = I .. "Spell_Nature_StarFall", ["DRUID:Feral"] = I .. "Ability_Druid_CatForm",
+    ["DRUID:Feral Tank"] = I .. "Ability_Racial_BearForm", ["DRUID:Restoration"] = I .. "Spell_Nature_HealingTouch",
+}
+ns.SPEC_ICON = SPEC_ICON
+local TILE_W, TILE_H, TIER_ROW_H, BADGE_W = 104, 70, 84, 46
+
+local function tierTile(parent)
+    local t = CreateFrame("Button", nil, parent)
+    t:SetSize(TILE_W, TILE_H)
+    t.icon = t:CreateTexture(nil, "ARTWORK")
+    t.icon:SetSize(36, 36)
+    t.icon:SetPoint("TOP", 0, -4)
+    t.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+    t.ring = t:CreateTexture(nil, "OVERLAY")
+    t.ring:SetPoint("TOPLEFT", t.icon, -3, 3); t.ring:SetPoint("BOTTOMRIGHT", t.icon, 3, -3)
+    t.ring:SetColorTexture(1, 0.82, 0, 0.9)
+    t.ring:SetDrawLayer("BACKGROUND")
+    t.name = t:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    t.name:SetPoint("TOP", t.icon, "BOTTOM", 0, -3)
+    t.name:SetWidth(TILE_W - 4)
+    t.name:SetJustifyH("CENTER")
+    t.name:SetWordWrap(true)
+    if t.name.SetMaxLines then t.name:SetMaxLines(2) end
+    t.mine = t:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    t.mine:SetPoint("BOTTOM", t.icon, "TOP", 0, 1)
+    t.mine:SetText("you")
+    t.mine:SetTextColor(1, 0.82, 0)
+    t:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+    local hl = t:GetHighlightTexture()
+    if hl then hl:SetAllPoints(t.icon) end
+    t:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine(self.label)
+        GameTooltip:AddLine(self.tier .. " tier " .. self.role .. ": " .. (TIER_WORD[self.tier] or ""), 1, 1, 1)
+        GameTooltip:AddLine((ns.TierList.source or "") .. ", last updated " .. (ns.TierList.updated or "?"), 0.6, 0.6, 0.6)
+        GameTooltip:AddLine("Click to see this spec's gear.", 0.4, 0.8, 1)
+        GameTooltip:Show()
+    end)
+    t:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    t:SetScript("OnClick", function(self)
+        ns.char.selectedClass, ns.char.selectedSpec = self.class, self.spec
+        ns.char.listMode = "ranked"
+        ns.RefreshBrowser()
+    end)
+    return t
+end
+
+local function tierCard(parent)
+    local card = CreateFrame("Frame", nil, parent)
+    card.bg = card:CreateTexture(nil, "BACKGROUND")
+    card.bg:SetAllPoints()
+    card.bg:SetColorTexture(0, 0, 0, 0.35)
+    edge(card, "TOPLEFT", "TOPRIGHT", nil, 1); edge(card, "BOTTOMLEFT", "BOTTOMRIGHT", nil, 1)
+    edge(card, "TOPLEFT", "BOTTOMLEFT", 1); edge(card, "TOPRIGHT", "BOTTOMRIGHT", 1)
+    -- the tier's letter on a coloured block, like a podium step
+    card.badge = card:CreateTexture(nil, "ARTWORK")
+    card.badge:SetPoint("TOPLEFT", 1, -1); card.badge:SetPoint("BOTTOMLEFT", 1, 1)
+    card.badge:SetWidth(BADGE_W)
+    card.tint = card:CreateTexture(nil, "BACKGROUND", nil, 1)
+    card.tint:SetPoint("TOPLEFT", BADGE_W, 0); card.tint:SetPoint("BOTTOMRIGHT")
+    card.letter = card:CreateFontString(nil, "OVERLAY", "GameFont_Gigantic")
+    if not card.letter:GetFont() then card.letter:SetFontObject("GameFontNormalHuge") end
+    card.letter:SetPoint("CENTER", card.badge, "CENTER", 0, 0)
+    card.letter:SetTextColor(0.1, 0.07, 0.03)
+    card.tiles = {}
+    return card
+end
 
 function ns.ShowTierPage(pane, guide)
-    local w = math.max(300, (pane:GetWidth() or 640) - 60)
-    pane.child:SetWidth(w)
-    pane.text:SetWidth(w)
-    local G, W, D = "|cffffd100", "|cffffffff", "|cffaaaaaa"
-    local out = {}
-    local function add(s) table.insert(out, s) end
     local t = ns.TierList
-    if not t then pane.text:SetText("") return end
+    if not (pane and t) then return end
+    local child = pane.child
+    local w = math.max(400, (pane.scroll:GetWidth() or 700) - 4)
+    child:SetWidth(w)
+    pane.head:SetText("|cffffd100PvE tier list|r  |cffaaaaaa" .. t.source .. "|r   |cffffffffLast updated: " .. t.updated .. "|r")
+    pane.note:SetText("|cffaaaaaa" .. t.note .. " Every spec can clear the content; the tiers are about small differences at the top.|r")
     local _, myClass = UnitClass("player")
     local _, mySpec = ns.GetActiveSpec()
     local myKey = myClass and mySpec and (myClass .. ":" .. mySpec)
     local shownKey = guide and (guide.class .. ":" .. guide.spec)
-    add(G .. "PvE tier list|r  " .. D .. "(" .. t.source .. ")|r")
-    add(W .. "Last updated: " .. t.updated .. ".|r " .. D .. t.note .. "|r")
-    add(D .. "Every spec can clear the content; the tiers are about small differences at the top. Your spec is marked with an arrow.|r")
+    pane.cards = pane.cards or {}
+    pane.titles = pane.titles or {}
+    for _, c in ipairs(pane.cards) do c:Hide() end
+    for _, f in ipairs(pane.titles) do f:Hide() end
+    local y, ci, ti = 0, 0, 0
+    local perRow = math.max(1, math.floor((w - BADGE_W - 16) / TILE_W))
     for _, role in ipairs(t.roles) do
-        add(" ")
-        add(G .. role.role .. "|r")
+        ti = ti + 1
+        local title = pane.titles[ti]
+        if not title then title = child:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge"); pane.titles[ti] = title end
+        title:ClearAllPoints(); title:SetPoint("TOPLEFT", 2, -y)
+        title:SetText(role.role)
+        title:Show()
+        y = y + 24
         for _, tier in ipairs(role.tiers) do
-            local names = {}
-            for _, key in ipairs(tier[2]) do
+            ci = ci + 1
+            local card = pane.cards[ci]
+            if not card then card = tierCard(child); pane.cards[ci] = card end
+            local rgb = TIER_RGB[tier[1]] or { 0.6, 0.6, 0.6 }
+            card.badge:SetColorTexture(rgb[1], rgb[2], rgb[3], 0.85)
+            card.tint:SetColorTexture(rgb[1], rgb[2], rgb[3], 0.08)
+            card.letter:SetText(tier[1])
+            local n = #tier[2]
+            local rowsN = math.max(1, math.ceil(n / perRow))
+            local h = rowsN * TIER_ROW_H + 4
+            card:ClearAllPoints(); card:SetPoint("TOPLEFT", 0, -y); card:SetSize(w, h)
+            for _, tile in ipairs(card.tiles) do tile:Hide() end
+            for k, key in ipairs(tier[2]) do
+                local tile = card.tiles[k]
+                if not tile then tile = tierTile(card); card.tiles[k] = tile end
                 local cls, spec = key:match("^([A-Z]+):(.+)$")
-                local label = classColorHex(cls) .. spec .. " " .. className(cls) .. "|r"
-                if key == myKey then label = G .. ">|r " .. label .. G .. " <|r"
-                elseif key == shownKey then label = label .. D .. " (shown)|r" end
-                table.insert(names, label)
+                tile.class, tile.spec, tile.tier, tile.role = cls, spec, tier[1], role.role
+                tile.label = classColorHex(cls) .. spec .. " " .. className(cls) .. "|r"
+                tile.icon:SetTexture(SPEC_ICON[key] or 134400)
+                tile.name:SetText(tile.label)
+                tile.ring:SetShown(key == myKey or key == shownKey)
+                tile.ring:SetColorTexture(1, 0.82, 0, key == myKey and 0.95 or 0.4)
+                tile.mine:SetShown(key == myKey)
+                local col, row = (k - 1) % perRow, math.floor((k - 1) / perRow)
+                tile:ClearAllPoints()
+                tile:SetPoint("TOPLEFT", BADGE_W + 8 + col * TILE_W, -(10 + row * TIER_ROW_H))
+                tile:Show()
             end
-            add((TIER_COLOR[tier[1]] or W) .. tier[1] .. "|r   " .. table.concat(names, ",  "))
+            card:Show()
+            y = y + h + 6
         end
+        y = y + 8
     end
-    add(" ")
-    addDataDates(add, G, W, D)
-    pane.text:SetText(table.concat(out, "\n"))
-    pane.child:SetHeight((pane.text:GetStringHeight() or 400) + 20)
+    -- the dates, under the cards
+    local out = {}
+    addDataDates(function(line) table.insert(out, line) end, "|cffffd100", "|cffffffff", "|cffaaaaaa")
+    pane.dates:ClearAllPoints(); pane.dates:SetPoint("TOPLEFT", 2, -(y + 4))
+    pane.dates:SetWidth(w - 4)
+    pane.dates:SetText(table.concat(out, "\n"))
+    child:SetHeight(y + 12 + (pane.dates:GetStringHeight() or 120))
 end
 
 function ns.ShowAboutPage(pane)

@@ -668,9 +668,20 @@ check("Tier List tab: every spec once per role, with its date", function()
   local f = _G.ForeverBiSFrame
   if not f:IsShown() then ns.ToggleBrowser() end
   ns.RefreshBrowser()
-  local text = f.previewPane.text:GetText() or ""
-  if not (text:find("Last updated: " .. ns.TierList.updated, 1, true) and text:find("Healer", 1, true)
-          and text:find("How current the lists are", 1, true)) then error("tier page wrong") end
+  local tp = f.tierPane
+  if not (tp and tp:IsShown() and not f.previewPane:IsShown()) then error("tier pane not shown") end
+  if not (tp.head:GetText() or ""):find("Last updated: " .. ns.TierList.updated, 1, true) then error("no date on the tier list") end
+  local cards, tiles = 0, 0
+  for _, c in ipairs(tp.cards or {}) do if c:IsShown() then cards = cards + 1
+    for _, t in ipairs(c.tiles) do if t:IsShown() then tiles = tiles + 1 end end end end
+  if cards ~= 12 or tiles ~= 28 then error("tier cards " .. cards .. ", specs " .. tiles) end
+  if not (tp.dates:GetText() or ""):find("How current the lists are", 1, true) then error("no dates under the tiers") end
+  -- clicking a spec opens its gear
+  local tile = tp.cards[1].tiles[1]
+  tile.__scripts.OnClick(tile)
+  if not (ns.char.listMode == "ranked" and ns.char.selectedClass == tile.class and ns.char.selectedSpec == tile.spec) then error("click doesn't open gear") end
+  if tp:IsShown() then error("tier pane still showing over the gear") end
+  ns.char.listMode = "tiers"; ns.RefreshBrowser()
   ns.char.listMode = "about"; ns.RefreshBrowser()
   if not (f.previewPane.text:GetText() or ""):find("How current the lists are", 1, true) then error("About has no data dates") end
   if not (f.dataStamp and (f.dataStamp:GetText() or ""):find("Updated", 1, true)) then error("no date stamp under the list") end
