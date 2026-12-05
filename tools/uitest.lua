@@ -676,6 +676,12 @@ check("Tier List tab: every spec once per role, with its date", function()
     for _, t in ipairs(c.tiles) do if t:IsShown() then tiles = tiles + 1 end end end end
   if cards ~= 12 or tiles ~= 28 then error("tier cards " .. cards .. ", specs " .. tiles) end
   if not (tp.dates:GetText() or ""):find("How current the lists are", 1, true) then error("no dates under the tiers") end
+  -- each role has a podium: 1st / 2nd / 3rd with trophies
+  local pod = tp.podiums and tp.podiums[1]
+  if not (pod and pod:IsShown()) then error("no DPS podium") end
+  local first = ns.TierList.roles[1].tiers[1][2][1]
+  if (pod.steps[1].tile.class .. ":" .. pod.steps[1].tile.spec) ~= first then error("1st place isn't the list's first spec") end
+  if not (pod.steps[1].trophy:IsShown() and pod.steps[3].tile:IsShown()) then error("podium steps missing") end
   -- clicking a spec opens its gear
   local tile = tp.cards[1].tiles[1]
   tile.__scripts.OnClick(tile)

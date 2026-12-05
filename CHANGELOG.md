@@ -1,7 +1,7 @@
 # Forever Best In Slot
 
 ## 1.11.2
-- **Tier List looks like the Gear tab:** the Tier List tab now sits right next to Gear and shows each tier as a card, like the gear podium: the tier letter on a coloured block (S orange, A purple, B blue, C green, D grey) with each spec's icon and name. Your own spec is ringed and marked "you". Hover a spec for its tier and the list's date; click it to open that spec's gear.
+- **Tier List looks like the Gear tab:** the Tier List tab now sits right next to Gear and shows each tier as a card, like the gear podium: the tier letter on a coloured block (S orange, A purple, B blue, C green, D grey) with each spec's icon and name. Your own spec is ringed and marked "you". Each role also gets a podium on top, like the Gear cards: 1st, 2nd and 3rd place with the gold, silver and bronze trophies (the top three in the list's order). Hover a spec for its tier and the list's date; click it to open that spec's gear.
 
 ## 1.11.1
 - **Tier List tab:** which specs are strongest right now for DPS, tanks and healers (S to D), from Icy Veins' PvE tier lists, with the date the list was last updated. Your own spec is marked.

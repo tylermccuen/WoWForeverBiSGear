@@ -3450,6 +3450,66 @@ local function tierCard(parent)
     return card
 end
 
+-- top 3 of each role on a podium with trophies, like a Gear card
+local PODIUM_H = 150
+local function tierPodium(parent)
+    local card = CreateFrame("Frame", nil, parent)
+    card:SetHeight(PODIUM_H)
+    card.bg = card:CreateTexture(nil, "BACKGROUND")
+    card.bg:SetAllPoints()
+    card.bg:SetColorTexture(0, 0, 0, 0.35)
+    edge(card, "TOPLEFT", "TOPRIGHT", nil, 1); edge(card, "BOTTOMLEFT", "BOTTOMRIGHT", nil, 1)
+    edge(card, "TOPLEFT", "BOTTOMLEFT", 1); edge(card, "TOPRIGHT", "BOTTOMRIGHT", 1)
+    card.title = card:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    card.title:SetPoint("TOPLEFT", 10, -8)
+    card.steps = {}
+    for place = 1, 3 do
+        local st = {}
+        st.block = card:CreateTexture(nil, "ARTWORK")
+        st.block:SetHeight(STEP_H[place])
+        local c = STEP_COLOR[place]
+        st.block:SetColorTexture(c[1] * 0.55, c[2] * 0.55, c[3] * 0.55, 0.95)
+        st.trophy = card:CreateTexture(nil, "OVERLAY")
+        local tsz = ({ 32, 26, 22 })[place]
+        st.trophy:SetSize(tsz, tsz)
+        st.trophy:SetPoint("CENTER", st.block, "CENTER", 0, 0)
+        st.tier = card:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        st.tier:SetPoint("BOTTOM", st.block, "TOP", 0, 3)
+        st.name = card:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+        st.name:SetPoint("BOTTOM", st.tier, "TOP", 0, 1)
+        st.name:SetJustifyH("CENTER")
+        st.name:SetWordWrap(true)
+        if st.name.SetMaxLines then st.name:SetMaxLines(2) end
+        local size = place == 1 and 44 or 30
+        st.tile = tierTile(card)
+        st.tile:SetSize(size + 8, size + 8)
+        st.tile.icon:SetSize(size, size)
+        st.tile.icon:ClearAllPoints(); st.tile.icon:SetPoint("CENTER")
+        st.tile.name:Hide()
+        st.tile.mine:ClearAllPoints(); st.tile.mine:SetPoint("BOTTOM", st.tile.icon, "TOP", 0, 1)
+        st.tile:SetPoint("BOTTOM", st.name, "TOP", 0, 2)
+        if place == 1 then st.sparkle = ns.CreateSparkle(card, st.tile.icon) end
+        card.steps[place] = st
+    end
+    return card
+end
+
+local function layoutTierPodium(card, w)
+    card:SetWidth(w)
+    local cw = math.min(w, 520)
+    local x0 = math.floor((w - cw) / 2)
+    local side = math.floor((cw - 28) * 0.31)
+    local mid = cw - 28 - 2 * side
+    local xs = { [2] = x0 + 10, [1] = x0 + 10 + side + 4, [3] = x0 + 10 + side + 4 + mid + 4 }
+    local ws = { [2] = side, [1] = mid, [3] = side }
+    for place, st in ipairs(card.steps) do
+        st.block:ClearAllPoints()
+        st.block:SetPoint("BOTTOMLEFT", card, "BOTTOMLEFT", xs[place], 8)
+        st.block:SetWidth(ws[place])
+        st.name:SetWidth(ws[place] - 2)
+    end
+end
+
 function ns.ShowTierPage(pane, guide)
     local t = ns.TierList
     if not (pane and t) then return end
@@ -3457,7 +3517,7 @@ function ns.ShowTierPage(pane, guide)
     local w = math.max(400, (pane.scroll:GetWidth() or 700) - 4)
     child:SetWidth(w)
     pane.head:SetText("|cffffd100PvE tier list|r  |cffaaaaaa" .. t.source .. "|r   |cffffffffLast updated: " .. t.updated .. "|r")
-    pane.note:SetText("|cffaaaaaa" .. t.note .. " Every spec can clear the content; the tiers are about small differences at the top.|r")
+    pane.note:SetText("|cffaaaaaa" .. t.note .. " Places follow the list's order within each tier. Every spec can clear the content; the tiers are about small differences at the top.|r")
     local _, myClass = UnitClass("player")
     local _, mySpec = ns.GetActiveSpec()
     local myKey = myClass and mySpec and (myClass .. ":" .. mySpec)
@@ -3466,6 +3526,7 @@ function ns.ShowTierPage(pane, guide)
     pane.titles = pane.titles or {}
     for _, c in ipairs(pane.cards) do c:Hide() end
     for _, f in ipairs(pane.titles) do f:Hide() end
+    for _, f in ipairs(pane.podiums or {}) do f:Hide() end
     local y, ci, ti = 0, 0, 0
     local perRow = math.max(1, math.floor((w - BADGE_W - 16) / TILE_W))
     for _, role in ipairs(t.roles) do
@@ -3476,6 +3537,38 @@ function ns.ShowTierPage(pane, guide)
         title:SetText(role.role)
         title:Show()
         y = y + 24
+        -- podium: the role's top three, in the list's order
+        pane.podiums = pane.podiums or {}
+        local pod = pane.podiums[ti]
+        if not pod then pod = tierPodium(child); pane.podiums[ti] = pod end
+        pod:ClearAllPoints(); pod:SetPoint("TOPLEFT", 0, -y)
+        layoutTierPodium(pod, w)
+        pod.title:SetText("Top 3 " .. role.role)
+        local order = {}
+        for _, tier in ipairs(role.tiers) do for _, key in ipairs(tier[2]) do table.insert(order, { key = key, tier = tier[1] }) end end
+        for place, st in ipairs(pod.steps) do
+            local e = order[place]
+            local on = e ~= nil
+            st.tile:SetShown(on); st.name:SetShown(on); st.tier:SetShown(on); st.trophy:SetShown(on)
+            if st.sparkle then ns.ShowSparkle(st.sparkle, on, 44) end
+            if on then
+                local cls, spec = e.key:match("^([A-Z]+):(.+)$")
+                local tile = st.tile
+                tile.class, tile.spec, tile.tier, tile.role = cls, spec, e.tier, role.role
+                tile.label = classColorHex(cls) .. spec .. " " .. className(cls) .. "|r"
+                tile.icon:SetTexture(SPEC_ICON[e.key] or 134400)
+                tile.ring:SetShown(e.key == myKey or e.key == shownKey)
+                tile.ring:SetColorTexture(1, 0.82, 0, e.key == myKey and 0.95 or 0.4)
+                tile.mine:SetShown(e.key == myKey)
+                st.name:SetText(tile.label)
+                local rgb = TIER_RGB[e.tier] or { 1, 1, 1 }
+                st.tier:SetText(e.tier .. " tier")
+                st.tier:SetTextColor(rgb[1], rgb[2], rgb[3])
+                st.trophy:SetTexture(ns.PlaceIcon(place))
+            end
+        end
+        pod:Show()
+        y = y + PODIUM_H + 6
         for _, tier in ipairs(role.tiers) do
             ci = ci + 1
             local card = pane.cards[ci]
