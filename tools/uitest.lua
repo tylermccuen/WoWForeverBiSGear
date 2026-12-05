@@ -8,6 +8,7 @@ local function mock(name)
     if k=="GetScript" then return function(self,ev) return self.__scripts[ev] end end
     if k=="Show" then return function(self) self.__shown=true; if self.__scripts.OnShow then self.__scripts.OnShow(self) end end end
     if k=="Hide" then return function(self) self.__shown=false end end
+    if k=="SetShown" then return function(self, v) if v then self:Show() else self:Hide() end end end
     if k=="IsShown" then return function(self) return self.__shown end end
     if k=="GetWidth" then return function(self) return self.__w end end
     if k=="GetHeight" then return function(self) return self.__h end end
