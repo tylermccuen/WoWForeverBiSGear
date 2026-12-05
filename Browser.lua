@@ -2075,6 +2075,17 @@ function ns.RefreshBrowser()
         frame.previewPane:Show()
         return
     end
+    -- Tier List tab: strongest specs by role, with the list's date
+    if ns.char.listMode == "tiers" then
+        ns.UpdateListTabs("tiers", guide)
+        frame.listScroll:Hide()
+        frame.raidPane:Hide()
+        for _, h in pairs(frame.headers or {}) do h:Hide() end
+        countText:SetText("")
+        ns.ShowTierPage(frame.previewPane, guide)
+        frame.previewPane:Show()
+        return
+    end
     -- About tab: version, links, patch notes
     if ns.char.listMode == "about" then
         ns.UpdateListTabs("about", guide)
@@ -2519,6 +2530,7 @@ local LIST_TABS = {
     { mode = "raid",        text = "Raid Check",  tip = "Is your character ready to raid? Hit, defense, empty slots, enchants and your gear's stats against the BiS set." },
     { mode = "pet",         text = "Pet",         tip = "Hunters: which pet to bring to raids for your spec, and whether your current pet is the one.", hunter = true },
     { mode = "bosses",      text = "Bosses",      tip = "Raid boss fights in a line or two each, to jog your memory before the pull." },
+    { mode = "tiers",       text = "Tier List",   tip = "Which specs are strongest right now, for DPS, tanks and healers, with the date the list is from." },
     { mode = "professions", text = "Professions", tip = "Step-by-step leveling guides for every profession, with your skill, map pins and the camp.", action = true },
     { mode = "about",       text = "About",       tip = "Version, links and patch notes: what's new in each update." },
 }
@@ -2565,7 +2577,7 @@ function ns.UpdateListTabs(mode, guide)
     if not listTabs then return end
     local have = { ranked = true, bis = true, realistic = guide and guide.realistic ~= nil,
                    enchants = guide and guide.enchants ~= nil, consumables = guide and guide.consumables ~= nil,
-                   raid = true, pet = true, about = true, bosses = true }
+                   raid = true, pet = true, about = true, bosses = true, tiers = true }
     for i, info in ipairs(LIST_TABS) do
         local tab = listTabs[i]
         -- the Pet tab is only there for hunters; the shown tabs close up
@@ -3116,6 +3128,29 @@ local function createFrame()
     -- the footer stays clean: the source note lives in the Guide link tooltip
     frame.sourceText:Hide()
 
+    -- how current the lists are, always on screen (hover for the details)
+    frame.dataStamp = frame:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    frame.dataStamp:SetPoint("BOTTOMLEFT", 18, 18)
+    frame.dataStamp:SetJustifyH("LEFT")
+    frame.dataStamp:SetText(ns.DataInfo and ns.DataInfo.stamp or "")
+    local stampHit = CreateFrame("Frame", nil, frame)
+    stampHit:SetAllPoints(frame.dataStamp)
+    stampHit:EnableMouse(true)
+    stampHit:SetScript("OnEnter", function(self)
+        local info = ns.DataInfo
+        if not info then return end
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:AddLine("How current the lists are", 1, 0.82, 0)
+        GameTooltip:AddLine(info.gameState .. ". " .. info.covers, 1, 1, 1, true)
+        for _, l in ipairs(info.lists or {}) do
+            GameTooltip:AddDoubleLine(l.what, l.source .. ", " .. l.date, 0.85, 0.85, 0.85, 1, 0.82, 0)
+        end
+        local client = ns.ClientVersionText()
+        if client then GameTooltip:AddLine("Your game client: " .. client, 0.6, 0.6, 0.6) end
+        GameTooltip:Show()
+    end)
+    stampHit:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
     local guideLink = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
     guideLink:SetSize(110, 22)
     guideLink:SetPoint("BOTTOMRIGHT", -26, 12)
@@ -3277,6 +3312,67 @@ local function tldr(note)
 end
 ns.PatchTLDR = tldr   -- (tools/uitest.lua)
 
+-- "1.15.8 (build 12345)": the game client the player is on, so they can see
+-- whether the lists predate their patch
+function ns.ClientVersionText()
+    if not GetBuildInfo then return nil end
+    local ok, version, build = pcall(GetBuildInfo)
+    if not ok or not version then return nil end
+    return version .. (build and build ~= "" and (" (build " .. build .. ")") or "")
+end
+
+-- When each list was checked; used on the Tier List and About tabs
+local function addDataDates(add, G, W, D)
+    local info = ns.DataInfo
+    if not info then return end
+    add(G .. "How current the lists are|r")
+    add(W .. info.gameState .. ".|r " .. D .. info.covers .. "|r")
+    for _, l in ipairs(info.lists or {}) do
+        add("-  " .. W .. l.what .. ":|r " .. l.source .. ", " .. G .. l.date .. "|r" .. (l.note and (D .. " (" .. l.note .. ")|r") or ""))
+    end
+    local client = ns.ClientVersionText()
+    if client then add(D .. "Your game client: " .. client .. ". If there's been a big patch since these dates, some picks may be out of date.|r") end
+end
+
+local TIER_COLOR = { S = "|cffff8000", A = "|cffa335ee", B = "|cff0070dd", C = "|cff1eff00", D = "|cff9d9d9d" }
+
+function ns.ShowTierPage(pane, guide)
+    local w = math.max(300, (pane:GetWidth() or 640) - 60)
+    pane.child:SetWidth(w)
+    pane.text:SetWidth(w)
+    local G, W, D = "|cffffd100", "|cffffffff", "|cffaaaaaa"
+    local out = {}
+    local function add(s) table.insert(out, s) end
+    local t = ns.TierList
+    if not t then pane.text:SetText("") return end
+    local _, myClass = UnitClass("player")
+    local _, mySpec = ns.GetActiveSpec()
+    local myKey = myClass and mySpec and (myClass .. ":" .. mySpec)
+    local shownKey = guide and (guide.class .. ":" .. guide.spec)
+    add(G .. "PvE tier list|r  " .. D .. "(" .. t.source .. ")|r")
+    add(W .. "Last updated: " .. t.updated .. ".|r " .. D .. t.note .. "|r")
+    add(D .. "Every spec can clear the content; the tiers are about small differences at the top. Your spec is marked with an arrow.|r")
+    for _, role in ipairs(t.roles) do
+        add(" ")
+        add(G .. role.role .. "|r")
+        for _, tier in ipairs(role.tiers) do
+            local names = {}
+            for _, key in ipairs(tier[2]) do
+                local cls, spec = key:match("^([A-Z]+):(.+)$")
+                local label = classColorHex(cls) .. spec .. " " .. className(cls) .. "|r"
+                if key == myKey then label = G .. ">|r " .. label .. G .. " <|r"
+                elseif key == shownKey then label = label .. D .. " (shown)|r" end
+                table.insert(names, label)
+            end
+            add((TIER_COLOR[tier[1]] or W) .. tier[1] .. "|r   " .. table.concat(names, ",  "))
+        end
+    end
+    add(" ")
+    addDataDates(add, G, W, D)
+    pane.text:SetText(table.concat(out, "\n"))
+    pane.child:SetHeight((pane.text:GetStringHeight() or 400) + 20)
+end
+
 function ns.ShowAboutPage(pane)
     local w = math.max(300, (pane:GetWidth() or 640) - 60)
     pane.child:SetWidth(w)
@@ -3296,6 +3392,8 @@ function ns.ShowAboutPage(pane)
     add(D .. "Commands:|r " .. G .. "/bis|r opens this window,  " .. G .. "/bis raid|r the raid check,  "
         .. G .. "/bis spec|r what the game says your spec is,  " .. G .. "/bis holiday|r the holiday theme,  "
         .. G .. "/bis reset|r window size and position,  " .. G .. "/fc|r profession guides")
+    add(" ")
+    addDataDates(add, G, W, D)
     add(" ")
     add(G .. "Patch notes|r  " .. D .. "(the short version; full notes on CurseForge)|r")
     local shown = 0
@@ -3485,7 +3583,7 @@ function ns.ShowPetPage(pane, spec)
         local info = ns.PetFamilies[f]
         if info and not shown[f] then
             shown[f] = true
-            add(W .. f .. "|r  " .. D .. "(" .. info[1] .. " tier)|r  " .. G .. info[2] .. "|r: " .. info[3])
+            add(W .. f .. "|r  " .. G .. info[2] .. "|r: " .. info[3])
         end
     end
     if ns.PetTames and #ns.PetTames > 0 then
@@ -3496,7 +3594,7 @@ function ns.ShowPetPage(pane, spec)
         end
     end
     add(" ")
-    add(D .. "Guides don't agree on every pick yet; there's been little level 60 raid testing. Sources: playhub.com, warcrafttavern.com, exitlag.com.|r")
+    add(D .. "Guides don't agree on every pick yet; there's been little level 60 raid testing. Sources: warcrafttavern.com, exitlag.com (checked Nov 25, 2026).|r")
     pane.text:SetText(table.concat(out, "\n"))
     pane.child:SetHeight((pane.text:GetStringHeight() or 400) + 20)
 end

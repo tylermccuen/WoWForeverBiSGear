@@ -508,7 +508,21 @@ function ns.GetRankedRows(guide)
         local newGroup = false
         if not count[slot] and fits(id) then newGroup = startWeaponGroup(slot) end
         local n = count[slot]
-        if n and n < ns.MAX_PLACES and not ids[slot][id] and fits(id) then
+        -- already listed in this slot as a Tier 0 piece to turn in: give that row
+        -- the place instead of showing the item twice
+        local existing
+        if n and n < ns.MAX_PLACES and ids[slot] and not ids[slot][id] and fits(id) then
+            for _, r in ipairs(out) do
+                if r.slot == slot and r.id == id then existing = r break end
+            end
+        end
+        if existing then
+            n = n + 1
+            count[slot] = n
+            ids[slot][id] = true
+            existing.place = n
+            existing.isExtra = true
+        elseif n and n < ns.MAX_PLACES and not ids[slot][id] and fits(id) then
             n = n + 1
             count[slot] = n
             ids[slot][id] = true

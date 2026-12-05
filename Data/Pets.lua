@@ -2,8 +2,9 @@ local _, ns = ...
 
 --[[
     Hunter pets for raids and dungeons (WoW Forever, level 60).
-    Sources (checked 2026-11-25): playhub.com hunter pet tier list,
-    warcrafttavern.com best hunter pets, exitlag.com Forever pets.
+    Sources (checked 2026-11-25): warcrafttavern.com best hunter pets,
+    exitlag.com Forever pets. (No tier letters: we don't use pet tier lists
+    from sites that sell gold or boosts.)
     In Forever every family has its own ability and pets inherit part of the
     hunter's stats; damage is normalized by attack speed within a family.
     Guides don't agree on every pick yet (little level 60 raid testing),
@@ -11,7 +12,7 @@ local _, ns = ...
 ]]
 
 ns.PetFamilies = {
-    -- family = { tier, ability, what it does }
+    -- family = { (not shown), ability, what it does }
     Cat          = { "S", "Prowl", "Top single-target damage; strongest pick for boss fights" },
     Wolf         = { "S", "Furious Howl", "Party and raid members within 15 yards get +84 melee attack power for 1 minute (rank 4)" },
     Bear         = { "S", "Swipe", "Hits up to 3 enemies; tough and easy for dungeon packs" },
@@ -53,7 +54,7 @@ ns.PetTames = {
 -- Wild beasts teach Bite, Claw, Dash, Dive and family skills (tame one, let it
 -- teach you, then use Beast Training on your pet); a Pet Trainer sells the
 -- rest. Forever changed the beasts, so these are the highest ranks players
--- have documented so far (guided.news, playhub.com,
+-- have documented so far (guided.news and player reports,
 -- checked 2026-11-25); higher ranks may turn up on level 56+ beasts.
 -- from = { name, level, zone, "x, y" or nil }
 ns.PetBestRank = {

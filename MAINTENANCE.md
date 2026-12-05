@@ -7,7 +7,7 @@ Repository: https://github.com/tylermccuen/WoWForeverBiSGear (CurseForge project
 ---
 
 ## Sources we don't use
-Don't take data from, link to or credit sites that sell gold, boosts or carries (for example conquestcapped.com, lfcarry.com, overgear.com, skycoach.gg, boostroom.com, leprestore.com). `tools/uitest.lua` fails if one of those names appears in a shipped file.
+Don't take data from, link to or credit sites that sell gold, boosts or carries (for example conquestcapped.com, lfcarry.com, playhub.com, timesaver.gg, overgear.com, skycoach.gg, boostroom.com, leprestore.com, expcarry.com). `tools/uitest.lua` fails if one of those names appears in a shipped file.
 
 ## 0. WoW Forever roadmap (what's coming and when)
 

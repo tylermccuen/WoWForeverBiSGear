@@ -29,4 +29,3 @@ Set IDs are in `Data/Phase2.lua` (`ns.TierSets`), verified on the Wowhead WoW Fo
 
 ## Sources
 - icy-veins.com/wow-forever/roadmap (dates)
-- timesaver.gg/blog/wow-forever-pre-raid-bis (raid sizes, hidden stats)

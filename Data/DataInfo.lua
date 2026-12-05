@@ -1,0 +1,58 @@
+local _, ns = ...
+
+--[[
+    When each list was last checked, and against which point in the game, so
+    players can tell how fresh a pick is. Update the dates whenever a list is
+    re-collected (see MAINTENANCE.md). Shown in the Gear footer, the Tier List
+    tab and the About tab.
+]]
+
+ns.DataInfo = {
+    -- the game state the lists describe
+    gameState = "Pre-raid: before the raids open Dec 9, 2026",
+    -- what the latest re-check covered (the hotfixes it includes)
+    covers    = "Lists checked Dec 3, 2026. Not yet re-checked for the Dec 4 and Dec 7 class tuning.",
+    lists = {
+        { what = "1st place (BiS lists)",        source = "wowtbc.gg",                     date = "Nov 23, 2026" },
+        { what = "2nd / 3rd place and Realistic", source = "Icy Veins gear guides",        date = "Dec 3, 2026",
+          note = "guides last updated Nov 24, 2026" },
+        { what = "Tier list",                     source = "Icy Veins PvE tier lists",     date = "Nov 15, 2026" },
+        { what = "Hunter pets",                   source = "warcrafttavern.com, exitlag.com", date = "Nov 25, 2026" },
+        { what = "Raid bosses",                   source = "Onyxia: the Classic fight",      date = "Nov 28, 2026",
+          note = "Barrow Deeps and Hyjal Summit added once the raids open" },
+    },
+    -- the short line under the Gear list
+    stamp = "Updated Dec 3, 2026 · Pre-raid (before Dec 4 class tuning)",
+}
+
+-- PvE tier lists by role (Icy Veins, "Pre-Raid Update", last updated Nov 15, 2026).
+-- Specs are "CLASS:Spec" keys as in the gear lists.
+ns.TierList = {
+    source  = "Icy Veins PvE tier lists",
+    url     = "https://www.icy-veins.com/wow-forever/tier-list-hub",
+    updated = "Nov 15, 2026",
+    note    = "Made before the Dec 4 and Dec 7 class tuning, and before any raid has been cleared. "
+           .. "Expect changes once the raids open on Dec 9.",
+    roles = {
+        { role = "DPS", tiers = {
+            { "S", { "WARRIOR:Fury", "PALADIN:Retribution", "WARLOCK:Demonology", "HUNTER:Survival",
+                     "HUNTER:Marksmanship", "HUNTER:Beast Mastery" } },
+            { "A", { "DRUID:Feral", "WARLOCK:Affliction", "MAGE:Arcane", "SHAMAN:Enhancement",
+                     "WARLOCK:Destruction", "MAGE:Fire" } },
+            { "B", { "ROGUE:Combat", "ROGUE:Assassination", "ROGUE:Subtlety", "PRIEST:Shadow" } },
+            { "C", { "SHAMAN:Elemental", "MAGE:Frost", "DRUID:Balance" } },
+            { "D", { "WARRIOR:Arms" } },
+        } },
+        { role = "Tank", tiers = {
+            { "S", { "WARRIOR:Protection" } },
+            { "A", { "DRUID:Feral Tank" } },
+            { "B", { "PALADIN:Protection" } },
+        } },
+        { role = "Healer", tiers = {
+            { "S", { "PRIEST:Holy", "SHAMAN:Restoration" } },
+            { "A", { "DRUID:Restoration" } },
+            { "B", { "PRIEST:Discipline" } },
+            { "C", { "PALADIN:Holy" } },
+        } },
+    },
+}

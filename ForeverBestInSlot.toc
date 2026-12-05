@@ -12,6 +12,7 @@
 
 Core.lua
 Data\Phases.lua
+Data\DataInfo.lua
 Data\Phase1Options.lua
 Data\Phase1.lua
 Data\Phase2.lua

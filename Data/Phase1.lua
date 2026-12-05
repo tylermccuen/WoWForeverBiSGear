@@ -6,7 +6,7 @@ local _, ns = ...
     Lists:    wowtbc.gg WoW Forever BiS lists ("Realistic" view, hand-picked,
               one item per slot), collected 23 November 2026.
     Item IDs: verified one by one against Forever item databases (kovarel.com,
-              the Wowhead Forever links on timesaver.gg, and Icy Veins' Forever
+              Wowhead Forever item pages, and Icy Veins' Forever
               item database) - not taken from Classic.
 
     Row format:  { slot, itemID, source [, hordeItemID, hordeSource] }

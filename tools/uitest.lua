@@ -57,7 +57,7 @@ CreateAtlasMarkup = function() return "" end
 
 local ns = {}
 local events = {}
-local files = {"Core.lua","Data/Phases.lua","Data/Phase1Options.lua","Data/Phase1.lua","Data/Phase2.lua","Data/Crafting.lua","Data/DropRates.lua","Data/Bosses.lua","Data/Pets.lua","Data/BossTips.lua","Data/PlayerNotes.lua","Data/PatchNotes.lua","Data/Quests.lua","Items.lua","LinkPopup.lua","Tooltip.lua","Browser.lua","Raid.lua","Boss.lua","Quests.lua","Minimap.lua","Options.lua"}
+local files = {"Core.lua","Data/Phases.lua","Data/DataInfo.lua","Data/Phase1Options.lua","Data/Phase1.lua","Data/Phase2.lua","Data/Crafting.lua","Data/DropRates.lua","Data/Bosses.lua","Data/Pets.lua","Data/BossTips.lua","Data/PlayerNotes.lua","Data/PatchNotes.lua","Data/Quests.lua","Items.lua","LinkPopup.lua","Tooltip.lua","Browser.lua","Raid.lua","Boss.lua","Quests.lua","Minimap.lua","Options.lua"}
 for _,f in ipairs(files) do assert(loadfile(f))("ForeverBestInSlot", ns) end
 local function fire(ev, ...)
   for _, f in ipairs(ALLFRAMES) do
@@ -619,8 +619,23 @@ check("why-place tooltip talks about the item, not websites", function()
   end
   if not all:find("quest reward", 1, true) then error("no reason given:\n" .. all) end
 end)
+check("no item shows twice in a slot, for any spec or faction", function()
+  local saved = UnitFactionGroup
+  for _, fac in ipairs({ "Alliance", "Horde" }) do
+    UnitFactionGroup = function() return fac end
+    for _, cls in ipairs(ns.ClassOrder) do for _, sp in ipairs(ns.GetSpecsForClass(cls)) do
+      local seen = {}
+      for _, r in ipairs(ns.GetRankedRows(ns.GetGuide(cls, sp, 1))) do
+        local k = r.slot .. ":" .. r.id
+        if seen[k] then UnitFactionGroup = saved; error(fac .. " " .. cls .. " " .. sp .. ": " .. k .. " twice") end
+        seen[k] = true
+      end
+    end end
+  end
+  UnitFactionGroup = saved
+end)
 check("no gold-selling or boosting sites in shipped files", function()
-  local banned = { "conquestcapped", "lfcarry", "overgear", "skycoach", "boostroom", "leprestore", "expcarry", "frostyboost" }
+  local banned = { "conquestcapped", "lfcarry", "overgear", "skycoach", "boostroom", "leprestore", "expcarry", "frostyboost", "playhub", "timesaver", "gamingcy", "boostingmarket", "metaroad", "mmonster", "virtgold" }
   local files = { "ForeverBestInSlot.toc", "CHANGELOG.md", "README.md" }
   for line in io.lines("ForeverBestInSlot.toc") do
     line = line:gsub("\r", "")
@@ -632,6 +647,34 @@ check("no gold-selling or boosting sites in shipped files", function()
       if text:find(b, 1, true) then error(f .. " mentions " .. b) end
     end
   end
+end)
+check("Tier List tab: every spec once per role, with its date", function()
+  local seen = {}
+  for _, role in ipairs(ns.TierList.roles) do
+    local inRole = {}
+    for _, tier in ipairs(role.tiers) do
+      if not tier[1]:match("^[SABCD]$") then error("bad tier " .. tostring(tier[1])) end
+      for _, key in ipairs(tier[2]) do
+        local cls, spec = key:match("^([A-Z]+):(.+)$")
+        if not (cls and ns.GetGuide(cls, spec, 1)) then error("unknown spec " .. key) end
+        if inRole[key] then error(key .. " twice in " .. role.role) end
+        inRole[key] = true; seen[key] = true
+      end
+    end
+  end
+  local n = 0; for _ in pairs(seen) do n = n + 1 end
+  if n ~= 28 then error("tier list covers " .. n .. " of 28 specs") end
+  ns.char.listMode = "tiers"
+  local f = _G.ForeverBiSFrame
+  if not f:IsShown() then ns.ToggleBrowser() end
+  ns.RefreshBrowser()
+  local text = f.previewPane.text:GetText() or ""
+  if not (text:find("Last updated: " .. ns.TierList.updated, 1, true) and text:find("Healer", 1, true)
+          and text:find("How current the lists are", 1, true)) then error("tier page wrong") end
+  ns.char.listMode = "about"; ns.RefreshBrowser()
+  if not (f.previewPane.text:GetText() or ""):find("How current the lists are", 1, true) then error("About has no data dates") end
+  if not (f.dataStamp and (f.dataStamp:GetText() or ""):find("Updated", 1, true)) then error("no date stamp under the list") end
+  ns.char.listMode = "ranked"; ns.RefreshBrowser()
 end)
 check("About tab with patch notes (and they match CHANGELOG.md)", function()
   local first = io.open("CHANGELOG.md"):read("a"):match("\n## ([^\n]+)")
