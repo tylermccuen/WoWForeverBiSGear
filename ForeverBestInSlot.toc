@@ -59,6 +59,7 @@ Campfire\Data\Camp.lua
 Campfire\Engine.lua
 Campfire\Catch.lua
 Campfire\Collection.lua
+Campfire\CraftTime.lua
 Campfire\UI\StepText.lua
 Campfire\UI\Tree.lua
 Campfire\UI\Lists.lua

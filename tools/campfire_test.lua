@@ -600,6 +600,42 @@ do -- a step with a path ("A to 85, then B to 100, then C"): shown as a checklis
   S.profs = savedProfs
   ns.Refresh()
 end
+do -- craft times: per craft, this step, and the rest of the guide
+  check(ns.FormatDuration(4.5) == "4.5s" and ns.FormatDuration(4) == "4s" and ns.FormatDuration(75) == "1m 15s"
+    and ns.FormatDuration(3720) == "1h 2m", "durations read naturally")
+  local per, how = ns.CraftSeconds("Linen Bandage")
+  check(per == 3 and how == "guess", "no cast time known: a 3 second guess")
+  local savedCS = C_Spell
+  C_Spell = { GetSpellInfo = function(n) if n == "Linen Bandage" then return { castTime = 3000 } end end,
+              GetSpellName = function(id) return id == 3275 and "Linen Bandage" or nil end }
+  per, how = ns.CraftSeconds("Linen Bandage")
+  check(how == "game" and per == 3.5, "the game's cast time plus a short pause")
+  -- measure two real crafts
+  local t, savedGT = 100, GetTime
+  GetTime = function() return t end
+  local fev = ns.craftTimeEvents.scripts.OnEvent
+  fev(nil, "UNIT_SPELLCAST_START", "player", "x", 3275); t = 103
+  fev(nil, "UNIT_SPELLCAST_SUCCEEDED", "player", "x", 3275); t = 103.4
+  fev(nil, "UNIT_SPELLCAST_START", "player", "x", 3275); t = 106.4
+  fev(nil, "UNIT_SPELLCAST_SUCCEEDED", "player", "x", 3275)
+  per, how = ns.CraftSeconds("Linen Bandage")
+  check(how == "measured" and per > 3.3 and per < 3.6, "your own crafting speed is measured and used")
+  ns.db.craftTimes = nil
+  C_Spell, GetTime = savedCS, savedGT
+  -- a whole step and the rest of the guide
+  local savedProfs = S.profs
+  S.profs = { firstaid = { 1, 75 } }
+  ns.Refresh()
+  local g = ns.guides.firstaid
+  local st = ns.StepTime(ns.CurrentStep(g))
+  check(st and st.crafts > 0 and st.seconds == st.crafts * st.perCraft, "step time = crafts x time per craft")
+  local total = ns.GuideTime(g)
+  check(total > st.seconds, "the rest of the guide adds up the later steps too")
+  local txt = ns.TimeText(g, ns.CurrentStep(g))
+  check(txt and txt:find("each", 1, true) and txt:find("Rest of the guide", 1, true), "time line for the panel")
+  S.profs = savedProfs
+  ns.Refresh()
+end
 -- Scenario 11: UI builds and updates without errors
 for _, k in ipairs(ns.guideOrder) do ns.ShowMain(k) end; ns.ToggleShop(true); ns.UpdateTracker()
 check(true, "UI builds for all tabs, shop, tracker")

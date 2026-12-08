@@ -91,14 +91,15 @@ local function build()
   p.step = line(p, "GameFontNormal", top, 2)
   p.option = line(p, "GameFontDisableSmall", p.step, 2)
   p.now = line(p, "GameFontHighlightSmall", p.option, 6); p.now:SetSpacing(3)
-  p.pathHead = line(p, "GameFontNormalSmall", p.now, 10)
+  p.time = line(p, "GameFontDisableSmall", p.now, 4); p.time:SetSpacing(2)
+  p.pathHead = line(p, "GameFontNormalSmall", p.time, 10)
   p.path = line(p, "GameFontHighlightSmall", p.pathHead, 4); p.path:SetSpacing(5)
   p.matsHead = line(p, "GameFontNormalSmall", p.path, 10)
   p.mats = line(p, "GameFontHighlightSmall", p.matsHead, 4); p.mats:SetSpacing(4)
   p.alert = line(p, "GameFontHighlightSmall", p.mats, 10); p.alert:SetSpacing(3)
   p.next = line(p, "GameFontHighlightSmall", p.alert, 10); p.next:SetSpacing(3)
   -- top to bottom; empty lines are skipped when laying out
-  p.order = { { p.step, 2 }, { p.option, 2 }, { p.now, 6 }, { p.pathHead, 10 }, { p.path, 4 },
+  p.order = { { p.step, 2 }, { p.option, 2 }, { p.now, 6 }, { p.time, 4 }, { p.pathHead, 10 }, { p.path, 4 },
               { p.matsHead, 10 }, { p.mats, 4 }, { p.alert, 10 }, { p.next, 10 } }
 
   p.swap = smallButton("Other recipe", 110)
@@ -184,7 +185,7 @@ function ns.UpdateProfessionPanel()
     p.step:SetText(C.green .. "Maxed!" .. C.r)
     p.now:SetText(ns.NowText(g))
     p.matsHead:SetText(""); p.mats:SetText(""); p.alert:SetText(""); p.next:SetText("")
-    p.option:SetText(""); p.pathHead:SetText(""); p.path:SetText("")
+    p.option:SetText(""); p.pathHead:SetText(""); p.path:SetText(""); p.time:SetText("")
     p.swap:Hide()
   else
     local range = (step.kind == "level" and step.from and step.to) and (C.grey .. "  (" .. step.from .. "-" .. step.to .. ")" .. C.r) or ""
@@ -199,6 +200,8 @@ function ns.UpdateProfessionPanel()
       p.option:SetText("")
     end
     p.now:SetText(ns.NowText(g))
+    local tt = ns.TimeText and ns.TimeText(g, step)
+    p.time:SetText(tt and (C.grey .. "Time: " .. C.r .. tt) or "")
     local lines = ns.PathLines(step, opt)
     if lines then
       p.pathHead:SetText(C.gold .. "The path" .. C.r .. C.grey .. "  (in this order)" .. C.r)
