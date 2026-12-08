@@ -63,6 +63,10 @@ ns.RegisterGuide({
     Craft("g10", 135, 150, "Heavy Blasting Powder, then Gizmos", {
       Opt("A", "Heavy Blasting Powder and Whirring Bronze Gizmo", nil, nil, {
         product = false, verb = "Make", now = "Make 40 Heavy Blasting Powder, then 15 Whirring Bronze Gizmos (2 Bronze Bars and 1 Wool Cloth each).",
+        path = {
+          { recipe = "Heavy Blasting Powder", have = "Heavy Blasting Powder", count = 40, mats = { { "Heavy Stone", 1 } } },
+          { recipe = "Whirring Bronze Gizmo", have = "Whirring Bronze Gizmo", count = 15, mats = { { "Bronze Bar", 2 }, { "Wool Cloth", 1 } } },
+        },
         buy = { { id = "Heavy Stone", count = 40 }, { id = "Bronze Bar", count = 30 }, { id = "Wool Cloth", count = 15 } },
         notes = { "Make them in this order. Keep 30 powder and all gizmos for the sheep at 160, and 10 powder for grenades at 190." } }),
     }),
@@ -75,6 +79,10 @@ ns.RegisterGuide({
     Craft("g14", 190, 195, "Micro-Adjustor, then Iron Grenades", {
       Opt("A", "Gyromatic Micro-Adjustor and Iron Grenade", nil, nil, {
         product = false, verb = "Make", now = "Make 1 Gyromatic Micro-Adjustor (4 Steel Bars), then Iron Grenades until 195.",
+        path = {
+          { recipe = "Gyromatic Micro-Adjustor", have = "Gyromatic Micro-Adjustor", count = 1, mats = { { "Steel Bar", 4 } } },
+          { recipe = "Iron Grenade", to = 195, count = 10, mats = { { "Iron Bar", 1 }, { "Heavy Blasting Powder", 1 }, { "Silk Cloth", 1 } } },
+        },
         buy = { { id = "Steel Bar", count = 4 }, { id = "Iron Bar", count = 10 }, { id = "Heavy Blasting Powder", count = 10 }, { id = "Silk Cloth", count = 10 } },
         notes = { "Keep the Micro-Adjustor: later recipes need it." } }),
     }),

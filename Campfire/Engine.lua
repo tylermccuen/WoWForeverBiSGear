@@ -402,6 +402,48 @@ function ns.Alerts(guide)
 end
 
 -- One-line "do this now" summary for the tracker and the header.
+-- Path options ("do A to 85, then B to 100, then C"): which leg you're on.
+-- A leg is done when your skill reaches its `to`, or when you have `count`
+-- of its `have` item. Returns index, leg, crafts left on that leg (or nil when
+-- every leg is done).
+function ns.PathLeg(step, opt)
+  if not (opt and opt.path) then return nil end
+  local rank = ns.Skill(step.skill).rank or 0
+  local from = step.from
+  for i, leg in ipairs(opt.path) do
+    local left
+    if leg.have then
+      left = math.max(0, leg.count - ns.Count(leg.have))
+    elseif leg.to then
+      if rank >= leg.to then left = 0
+      else
+        local span = math.max(1, leg.to - from)
+        left = math.max(1, math.ceil(leg.count * (leg.to - math.max(rank, from)) / span))
+      end
+    end
+    if left and left > 0 then return i, leg, left end
+    from = leg.to or from
+  end
+  return nil
+end
+
+-- The path as checklist lines: done ones grey, the current one gold with an arrow.
+function ns.PathLines(step, opt)
+  if not (opt and opt.path) then return nil end
+  local cur = ns.PathLeg(step, opt)
+  local out = {}
+  for i, leg in ipairs(opt.path) do
+    local mats = {}
+    for _, m in ipairs(leg.mats or {}) do table.insert(mats, m[2] .. " " .. ns.ItemName(m[1])) end
+    local goal = leg.to and ("to " .. leg.to) or (leg.count .. (leg.count == 1 and "" or "x"))
+    local body = leg.recipe .. "  " .. C.grey .. goal .. (#mats > 0 and (" · " .. table.concat(mats, ", ") .. " each") or "") .. C.r
+    if not cur or i < cur then table.insert(out, C.grey .. i .. ". " .. leg.recipe .. "  (done)" .. C.r)
+    elseif i == cur then table.insert(out, C.gold .. "> " .. i .. ". " .. C.r .. C.white .. leg.recipe .. C.r .. "  " .. C.grey .. goal .. (#mats > 0 and (" · " .. table.concat(mats, ", ") .. " each") or "") .. C.r)
+    else table.insert(out, C.white .. i .. ". " .. C.r .. body) end
+  end
+  return out
+end
+
 function ns.NowText(guide)
   local step = ns.CurrentStep(guide)
   if not step then return C.green .. "All done: " .. guide.name .. " is maxed!" .. C.r end
@@ -417,6 +459,22 @@ function ns.NowText(guide)
   end
   local opt = ns.ChosenOption(step)
   local toGo = step.to - math.max(sk.rank, step.from)
+  if opt and opt.path then
+    local i, leg, left = ns.PathLeg(step, opt)
+    if i then
+      local verb = opt.verb or step.guide.verb or "Make"
+      local txt = "Step " .. i .. " of " .. #opt.path .. ": " .. verb .. " "
+        .. (leg.count == 1 and "one " or ("about " .. left .. " more ")) .. leg.recipe
+        .. (leg.to and (" until " .. leg.to) or "") .. "."
+      local short
+      for _, m in ipairs(leg.mats or {}) do
+        local need, have = m[2] * left, ns.Count(m[1])
+        if have < need then short = (short and short .. ", " or "") .. (need - have) .. " " .. ns.ItemName(m[1]) end
+      end
+      if short then txt = txt .. " " .. C.red .. "Missing: " .. short .. C.r end
+      return txt
+    end
+  end
   if opt and opt.now then return opt.now end
   if opt and opt.product then
     local crafts = ns.CraftsLeft(step, opt)

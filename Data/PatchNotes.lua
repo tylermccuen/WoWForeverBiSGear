@@ -3,6 +3,7 @@ local _, ns = ...
 -- Made by tools/gen_patchnotes.py from CHANGELOG.md. Don't edit by hand.
 ns.PatchNotes = {
     { version = [=[1.11.2]=], notes = {
+        [=[**Easier-to-read craft panel for "path" steps:** when a step is a path (for example Enchanting's Strange Dust path: Chest - Inferior Stamina to 85, Bracer - Minor Stamina to 100, then Cloak - Minor Protection to 109), the mini guide beside your profession window now names the option you picked instead of "A, or B", says which part you're on ("Step 2 of 3: make about 8 more Enchant Bracer - Minor Stamina until 100"), shows the parts as a checklist (done ones greyed, yours marked) and lists the materials for just that part with have/need. The full guide step shows the same checklist. The panel also sizes itself to fit, so text no longer runs under its buttons.]=],
         [=[**Tier List looks like the Gear tab:** the Tier List tab now sits right next to Gear and shows each tier as a card, like the gear podium: the tier letter on a coloured block (S orange, A purple, B blue, C green, D grey) with each spec's icon and name. Your own spec is ringed and marked "you". Each role also gets a podium on top, like the Gear cards: 1st, 2nd and 3rd place with the gold, silver and bronze trophies (the top three in the list's order). Hover a spec for its tier and the list's date; click it to open that spec's gear.]=],
     } },
     { version = [=[1.11.1]=], notes = {

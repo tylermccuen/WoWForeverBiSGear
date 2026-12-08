@@ -43,6 +43,10 @@ function ns.StepBody(step)
 
   for _, b in ipairs(ns.StepBlockers(step)) do add(C.red .. b .. C.r) end
   if state ~= "done" then local un = ns.UnlearnedText and ns.UnlearnedText(step); if un then add(C.orange .. un .. C.r) end end
+  do -- a path option: the parts in order, with the one you're on marked
+    local lines = ns.PathLines and ns.PathLines(step, ns.ChosenOption(step))
+    if lines then add(C.gold .. "The path, in this order:" .. C.r); for _, l in ipairs(lines) do add("   " .. l) end end
+  end
 
   local opt = ns.ChosenOption(step)
   if opt then

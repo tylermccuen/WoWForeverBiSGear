@@ -569,6 +569,37 @@ do -- a step's recipe you haven't learned: the guide says where to learn it
   S.profs, ns.char.known, ns.faction = savedProfs, savedKnown, savedFac
   ns.Refresh()
 end
+do -- a step with a path ("A to 85, then B to 100, then C"): shown as a checklist
+  local savedProfs = S.profs
+  S.profs = { enchanting = { 90, 150 } }
+  ns.Refresh()
+  local g = ns.guides.enchanting
+  local step = ns.CurrentStep(g)
+  local idx
+  for i, o in ipairs(step.options) do if o.path then idx = i end end
+  check(idx ~= nil, "Enchanting 70-109 has a Strange Dust path option")
+  ns.SetChoice(step, idx)
+  local opt = ns.ChosenOption(step)
+  local i, leg, left = ns.PathLeg(step, opt)
+  check(i == 2 and leg.recipe == "Enchant Bracer - Minor Stamina" and left >= 1, "at 90 you're on part 2: Bracer - Minor Stamina")
+  check(ns.NowText(g):find("Step 2 of 3", 1, true) and ns.NowText(g):find("until 100", 1, true), "Now says which part and until when")
+  local lines = ns.PathLines(step, opt)
+  check(#lines == 3 and lines[1]:find("(done)", 1, true) and lines[2]:find(">", 1, true), "path checklist: part 1 done, part 2 marked")
+  ns.db.professionPanel = true
+  TradeSkillFrame = mock(); TradeSkillFrame:Show()
+  GetTradeSkillLine = function() return "Enchanting" end
+  ns.professionPanelEvents.scripts.OnEvent(ns.professionPanelEvents, "TRADE_SKILL_SHOW")
+  local pp = ns.ProfessionPanelFrame()
+  check(pp.path.text and pp.path.text:find("Minor Protection", 1, true), "the mini guide lists the path")
+  check(pp.step.text and pp.step.text:find("Strange Dust path", 1, true) and pp.option.text:find("Option", 1, true),
+    "the mini guide names the chosen option, not 'A, or B'")
+  check(pp.matsHead.text and pp.matsHead.text:find("this part", 1, true), "materials are for the part you're on")
+  ns.professionPanelEvents.scripts.OnEvent(ns.professionPanelEvents, "TRADE_SKILL_CLOSE")
+  TradeSkillFrame = nil; GetTradeSkillLine = nil
+  ns.SetChoice(step, 1)
+  S.profs = savedProfs
+  ns.Refresh()
+end
 -- Scenario 11: UI builds and updates without errors
 for _, k in ipairs(ns.guideOrder) do ns.ShowMain(k) end; ns.ToggleShop(true); ns.UpdateTracker()
 check(true, "UI builds for all tabs, shop, tracker")

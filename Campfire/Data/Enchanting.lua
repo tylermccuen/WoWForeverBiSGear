@@ -52,6 +52,11 @@ ns.RegisterGuide({
       Opt("A", "Enchant Chest - Minor Absorption", 49, { { "Lesser Magic Essence", 1 } }),
       Opt("B", "Strange Dust path", nil, nil, {
         product = false, verb = "Make", now = "Strange Dust path: Chest - Inferior Stamina to 85, Bracer - Minor Stamina to 100, then Cloak - Minor Protection to 109.",
+        path = {
+          { recipe = "Enchant Chest - Inferior Stamina", to = 85, count = 21, mats = { { "Strange Dust", 1 } } },
+          { recipe = "Enchant Bracer - Minor Stamina", to = 100, count = 15, mats = { { "Strange Dust", 2 } } },
+          { recipe = "Enchant Cloak - Minor Protection", to = 109, count = 9, mats = { { "Strange Dust", 2 } } },
+        },
         buy = { { id = "Strange Dust", count = 69 } },
         notes = { "70-85: 21 Enchant Chest - Inferior Stamina (1 Strange Dust).", "85-100: 15 Enchant Bracer - Minor Stamina (2 Strange Dust).", "100-109: 9 Enchant Cloak - Minor Protection (2 Strange Dust)." } }),
     }),

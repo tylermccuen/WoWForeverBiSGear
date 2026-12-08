@@ -89,11 +89,17 @@ local function build()
   top:SetText(C.grey .. "Now" .. C.r)
   p.label = top
   p.step = line(p, "GameFontNormal", top, 2)
-  p.now = line(p, "GameFontHighlightSmall", p.step, 4); p.now:SetSpacing(3)
-  p.matsHead = line(p, "GameFontNormalSmall", p.now, 8)
-  p.mats = line(p, "GameFontHighlightSmall", p.matsHead, 3); p.mats:SetSpacing(4)
-  p.alert = line(p, "GameFontHighlightSmall", p.mats, 8); p.alert:SetSpacing(3)
-  p.next = line(p, "GameFontHighlightSmall", p.alert, 8); p.next:SetSpacing(3)
+  p.option = line(p, "GameFontDisableSmall", p.step, 2)
+  p.now = line(p, "GameFontHighlightSmall", p.option, 6); p.now:SetSpacing(3)
+  p.pathHead = line(p, "GameFontNormalSmall", p.now, 10)
+  p.path = line(p, "GameFontHighlightSmall", p.pathHead, 4); p.path:SetSpacing(5)
+  p.matsHead = line(p, "GameFontNormalSmall", p.path, 10)
+  p.mats = line(p, "GameFontHighlightSmall", p.matsHead, 4); p.mats:SetSpacing(4)
+  p.alert = line(p, "GameFontHighlightSmall", p.mats, 10); p.alert:SetSpacing(3)
+  p.next = line(p, "GameFontHighlightSmall", p.alert, 10); p.next:SetSpacing(3)
+  -- top to bottom; empty lines are skipped when laying out
+  p.order = { { p.step, 2 }, { p.option, 2 }, { p.now, 6 }, { p.pathHead, 10 }, { p.path, 4 },
+              { p.matsHead, 10 }, { p.mats, 4 }, { p.alert, 10 }, { p.next, 10 } }
 
   p.swap = smallButton("Other recipe", 110)
   p.swap:SetPoint("BOTTOMLEFT", 10, 10)
@@ -118,6 +124,18 @@ end
 
 -- Materials for the chosen recipe: "icon  Name  have/need" (green when you have enough)
 local function matsText(step, opt)
+  if opt and opt.path then
+    -- the leg you're on: what it needs for the crafts left
+    local _, leg, left = ns.PathLeg(step, opt)
+    if not leg or not leg.mats then return nil end
+    local out = {}
+    for _, m in ipairs(leg.mats) do
+      local need, have = m[2] * left, ns.Count(m[1])
+      local col = have >= need and C.green or C.red
+      table.insert(out, ns.IconText(m[1]) .. " " .. ns.ItemName(m[1]) .. "  " .. col .. have .. "/" .. need .. C.r)
+    end
+    return table.concat(out, "\n")
+  end
   if not (opt and opt.mats and #opt.mats > 0) then return nil end
   local out = {}
   local needs = ns.OptionNeeds(step, opt)
@@ -166,15 +184,31 @@ function ns.UpdateProfessionPanel()
     p.step:SetText(C.green .. "Maxed!" .. C.r)
     p.now:SetText(ns.NowText(g))
     p.matsHead:SetText(""); p.mats:SetText(""); p.alert:SetText(""); p.next:SetText("")
+    p.option:SetText(""); p.pathHead:SetText(""); p.path:SetText("")
     p.swap:Hide()
   else
     local range = (step.kind == "level" and step.from and step.to) and (C.grey .. "  (" .. step.from .. "-" .. step.to .. ")" .. C.r) or ""
-    p.step:SetText(C.gold .. step.title .. C.r .. range)
+    local opt, idx = ns.ChosenOption(step)
+    local nOpts = step.options and #step.options or 0
+    -- with a choice of recipes, name the one you're on rather than "A, or B"
+    if nOpts > 1 and opt then
+      p.step:SetText(C.gold .. (opt.path and opt.recipe or opt.recipe or step.title) .. C.r .. range)
+      p.option:SetText("Option " .. (idx or 1) .. " of " .. nOpts .. ". \"Other recipe\" shows the other one.")
+    else
+      p.step:SetText(C.gold .. step.title .. C.r .. range)
+      p.option:SetText("")
+    end
     p.now:SetText(ns.NowText(g))
-    local opt = ns.ChosenOption(step)
+    local lines = ns.PathLines(step, opt)
+    if lines then
+      p.pathHead:SetText(C.gold .. "The path" .. C.r .. C.grey .. "  (in this order)" .. C.r)
+      p.path:SetText(table.concat(lines, "\n"))
+    else
+      p.pathHead:SetText(""); p.path:SetText("")
+    end
     local mats = matsText(step, opt)
     if mats then
-      p.matsHead:SetText(C.gold .. "Materials" .. C.r .. C.grey .. "  (have/need)" .. C.r)
+      p.matsHead:SetText(C.gold .. (lines and "Materials for this part" or "Materials") .. C.r .. C.grey .. "  (have/need)" .. C.r)
       p.mats:SetText(mats)
     else
       p.matsHead:SetText(""); p.mats:SetText("")
@@ -191,9 +225,30 @@ function ns.UpdateProfessionPanel()
     p.swap:SetShown(step.options ~= nil and #step.options > 1)
   end
 
-  local function h(fs) local t = fs:GetText(); return (t and t ~= "") and (fs:GetStringHeight() + 6) or 0 end
-  local height = 52 + h(p.step) + h(p.now) + h(p.matsHead) + h(p.mats) + h(p.alert) + h(p.next) + 40
-  p:SetHeight(height)
+  ns.LayoutProfessionPanel()
+  -- wrapped lines only know their height once drawn: measure again next frame
+  if C_Timer and C_Timer.After then C_Timer.After(0, ns.LayoutProfessionPanel) end
+end
+
+-- Stack the non-empty lines under each other and fit the panel around them,
+-- leaving room for the buttons at the bottom.
+function ns.LayoutProfessionPanel()
+  if not p then return end
+  local prev, height = p.label, 52
+  for _, e in ipairs(p.order) do
+    local fs, gap = e[1], e[2]
+    local t = fs:GetText()
+    if t and t ~= "" then
+      fs:ClearAllPoints()
+      fs:SetPoint("TOPLEFT", prev, "BOTTOMLEFT", 0, -gap)
+      fs:Show()
+      height = height + gap + (fs:GetStringHeight() or 12)
+      prev = fs
+    else
+      fs:Hide()
+    end
+  end
+  p:SetHeight(height + 44)
 end
 
 -- Show beside the open profession window, for a profession that has a guide.
