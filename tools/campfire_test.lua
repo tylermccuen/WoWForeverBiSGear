@@ -636,6 +636,36 @@ do -- craft times: per craft, this step, and the rest of the guide
   S.profs = savedProfs
   ns.Refresh()
 end
+do -- the craft dial: shows time left, counts down while you craft, stops when you stop
+  local savedProfs, savedGT, savedCS = S.profs, GetTime, C_Spell
+  local t = 1000
+  GetTime = function() return t end
+  C_Spell = { GetSpellName = function(id) return id == 7623 and "Linen Belt" or nil end,
+              GetSpellInfo = function(n) if n == "Linen Belt" then return { castTime = 3000 } end end }
+  S.profs = { tailoring = { 35, 75 } }
+  ns.Refresh()
+  ns.db.professionPanel = true
+  TradeSkillFrame = mock(); TradeSkillFrame:Show()
+  GetTradeSkillLine = function() return "Tailoring" end
+  local ev = ns.professionPanelEvents
+  ev.scripts.OnEvent(ev, "TRADE_SKILL_SHOW")
+  local pp = ns.ProfessionPanelFrame()
+  local d = pp.dial
+  check(d.active == true and d.recipe == "Linen Belt", "crafting step: the dial shows instead of the time sentence")
+  check(pp.time.text == "" and pp.now.text:find("Linen Belt until 55", 1, true), "under the dial: just what to make")
+  check((d.big.text or ""):find("crafts left", 1, true) and (d.left.text or "") ~= "", "dial: crafts left and time to go")
+  local before = d.remaining
+  ev.scripts.OnEvent(ev, "UNIT_SPELLCAST_START", "player", "x", 7623)
+  check(d.running == true, "starting a Linen Belt starts the countdown")
+  t = t + 6; ns.TickCraftDial(d)
+  check(math.abs(d.remaining - (before - 6)) < 0.01 and d.unit.text == "crafting", "it counts down while you craft")
+  t = t + 30; ns.TickCraftDial(d)
+  check(d.running == false, "it stops when you stop crafting")
+  ev.scripts.OnEvent(ev, "TRADE_SKILL_CLOSE")
+  TradeSkillFrame = nil; GetTradeSkillLine = nil
+  S.profs, GetTime, C_Spell = savedProfs, savedGT, savedCS
+  ns.Refresh()
+end
 -- Scenario 11: UI builds and updates without errors
 for _, k in ipairs(ns.guideOrder) do ns.ShowMain(k) end; ns.ToggleShop(true); ns.UpdateTracker()
 check(true, "UI builds for all tabs, shop, tracker")

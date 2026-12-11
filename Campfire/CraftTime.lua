@@ -97,7 +97,13 @@ function ns.StepTime(step)
       if e[1] ~= recipe then total = total + ns.CraftSeconds(e[1]) * e[2] end
     end
   end
-  return { perCraft = per, crafts = crafts, seconds = total, guess = how == "guess", how = how, recipe = recipe }
+  local full = crafts
+  if opt.path then
+    local _, leg = ns.PathLeg(step, opt)
+    full = leg and leg.count or crafts
+  elseif opt.count then full = opt.count end
+  return { perCraft = per, crafts = crafts, fullCrafts = math.max(full, crafts), seconds = total,
+           guess = how == "guess", how = how, recipe = recipe }
 end
 
 -- Crafting time from where you are to the end of the guide (crafting only,

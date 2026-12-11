@@ -92,6 +92,7 @@ local function build()
   p.option = line(p, "GameFontDisableSmall", p.step, 2)
   p.now = line(p, "GameFontHighlightSmall", p.option, 6); p.now:SetSpacing(3)
   p.time = line(p, "GameFontDisableSmall", p.now, 4); p.time:SetSpacing(2)
+  p.dial = ns.CreateCraftDial(p)
   p.pathHead = line(p, "GameFontNormalSmall", p.time, 10)
   p.path = line(p, "GameFontHighlightSmall", p.pathHead, 4); p.path:SetSpacing(5)
   p.matsHead = line(p, "GameFontNormalSmall", p.path, 10)
@@ -99,7 +100,7 @@ local function build()
   p.alert = line(p, "GameFontHighlightSmall", p.mats, 10); p.alert:SetSpacing(3)
   p.next = line(p, "GameFontHighlightSmall", p.alert, 10); p.next:SetSpacing(3)
   -- top to bottom; empty lines are skipped when laying out
-  p.order = { { p.step, 2 }, { p.option, 2 }, { p.now, 6 }, { p.time, 4 }, { p.pathHead, 10 }, { p.path, 4 },
+  p.order = { { p.step, 2 }, { p.option, 2 }, { p.dial, 8 }, { p.now, 6 }, { p.time, 4 }, { p.pathHead, 10 }, { p.path, 4 },
               { p.matsHead, 10 }, { p.mats, 4 }, { p.alert, 10 }, { p.next, 10 } }
 
   p.swap = smallButton("Other recipe", 110)
@@ -121,6 +122,127 @@ local function build()
   p.full = smallButton("Full guide", 100)
   p.full:SetPoint("BOTTOMRIGHT", -10, 10)
   p.full:SetScript("OnClick", function() ns.ShowMain(p.guideKey) end)
+end
+
+-- The craft dial: a ring showing how much of the step's crafting is left. While
+-- you craft its recipe it counts down live, second by second.
+local RING = "Interface\\CHARACTERFRAME\\TempPortraitAlphaMask"
+function ns.CreateCraftDial(parent)
+  local d = CreateFrame("Frame", nil, parent)
+  d.isDial = true
+  d.active, d.running, d.remaining, d.endAt, d.lastCast, d.per, d.full, d.recipe, d.tick = false, false, 0, 0, 0, 3, 0, false, 0
+  d:SetSize(WIDTH - 20, 72)
+  d.disc = d:CreateTexture(nil, "BACKGROUND")
+  d.disc:SetSize(68, 68); d.disc:SetPoint("LEFT", 2, 0)
+  d.disc:SetTexture(RING); d.disc:SetVertexColor(0.12, 0.12, 0.16, 1)
+  -- the ring: a cooldown swipe over the disc
+  d.cd = CreateFrame("Cooldown", nil, d, "CooldownFrameTemplate")
+  d.cd:SetAllPoints(d.disc)
+  if d.cd.SetSwipeTexture then d.cd:SetSwipeTexture(RING) end
+  if d.cd.SetSwipeColor then d.cd:SetSwipeColor(0.25, 0.6, 1, 0.9) end
+  if d.cd.SetDrawEdge then d.cd:SetDrawEdge(false) end
+  if d.cd.SetHideCountdownNumbers then d.cd:SetHideCountdownNumbers(true) end
+  if d.cd.SetReverse then d.cd:SetReverse(true) end
+  -- above the swipe: the hole in the middle (so it reads as a ring) and the numbers
+  local top = CreateFrame("Frame", nil, d)
+  top:SetAllPoints(d.disc); top:SetFrameLevel(d.cd:GetFrameLevel() + 2)
+  d.hole = top:CreateTexture(nil, "BACKGROUND")
+  d.hole:SetSize(52, 52); d.hole:SetPoint("CENTER")
+  d.hole:SetTexture(RING); d.hole:SetVertexColor(0.05, 0.05, 0.08, 1)
+  d.left = top:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+  d.left:SetPoint("CENTER", 0, 5)
+  d.unit = top:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+  d.unit:SetPoint("TOP", d.left, "BOTTOM", 0, -1)
+  -- the numbers beside it
+  d.big = d:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+  d.big:SetPoint("TOPLEFT", d.disc, "TOPRIGHT", 10, -6)
+  d.each = d:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  d.each:SetPoint("TOPLEFT", d.big, "BOTTOMLEFT", 0, -3)
+  d.rest = d:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+  d.rest:SetPoint("TOPLEFT", d.each, "BOTTOMLEFT", 0, -3)
+  d.rest:SetWidth(WIDTH - 110); d.rest:SetJustifyH("LEFT")
+  d:SetScript("OnUpdate", function(self, elapsed)
+    self.tick = self.tick + elapsed
+    if self.tick < 0.2 then return end
+    self.tick = 0
+    ns.TickCraftDial(self)
+  end)
+  return d
+end
+
+local function setRing(d, remaining, full)
+  full = math.max(full, remaining, 0.001)
+  local now = GetTime and GetTime() or 0
+  -- reverse swipe: the coloured part is what's left
+  d.cd:SetCooldown(now - (full - remaining), full)
+  if d.running then if d.cd.Resume then d.cd:Resume() end elseif d.cd.Pause then d.cd:Pause() end
+end
+
+-- fill the dial from the step's numbers (called on every panel refresh)
+function ns.UpdateCraftDial(d, guide, step, st)
+  d.active = true
+  d.recipe, d.per, d.full = st.recipe, st.perCraft, st.perCraft * (st.fullCrafts or st.crafts)
+  if not d.running then d.remaining = st.seconds; d.crafts = st.crafts end
+  local G = ns.C
+  d.big:SetText(st.crafts .. " craft" .. (st.crafts == 1 and "" or "s") .. " left")
+  local each = ns.FormatDuration(st.perCraft) .. " each"
+  if st.how == "measured" then each = each .. G.grey .. " (your speed)" .. G.r elseif st.guess then each = "about " .. each end
+  d.each:SetText(each)
+  local total, guess = ns.GuideTime(guide)
+  d.rest:SetText(total > 0 and ("Rest of the guide: " .. (guess and "about " or "") .. ns.FormatDuration(total) .. " of crafting") or "")
+  setRing(d, d.remaining, math.max(d.full, st.seconds))
+  ns.TickCraftDial(d)
+end
+
+-- the centre numbers; while crafting, counts down and stops when you stop
+function ns.TickCraftDial(d)
+  if not d.active then return end
+  local now = GetTime and GetTime() or 0
+  if d.running then
+    d.remaining = math.max(0, (d.endAt or now) - now)
+    -- no craft for a while: you've stopped, so freeze the dial
+    if d.lastCast > 0 and now - d.lastCast > d.per * 2 + 2 then
+      d.running = false
+      if d.cd.Pause then d.cd:Pause() end
+      ns.RequestRefresh()
+    end
+  end
+  d.left:SetText(ns.FormatDuration(d.remaining or 0))
+  d.unit:SetText(d.running and "crafting" or "to go")
+  d.unit:SetTextColor(d.running and 0.4 or 0.6, d.running and 1 or 0.6, d.running and 0.4 or 0.6)
+end
+
+-- a craft of the dial's recipe started: start (or keep) the countdown
+function ns.CraftDialCast(d, recipe)
+  if not (d and d.active and recipe == d.recipe) then return end
+  local now = GetTime and GetTime() or 0
+  if not d.running then
+    d.running = true
+    d.endAt = now + (d.remaining or 0)
+    setRing(d, d.remaining or 0, math.max(d.full or 0, d.remaining or 0))
+  end
+  d.lastCast = now
+end
+
+-- Short "what to make" line under the dial (the numbers are in the dial)
+function ns.ShortNowText(step, opt, st)
+  local C = ns.C
+  local verb = (opt and opt.verb) or step.guide.verb or "Make"
+  local txt
+  if opt and opt.path then
+    local i = ns.PathLeg(step, opt)
+    local leg = opt.path[i]
+    txt = "Part " .. i .. " of " .. #opt.path .. ": " .. verb .. " " .. st.recipe .. (leg and leg.to and (" until " .. leg.to) or "") .. "."
+  else
+    txt = verb .. " " .. st.recipe .. " until " .. step.to .. "."
+  end
+  local short
+  for _, n in ipairs(opt and not opt.path and ns.OptionNeeds(step, opt) or {}) do
+    local have = ns.Count(n.id)
+    if have < n.need then short = (short and short .. ", " or "") .. (n.need - have) .. " " .. ns.ItemName(n.id) end
+  end
+  if short then txt = txt .. " " .. C.red .. "Missing: " .. short .. C.r end
+  return txt
 end
 
 -- Materials for the chosen recipe: "icon  Name  have/need" (green when you have enough)
@@ -186,6 +308,7 @@ function ns.UpdateProfessionPanel()
     p.now:SetText(ns.NowText(g))
     p.matsHead:SetText(""); p.mats:SetText(""); p.alert:SetText(""); p.next:SetText("")
     p.option:SetText(""); p.pathHead:SetText(""); p.path:SetText(""); p.time:SetText("")
+    p.dial.active = false
     p.swap:Hide()
   else
     local range = (step.kind == "level" and step.from and step.to) and (C.grey .. "  (" .. step.from .. "-" .. step.to .. ")" .. C.r) or ""
@@ -200,8 +323,17 @@ function ns.UpdateProfessionPanel()
       p.option:SetText("")
     end
     p.now:SetText(ns.NowText(g))
-    local tt = ns.TimeText and ns.TimeText(g, step)
-    p.time:SetText(tt and (C.grey .. "Time: " .. C.r .. tt) or "")
+    -- crafting steps get the dial; the sentence under it only says what to make
+    local st = ns.StepTime and ns.StepTime(step)
+    if st then
+      ns.UpdateCraftDial(p.dial, g, step, st)
+      p.now:SetText(ns.ShortNowText(step, opt, st))
+      p.time:SetText("")
+    else
+      p.dial.active = false
+      local tt = ns.TimeText and ns.TimeText(g, step)
+      p.time:SetText(tt and (C.grey .. "Time: " .. C.r .. tt) or "")
+    end
     local lines = ns.PathLines(step, opt)
     if lines then
       p.pathHead:SetText(C.gold .. "The path" .. C.r .. C.grey .. "  (in this order)" .. C.r)
@@ -240,12 +372,13 @@ function ns.LayoutProfessionPanel()
   local prev, height = p.label, 52
   for _, e in ipairs(p.order) do
     local fs, gap = e[1], e[2]
-    local t = fs:GetText()
-    if t and t ~= "" then
+    local used
+    if fs.isDial == true then used = fs.active == true else local t = fs:GetText(); used = t and t ~= "" end
+    if used then
       fs:ClearAllPoints()
       fs:SetPoint("TOPLEFT", prev, "BOTTOMLEFT", 0, -gap)
       fs:Show()
-      height = height + gap + (fs:GetStringHeight() or 12)
+      height = height + gap + ((fs.isDial == true and fs:GetHeight()) or fs:GetStringHeight() or 12)
       prev = fs
     else
       fs:Hide()
@@ -295,7 +428,15 @@ function ns.InitProfessionPanel()
                        "TRADE_SKILL_DATA_SOURCE_CHANGED" }) do
     pcall(ev.RegisterEvent, ev, e)
   end
-  ev:SetScript("OnEvent", function(_, event)
+  pcall(ev.RegisterUnitEvent, ev, "UNIT_SPELLCAST_START", "player")
+  ev:SetScript("OnEvent", function(_, event, _, _, spellID)
+    if event == "UNIT_SPELLCAST_START" then
+      if p and p:IsShown() and spellID then
+        local name = (C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(spellID)) or (GetSpellInfo and GetSpellInfo(spellID))
+        ns.CraftDialCast(p.dial, name)
+      end
+      return
+    end
     if event == "TRADE_SKILL_CLOSE" or event == "CRAFT_CLOSE" then ns.HideProfessionPanel() return end
     onOpen()
   end)

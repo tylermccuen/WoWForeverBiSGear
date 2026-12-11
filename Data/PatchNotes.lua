@@ -2,6 +2,9 @@ local _, ns = ...
 
 -- Made by tools/gen_patchnotes.py from CHANGELOG.md. Don't edit by hand.
 ns.PatchNotes = {
+    { version = [=[1.11.3]=], notes = {
+        [=[**Craft dial:** the mini guide beside your profession window now shows a dial for crafting steps. The ring shows how much of the step is left, with the time to go in the middle; beside it are the crafts left, the time per craft (marked "your speed" once the addon has timed you) and the crafting time for the rest of the guide. Start crafting the step's recipe and the dial counts down live, second by second ("crafting" in green); stop and it freezes until you start again. The line under it just says what to make, so the panel is quicker to read.]=],
+    } },
     { version = [=[1.11.2]=], notes = {
         [=[**How long the crafting takes:** the mini guide beside your profession window now shows how long each craft takes, the time left for the step you're on, and the crafting time for the rest of the guide (for example "3.5s each · 15 crafts = 53s for this step. Rest of the guide: 1h 12m of crafting"). It starts from the recipe's cast time and learns your own speed as you craft (shown as "your average"). Gathering, buying and travel aren't included.]=],
         [=[**Easier-to-read craft panel for "path" steps:** when a step is a path (for example Enchanting's Strange Dust path: Chest - Inferior Stamina to 85, Bracer - Minor Stamina to 100, then Cloak - Minor Protection to 109), the mini guide beside your profession window now names the option you picked instead of "A, or B", says which part you're on ("Step 2 of 3: make about 8 more Enchant Bracer - Minor Stamina until 100"), shows the parts as a checklist (done ones greyed, yours marked) and lists the materials for just that part with have/need. The full guide step shows the same checklist. The panel also sizes itself to fit, so text no longer runs under its buttons.]=],
