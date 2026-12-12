@@ -856,6 +856,17 @@ check("shift-click puts a fresh link in chat", function()
   C_Item.GetItemInfo = saveInfo; IsModifiedClick = nil; ChatEdit_InsertLink = nil
   if not sentLink or not sentLink:find("[Thing]", 1, true) then error("used the old link: " .. tostring(sentLink)) end
 end)
+check("boss tips: every raid boss listed, tips kept short", function()
+  local want = { ["Onyxia's Lair"] = 3, ["Barrow Deeps"] = 8, ["Hyjal Summit"] = 13 }
+  for raid, n in pairs(want) do
+    local list = ns.BossTips[raid]
+    if not list or #list ~= n then error(raid .. ": " .. (list and #list or 0) .. " entries, want " .. n) end
+    for _, b in ipairs(list) do
+      if #b < 2 then error(b[1] .. " has no tip") end
+      for k = 2, #b do if #b[k] > 240 then error(b[1] .. ": tip too long to scan") end end
+    end
+  end
+end)
 check("Bosses tab: raid bosses only", function()
   ns.char.selectedClass, ns.char.selectedSpec, ns.char.listMode = "HUNTER", "Marksmanship", "bosses"
   local f = _G.ForeverBiSFrame

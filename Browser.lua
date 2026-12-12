@@ -3310,7 +3310,7 @@ function ns.ShowBossPage(pane, guide)
         end
     end
     add(" ")
-    add(D .. "Onyxia's Lair uses the Classic fight; Forever's version may differ. Barrow Deeps and Hyjal Summit tips will be added once the raids are out.|r")
+    add(D .. "Tips checked " .. (ns.BossTipsChecked or "?") .. ", after the Dec 10 raid tuning (Method, Warcraft Tavern, Icy Veins, Blizzard's hotfix notes). Bosses no trusted guide covers yet say so.|r")
     pane.text:SetText(table.concat(out, "\n"))
     pane.child:SetHeight((pane.text:GetStringHeight() or 400) + 20)
     if pane.scroll and pane.scroll.SetVerticalScroll then pane.scroll:SetVerticalScroll(0) end

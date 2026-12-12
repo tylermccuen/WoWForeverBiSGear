@@ -18,8 +18,8 @@ ns.DataInfo = {
           note = "guides last updated Nov 24, 2026" },
         { what = "Tier list",                     source = "Icy Veins PvE tier lists",     date = "Nov 15, 2026" },
         { what = "Hunter pets",                   source = "warcrafttavern.com, exitlag.com", date = "Nov 25, 2026" },
-        { what = "Raid bosses",                   source = "Onyxia: the Classic fight",      date = "Nov 28, 2026",
-          note = "Barrow Deeps and Hyjal Summit added once the raids open" },
+        { what = "Raid bosses",                   source = "Method, Warcraft Tavern, Icy Veins", date = "Dec 11, 2026",
+          note = "after the Dec 10 raid tuning; 8 later bosses still waiting on a guide" },
     },
     -- the short line under the Gear list
     stamp = "Updated Dec 3, 2026 · Pre-raid (before Dec 4 class tuning)",

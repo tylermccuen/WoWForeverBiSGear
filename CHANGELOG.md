@@ -1,6 +1,7 @@
 # Forever Best In Slot
 
 ## 1.11.3
+- **Raid bosses updated for the live raids:** the Bosses tab now covers Onyxia as she is in Forever (tougher, elite dragonkin adds in phase 2, reworked Deep Breath, no longer immune to Fire, weekly lockout) and adds the Barrow Deeps and Hyjal Summit: what each raid is, how its wings unlock, and short tips for every boss that trusted guides cover (5 of 8 in the Barrow Deeps, 9 of 13 in Hyjal Summit, after Blizzard's Dec 10 raid tuning). The rest say plainly that tips are coming instead of guessing.
 - **Craft dial:** the mini guide beside your profession window now shows a dial for crafting steps. The ring shows how much of the step is left, with the time to go in the middle; beside it are the crafts left, the time per craft (marked "your speed" once the addon has timed you) and the crafting time for the rest of the guide. Start crafting the step's recipe and the dial counts down live, second by second ("crafting" in green); stop and it freezes until you start again. The line under it just says what to make, so the panel is quicker to read.
 
 ## 1.11.2
