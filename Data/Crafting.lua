@@ -3,6 +3,7 @@ local _, ns = ...
 -- How consumables and enchants are made: profession, skill, recipe, where
 -- the recipe comes from, and the materials (kovarel.com and wowhead.com WoW Forever item and
 -- spell pages, checked 2026-11-24). Phase independent.
+local NATURAL_FROM = "Not confirmed yet: thought to drop in the Hyjal Summit and Barrow Deeps raids. Buy the flask on the Auction House"
 ns.Crafting = {
     [6373] = { prof = "Alchemy", skill = 140, recipe = "Alchemy trainer",
         mats = { { 3356, 1, "Kingsblood" }, { 3372, 1, "Leaded Vial" }, { 6371, 2, "Fire Oil" } } },
@@ -30,6 +31,16 @@ ns.Crafting = {
         mats = { { 8925, 1, "Crystal Vial" }, { 13463, 30, "Dreamfoil" }, { 13465, 10, "Mountain Silversage" }, { 13468, 1, "Black Lotus" } } },
     [13513] = { prof = "Alchemy", skill = 300, recipe = "Recipe: Flask of Chromatic Resistance", from = "Drop: Gyth (Upper Blackrock Spire)",
         mats = { { 8925, 1, "Crystal Vial" }, { 13465, 10, "Mountain Silversage" }, { 13467, 30, "Icecap" }, { 13468, 1, "Black Lotus" } } },
+    -- Natural flasks (new with the raids, Dec 9, 2026). Their recipes bind when picked up and
+    -- no guide has confirmed where they drop yet (wowhead.com/forever, checked 2026-12-11).
+    [274273] = { prof = "Alchemy", skill = 300, recipe = "Recipe: Flask of Natural Accuracy", from = NATURAL_FROM,
+        mats = { { 248822, 1, "Death Lotus" }, { 248821, 12, "Demonsage" }, { 13464, 9, "Golden Sansam" }, { 18256, 1, "Imbued Vial" } } },
+    [274274] = { prof = "Alchemy", skill = 300, recipe = "Recipe: Flask of Natural Aggression", from = NATURAL_FROM,
+        mats = { { 248822, 1, "Death Lotus" }, { 248821, 18, "Demonsage" }, { 13465, 6, "Mountain Silversage" }, { 18256, 1, "Imbued Vial" } } },
+    [274275] = { prof = "Alchemy", skill = 300, recipe = "Recipe: Flask of Natural Precision", from = NATURAL_FROM,
+        mats = { { 248822, 1, "Death Lotus" }, { 248823, 12, "Marefoil" }, { 13463, 9, "Dreamfoil" }, { 18256, 1, "Imbued Vial" } } },
+    [274276] = { prof = "Alchemy", skill = 300, recipe = "Recipe: Flask of Natural Swiftness", from = NATURAL_FROM,
+        mats = { { 248822, 1, "Death Lotus" }, { 248823, 18, "Marefoil" }, { 13467, 6, "Icecap" }, { 18256, 1, "Imbued Vial" } } },
     [13933] = { prof = "Cooking", skill = 275, recipe = "Recipe: Lobster Stew", from = "Vendor: Vivianna (Feathermoon) / Sheendra Tallgrass (Camp Mojache)",
         mats = { { 159, 1, "Refreshing Spring Water" }, { 13888, 1, "Darkclaw Lobster" } } },
     [17708] = { prof = "Alchemy", skill = 190, recipe = "Recipe: Elixir of Frost Power", from = "Winter Veil gift (Smokywood Pastures)",

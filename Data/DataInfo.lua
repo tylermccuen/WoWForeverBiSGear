@@ -18,6 +18,8 @@ ns.DataInfo = {
           note = "guides last updated Nov 24, 2026" },
         { what = "Tier list",                     source = "Icy Veins PvE tier lists",     date = "Nov 15, 2026" },
         { what = "Hunter pets",                   source = "warcrafttavern.com, exitlag.com", date = "Nov 25, 2026" },
+        { what = "Raid consumables",              source = "rankedboost.com, Wowhead",     date = "Dec 11, 2026",
+          note = "adds the Natural flasks; where their recipes drop isn't confirmed yet" },
         { what = "Raid bosses",                   source = "Method, Warcraft Tavern, Icy Veins", date = "Dec 11, 2026",
           note = "after the Dec 10 raid tuning; 8 later bosses still waiting on a guide" },
     },

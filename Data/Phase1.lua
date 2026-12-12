@@ -1120,15 +1120,26 @@ local ENCHANTS = {
 
 
 -- Raid consumables per role (rankedboost.com WoW Forever consumables guide,
--- checked 2026-11-10; IDs verified on kovarel.com). Flasks, elixirs for
+-- checked 2026-11-10 and again 2026-12-11; IDs verified on kovarel.com and
+-- wowhead.com/forever). The Natural flasks (new with the raids) give 30 Stamina
+-- everywhere and a 2% bonus only in Mount Hyjal, Hyjal Summit and the Barrow
+-- Deeps; Wowhead's class writers say casters and healers may still prefer
+-- Supreme Power / Distilled Wisdom. Flasks, elixirs for
 -- different stats, food and a weapon buff all stack; potions share one
 -- 2 minute cooldown, runes and healthstones another.
 local AH = "Auction House"
+local HYJAL = "Hyjal Summit and Barrow Deeps only, instead of your other flask"
 local C = {
-    TITANS    = { "Flask",  13510,  "Alchemy / " .. AH, note = "Lasts through death" },
+    TITANS    = { "Flask",  13510,  "Alchemy / " .. AH, note = "Lasts through death. Onyxia's Lair and elsewhere" },
     SUPREME   = { "Flask",  13512,  "Alchemy / " .. AH, note = "Lasts through death" },
     WISDOM    = { "Flask",  13511,  "Alchemy / " .. AH, note = "Lasts through death" },
     CHROMATIC = { "Flask",  13513,  "Alchemy / " .. AH, note = "Instead of Titans on magic-heavy fights" },
+    -- Natural flasks: only one flask at a time, so these replace the one above in Hyjal Summit and the Barrow Deeps
+    NAT_MELEE = { "Flask",  274274, "Alchemy / " .. AH, note = HYJAL .. ". Or Natural Precision" },
+    NAT_HUNT  = { "Flask",  274274, "Alchemy / " .. AH, note = HYJAL .. ". Or Natural Accuracy if under the hit cap" },
+    NAT_CAST  = { "Flask",  274276, "Alchemy / " .. AH, note = HYJAL .. ". Supreme Power is often still better" },
+    NAT_HEAL  = { "Flask",  274276, "Alchemy / " .. AH, note = HYJAL .. ". Distilled Wisdom may still be better" },
+    NAT_TANK  = { "Flask",  274275, "Alchemy / " .. AH, note = HYJAL .. ". Titans for the most health" },
     GRIZZLY   = { "Elixir", 250351, "Alchemy / " .. AH, note = "Or Elixir of the Mongoose, not both" },
     MONGOOSE  = { "Elixir", 13452,  "Alchemy / " .. AH },
     MONGOOSE_AGI = { "Elixir", 13452, "Alchemy / " .. AH, note = "Or Elixir of Ferocity, not both" },
@@ -1164,12 +1175,12 @@ local C = {
     DARK      = { "Rune",   20520,  AH, note = "Low mana; costs health" },
 }
 local CONSUME_PROFILE = {
-    strength = { C.TITANS, C.GRIZZLY, C.DUMPLINGS, C.FIREWATER, C.STONE, C.FRENZY },
-    agility  = { C.TITANS, C.MONGOOSE_AGI, C.STEAK, C.FIREWATER, C.STONE, C.FRENZY },
-    hunter   = { C.TITANS, C.MONGOOSE_HUNT, C.STEAK, C.FRENZY, C.MANA },
-    caster   = { C.SUPREME, C.GAE, C.OWL, C.LOBSTER, C.WIZARD, C.SPELLBLAST, C.MANA, C.DEMONIC },
-    healer   = { C.WISDOM, C.CLERIC, C.MAGEBLOOD, C.OWL, C.SAGE, C.MANAOIL, C.MENDER, C.MANA, C.DARK },
-    tank     = { C.TITANS, C.CHROMATIC, C.PHALANX, C.TROLLS, C.BRUTE, C.TURTLE, C.STONESHIELD, C.FIREPROT },
+    strength = { C.TITANS, C.NAT_MELEE, C.GRIZZLY, C.DUMPLINGS, C.FIREWATER, C.STONE, C.FRENZY },
+    agility  = { C.TITANS, C.NAT_MELEE, C.MONGOOSE_AGI, C.STEAK, C.FIREWATER, C.STONE, C.FRENZY },
+    hunter   = { C.TITANS, C.NAT_HUNT, C.MONGOOSE_HUNT, C.STEAK, C.FRENZY, C.MANA },
+    caster   = { C.SUPREME, C.NAT_CAST, C.GAE, C.OWL, C.LOBSTER, C.WIZARD, C.SPELLBLAST, C.MANA, C.DEMONIC },
+    healer   = { C.WISDOM, C.NAT_HEAL, C.CLERIC, C.MAGEBLOOD, C.OWL, C.SAGE, C.MANAOIL, C.MENDER, C.MANA, C.DARK },
+    tank     = { C.TITANS, C.CHROMATIC, C.NAT_TANK, C.PHALANX, C.TROLLS, C.BRUTE, C.TURTLE, C.STONESHIELD, C.FIREPROT },
 }
 local CONSUME_SPEC = {
     ["WARRIOR:Arms"] = "strength", ["WARRIOR:Fury"] = "strength", ["PALADIN:Retribution"] = "strength",
@@ -1238,7 +1249,7 @@ for _, g in ipairs(guides) do
         g.enchantSource = "wowtbc.gg"
     end
     g.consumables = consumablesFor(g, key)
-    if g.consumables then g.consumableSource = "rankedboost.com" end
+    if g.consumables then g.consumableSource = "rankedboost.com, Wowhead" end
     -- Tier 0 pieces needed for Tier 0.5 quest upgrades
     g.prequest = TIER0
 end
