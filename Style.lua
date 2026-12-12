@@ -208,6 +208,7 @@ end
 function S.SetTab(t, selected, enabled)
     if not (t and t.styled == true) then return end
     t.styleSelected = selected
+    t.styleEnabled = enabled ~= false
     local c = selected and C.bg or C.tab
     t.styleBg:SetColorTexture(c[1], c[2], c[3], c[4])
     t.styleBar:SetShown(selected)

@@ -2566,7 +2566,7 @@ function ns.UpdateListTabs(mode, guide)
     if not listTabs then return end
     local have = { ranked = true, bis = true, realistic = guide and guide.realistic ~= nil,
                    enchants = guide and guide.enchants ~= nil, consumables = guide and guide.consumables ~= nil,
-                   raid = true, pet = true, about = true, bosses = true, tiers = true }
+                   raid = true, pet = true, about = true, bosses = true, tiers = true, professions = true }
     for i, info in ipairs(LIST_TABS) do
         local tab = listTabs[i]
         -- the Pet tab is only there for hunters; the shown tabs close up

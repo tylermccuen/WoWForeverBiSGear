@@ -867,6 +867,21 @@ check("boss tips: every raid boss listed, tips kept short", function()
     end
   end
 end)
+check("tab bar: Professions and About stay clickable (not greyed out)", function()
+  ns.char.selectedClass, ns.char.selectedSpec, ns.char.listMode = "HUNTER", "Marksmanship", "ranked"
+  local f = _G.ForeverBiSFrame
+  if not f:IsShown() then ns.ToggleBrowser() end
+  ns.RefreshBrowser()
+  for _, name in ipairs({ "Professions", "About", "Bosses", "Tier List" }) do
+    local found
+    for i = 1, 12 do
+      local t = _G["ForeverBiSFrameTab" .. i]
+      if t and t:GetText() == name then found = t end
+    end
+    if not found then error("no tab " .. name) end
+    if found.styled == true and found.styleEnabled ~= true then error(name .. " tab greyed out") end
+  end
+end)
 check("Bosses tab: raid list, boss card with model, back to text pages", function()
   ns.char.selectedClass, ns.char.selectedSpec, ns.char.listMode = "HUNTER", "Marksmanship", "bosses"
   ns.char.bossSel = nil
