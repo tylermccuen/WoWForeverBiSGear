@@ -580,12 +580,6 @@ end
 -- Sleek window style: a flat dark panel with a thin gold border and flat
 -- buttons and tabs, in place of the stone frame and red buttons
 ----------------------------------------------------------------------
-local SLEEK = {
-    bg = { 0.07, 0.06, 0.045, 0.97 }, edge = { 0.42, 0.34, 0.22, 1 }, line = { 0.3, 0.24, 0.16, 1 },
-    titleTop = { 0.17, 0.13, 0.09, 1 }, titleBottom = { 0.1, 0.08, 0.055, 1 },
-    button = { 0.13, 0.1, 0.07, 1 }, buttonEdge = { 0.45, 0.36, 0.22, 1 },
-    tab = { 0.09, 0.075, 0.055, 1 }, tabOn = { 0.24, 0.17, 0.09, 1 },
-}
 
 local function solid(parent, layer, c, sub)
     local t = parent:CreateTexture(nil, layer, nil, sub or 0)
@@ -613,48 +607,21 @@ local function hideTemplateArt(f)
 end
 
 local function hline(parent, y, c)
-    local t = solid(parent, "BORDER", c or SLEEK.line)
+    local t = solid(parent, "BORDER", c or ns.Style.C.line)
     t:SetPoint("TOPLEFT", 2, y); t:SetPoint("TOPRIGHT", -2, y); t:SetHeight(1)
     return t
 end
 
 local function skinFrame(f)
-    hideTemplateArt(f)
-    for _, key in ipairs({ "NineSlice", "Inset" }) do
-        if type(f[key]) == "table" and f[key].SetAlpha then f[key]:SetAlpha(0) end
-    end
-    solid(f, "BACKGROUND", SLEEK.bg, -8):SetAllPoints()
-    outline(f, { 0, 0, 0, 1 }, 0)
-    outline(f, SLEEK.edge, 1)
-    local band = solid(f, "BACKGROUND", SLEEK.titleBottom, -7)
-    band:SetPoint("TOPLEFT", 2, -2); band:SetPoint("TOPRIGHT", -2, -2); band:SetHeight(22)
-    if band.SetGradient and CreateColor then
-        pcall(band.SetGradient, band, "VERTICAL",
-            CreateColor(unpack(SLEEK.titleBottom)), CreateColor(unpack(SLEEK.titleTop)))
-    end
-    hline(f, -24, SLEEK.edge)        -- under the title
+    ns.Style.Window(f, 22)
     hline(f, -60)                    -- under the buttons
-    local foot = solid(f, "BORDER", SLEEK.line)
+    local foot = solid(f, "BORDER", ns.Style.C.line)
     foot:SetPoint("BOTTOMLEFT", 2, 42); foot:SetPoint("BOTTOMRIGHT", -2, 42); foot:SetHeight(1)
 end
 
-local function skinButton(b, colors)
+local function skinButton(b, opts)
     if not b then return end
-    for _, key in ipairs({ "Left", "Middle", "Right", "LeftDisabled", "MiddleDisabled", "RightDisabled",
-                           "LeftActive", "MiddleActive", "RightActive", "LeftHighlight", "MiddleHighlight", "RightHighlight" }) do
-        if type(b[key]) == "table" and b[key].SetAlpha then b[key]:SetAlpha(0) end
-    end
-    for _, get in ipairs({ "GetNormalTexture", "GetPushedTexture", "GetDisabledTexture", "GetHighlightTexture" }) do
-        local t = b[get] and b[get](b)
-        if t and t.SetAlpha then t:SetAlpha(0) end
-    end
-    hideTemplateArt(b)
-    b.skinBg = solid(b, "BACKGROUND", colors or SLEEK.button, -8)
-    b.skinBg:SetAllPoints()
-    outline(b, SLEEK.buttonEdge, 0, "BACKGROUND")
-    local hl = b:CreateTexture(nil, "HIGHLIGHT")
-    hl:SetColorTexture(1, 0.82, 0, 0.12)
-    hl:SetAllPoints()
+    ns.Style.Button(b, opts)
 end
 
 ----------------------------------------------------------------------
@@ -1132,6 +1099,7 @@ local function createRow(i)
         GameTooltip:Show()
     end)
     done:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    if frame.sleek then ns.Style.Check(done) end
     row.done = done
 
     row.owned = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -2032,6 +2000,8 @@ function ns.RefreshBrowser()
     local guide, fromPhase = currentGuide()
     local phase = selectedPhase()
     if not guide then return end
+    local pp = frame.previewPane
+    if pp and pp.bossView and ns.char.listMode ~= "bosses" then pp.bossView:Hide(); pp.scroll:Show() end
 
     -- items that weren't on this spec's list in the previous phase
     local prevSet
@@ -2526,33 +2496,50 @@ end
 
 -- List tabs along the bottom edge of the window (like the character panel)
 local LIST_TABS = {
-    { mode = "ranked",      text = "Gear",        tip = "1st, 2nd and 3rd place for each slot. 1st place is the best pre-raid item; 2nd and 3rd are good picks that are often easier to get." },
-    { mode = "tiers",       text = "Tier List",   tip = "Which specs are strongest right now, for DPS, tanks and healers, with the date the list is from. Click a spec to see its gear." },
-    { mode = "enchants",    text = "Enchants",    tip = "The enchant, arcanum or armor kit for each slot." },
-    { mode = "consumables", text = "Consumables", tip = "Raid shopping list: flask, elixirs, food, weapon oil or stone and potions." },
-    { mode = "raid",        text = "Raid Check",  tip = "Is your character ready to raid? Hit, defense, empty slots, enchants and your gear's stats against the BiS set." },
-    { mode = "pet",         text = "Pet",         tip = "Hunters: which pet to bring to raids for your spec, and whether your current pet is the one.", hunter = true },
-    { mode = "bosses",      text = "Bosses",      tip = "Raid boss fights in a line or two each, to jog your memory before the pull." },
-    { mode = "professions", text = "Professions", tip = "Step-by-step leveling guides for every profession, with your skill, map pins and the camp.", action = true },
-    { mode = "about",       text = "About",       tip = "Version, links and patch notes: what's new in each update." },
+    { mode = "ranked", icon = "Interface\\Icons\\INV_Helmet_03",      text = "Gear",        tip = "1st, 2nd and 3rd place for each slot. 1st place is the best pre-raid item; 2nd and 3rd are good picks that are often easier to get." },
+    { mode = "tiers", icon = "Interface\\Icons\\INV_Misc_Note_02",       text = "Tier List",   tip = "Which specs are strongest right now, for DPS, tanks and healers, with the date the list is from. Click a spec to see its gear." },
+    { mode = "enchants", icon = "Interface\\Icons\\INV_Enchant_EssenceMagicLarge",    text = "Enchants",    tip = "The enchant, arcanum or armor kit for each slot." },
+    { mode = "consumables", icon = "Interface\\Icons\\INV_Potion_54", text = "Consumables", tip = "Raid shopping list: flask, elixirs, food, weapon oil or stone and potions." },
+    { mode = "raid", icon = "Interface\\Icons\\INV_Misc_Spyglass_02",        text = "Raid Check",  tip = "Is your character ready to raid? Hit, defense, empty slots, enchants and your gear's stats against the BiS set." },
+    { mode = "pet", icon = "Interface\\Icons\\Ability_Hunter_BeastCall",         text = "Pet",         tip = "Hunters: which pet to bring to raids for your spec, and whether your current pet is the one.", hunter = true },
+    { mode = "bosses", icon = "Interface\\Icons\\INV_Misc_Bone_HumanSkull_01",      text = "Bosses",      tip = "Raid boss fights in a line or two each, to jog your memory before the pull." },
+    { mode = "professions", icon = "Interface\\Icons\\Trade_BlackSmithing", text = "Professions", tip = "Step-by-step leveling guides for every profession, with your skill, map pins and the camp.", action = true },
+    { mode = "about", icon = "Interface\\Icons\\INV_Misc_Book_11",       text = "About",       tip = "Version, links and patch notes: what's new in each update." },
 }
+
+local TAB_X = 12
+local function TAB_Y() return (frame and frame.sleek) and 1 or 2 end
+local function TAB_GAP() return (frame and frame.sleek) and 2 or 3 end
 
 local function createListTabs()
     listTabs = {}
     for i, info in ipairs(LIST_TABS) do
         local name = "ForeverBiSFrameTab" .. i
-        local ok, tab = pcall(CreateFrame, "Button", name, frame, "PanelTabButtonTemplate")
-        if not ok or not tab then
-            tab = CreateFrame("Button", name, frame, "UIPanelButtonTemplate")   -- fallback look
-            tab:SetSize(100, 24)
+        local tab
+        if frame.sleek then
+            tab = CreateFrame("Button", name, frame)
+            tab:SetText(info.text)
+            ns.Style.Tab(tab)
+            ns.Style.TabIcon(tab, info.icon)
+            local fs = tab:GetFontString()
+            local tw = (fs and fs.GetStringWidth and fs:GetStringWidth()) or 60
+            if type(tw) ~= "number" or tw <= 0 then tw = 60 end
+            tab:SetSize(math.floor(tw + 40), 26)
+        else
+            local ok
+            ok, tab = pcall(CreateFrame, "Button", name, frame, "PanelTabButtonTemplate")
+            if not ok or not tab then
+                tab = CreateFrame("Button", name, frame, "UIPanelButtonTemplate")   -- fallback look
+                tab:SetSize(100, 24)
+            end
+            tab:SetText(info.text)
+            if PanelTemplates_TabResize then pcall(PanelTemplates_TabResize, tab, 0) end
         end
         tab:SetID(i)
-        tab:SetText(info.text)
-        if PanelTemplates_TabResize then pcall(PanelTemplates_TabResize, tab, 0) end
         if i == 1 then
-            tab:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", 12, 2)
+            tab:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", TAB_X, TAB_Y())
         else
-            tab:SetPoint("LEFT", listTabs[i - 1], "RIGHT", 3, 0)
+            tab:SetPoint("LEFT", listTabs[i - 1], "RIGHT", TAB_GAP(), 0)
         end
         tab:SetScript("OnClick", function()
             if info.action then ns.OpenProfessions() return end
@@ -2588,14 +2575,12 @@ function ns.UpdateListTabs(mode, guide)
             local prev
             for j = i - 1, 1, -1 do if listTabs[j]:IsShown() then prev = listTabs[j] break end end
             tab:ClearAllPoints()
-            if prev then tab:SetPoint("LEFT", prev, "RIGHT", 3, 0)
-            else tab:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", 12, 2) end
+            if prev then tab:SetPoint("LEFT", prev, "RIGHT", TAB_GAP(), 0)
+            else tab:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", TAB_X, TAB_Y()) end
         end
-        if tab.skinBg then
-            local c = info.mode == mode and SLEEK.tabOn or SLEEK.tab
-            tab.skinBg:SetColorTexture(c[1], c[2], c[3], c[4])
-        end
-        if info.mode == mode then
+        if tab.styled == true then
+            ns.Style.SetTab(tab, info.mode == mode, info.mode == mode or have[info.mode] and true or false)
+        elseif info.mode == mode then
             if PanelTemplates_SelectTab then pcall(PanelTemplates_SelectTab, tab) else tab:LockHighlight() end
         elseif have[info.mode] then
             if PanelTemplates_EnableTab then pcall(PanelTemplates_EnableTab, frame, i) end
@@ -3156,12 +3141,20 @@ local function createFrame()
     frame.sourceText:Hide()
 
     -- how current the lists are, always on screen (hover for the details)
-    frame.dataStamp = frame:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-    frame.dataStamp:SetPoint("BOTTOMLEFT", 18, 18)
+    -- above the holiday footer scene, on a dark pill so it stays readable
+    local stampHit = CreateFrame("Frame", nil, frame)
+    stampHit:SetFrameLevel(frame:GetFrameLevel() + 25)
+    frame.dataStamp = stampHit:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    frame.dataStamp:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 18, 18)
     frame.dataStamp:SetJustifyH("LEFT")
     frame.dataStamp:SetText(ns.DataInfo and ns.DataInfo.stamp or "")
-    local stampHit = CreateFrame("Frame", nil, frame)
-    stampHit:SetAllPoints(frame.dataStamp)
+    stampHit:SetPoint("TOPLEFT", frame.dataStamp, "TOPLEFT", -6, 3)
+    stampHit:SetPoint("BOTTOMRIGHT", frame.dataStamp, "BOTTOMRIGHT", 6, -3)
+    if frame.sleek then
+        local pill = stampHit:CreateTexture(nil, "BACKGROUND")
+        pill:SetAllPoints()
+        pill:SetColorTexture(0, 0, 0, 0.55)
+    end
     stampHit:EnableMouse(true)
     stampHit:SetScript("OnEnter", function(self)
         local info = ns.DataInfo
@@ -3206,8 +3199,13 @@ local function createFrame()
 
     if frame.sleek then
         title:SetFontObject("GameFontNormal")
-        for _, b in ipairs({ phaseButton, classButton, specButton, slotButton, viewButton, holidayButton, guideLink, settings }) do skinButton(b) end
-        for _, tab in ipairs(listTabs or {}) do skinButton(tab, SLEEK.tab) end
+        for _, b in ipairs({ phaseButton, classButton, specButton, slotButton }) do skinButton(b, { menu = true }) end
+        for _, b in ipairs({ viewButton, holidayButton, guideLink, settings }) do skinButton(b) end
+        for _, cb in ipairs({ missingCheck, altCheck, doneCheck }) do ns.Style.Check(cb) end
+        if type(frame.CloseButton) == "table" then
+            ns.Style.Close(frame.CloseButton)
+            frame.CloseButton:ClearAllPoints(); frame.CloseButton:SetPoint("TOPRIGHT", -3, -3)
+        end
     end
     frame:SetScript("OnShow", function() ns.RefreshOwned(); ns.RefreshBrowser() end)
     -- apply the saved size to the columns once
@@ -3269,51 +3267,284 @@ end
 
 -- Bosses tab: each raid's bosses with a one- or two-line reminder of the
 -- fight. Bosses that drop an item on the spec's list are marked.
-function ns.ShowBossPage(pane, guide)
-    local w = math.max(300, (pane:GetWidth() or 640) - 60)
-    pane.child:SetWidth(w)
-    pane.text:SetWidth(w)
-    local G, W, D, Y = "|cffffd100", "|cffffffff", "|cffaaaaaa", "|cff33ff33"
-    -- which bosses drop something on this spec's list
+-- Bosses tab: raids and bosses on the left; the boss's 3D model, what it
+-- drops from your list and its tips on the right
+local BOSS_LIST_W, BOSS_ROW_H = 230, 24
+
+local function bossDrops(guide)
     local drops = {}
-    if guide and ns.FindBoss then
-        for _, r in ipairs(ns.GetRankedRows(guide)) do
-            local boss = ns.FindBoss(r.source)
-            if boss then
-                local name = (C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(r.id)) or nil
-                drops[boss.name] = drops[boss.name] or {}
-                local label = (name or ("item " .. r.id)) .. (r.place and (" (" .. ns.PLACE_NAMES[r.place] .. ")") or "")
-                local dup = false
-                for _, x in ipairs(drops[boss.name]) do if x == label then dup = true end end
-                if not dup then table.insert(drops[boss.name], label) end
-            end
+    if not (guide and ns.FindBoss) then return drops end
+    for _, r in ipairs(ns.GetRankedRows(guide)) do
+        local boss = ns.FindBoss(r.source)
+        if boss then
+            local name = (C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(r.id)) or nil
+            drops[boss.name] = drops[boss.name] or {}
+            local label = (name or ("item " .. r.id)) .. (r.place and (" (" .. ns.PLACE_NAMES[r.place] .. ")") or "")
+            local dup = false
+            for _, x in ipairs(drops[boss.name]) do if x == label then dup = true end end
+            if not dup then table.insert(drops[boss.name], label) end
         end
     end
-    local order = {}
-    for i, d in ipairs(ns.DungeonOrder or {}) do
+    return drops
+end
+
+local function noTipsYet(b)
+    return #b == 2 and b[2]:find("No trusted guide covers this fight yet", 1, true) ~= nil
+end
+
+local function createBossView(pane)
+    local St = ns.Style
+    local v = CreateFrame("Frame", nil, pane)
+    v:SetPoint("TOPLEFT", 12, -22)
+    v:SetPoint("BOTTOMRIGHT", -12, 6)
+
+    -- left: the list
+    local list = CreateFrame("Frame", nil, v)
+    list:SetPoint("TOPLEFT"); list:SetPoint("BOTTOMLEFT")
+    list:SetWidth(BOSS_LIST_W)
+    St.Panel(list)
+    local ls = CreateFrame("ScrollFrame", nil, list, "UIPanelScrollFrameTemplate")
+    ls:SetPoint("TOPLEFT", 4, -4); ls:SetPoint("BOTTOMRIGHT", -24, 4)
+    local lc = CreateFrame("Frame", nil, ls)
+    lc:SetSize(BOSS_LIST_W - 30, 10)
+    ls:SetScrollChild(lc)
+    v.list, v.listScroll, v.listChild, v.rows = list, ls, lc, {}
+
+    -- right: the card
+    local card = CreateFrame("Frame", nil, v)
+    card:SetPoint("TOPLEFT", list, "TOPRIGHT", 10, 0)
+    card:SetPoint("BOTTOMRIGHT")
+    St.Panel(card, St.C.panelHi)
+    local accent = St.Solid(card, "BORDER", St.C.accent)
+    accent:SetPoint("TOPLEFT", 1, -1); accent:SetPoint("TOPRIGHT", -1, -1); accent:SetHeight(2)
+    v.card = card
+
+    -- the model, on a dark stage with a soft glow at the bottom
+    local stage = CreateFrame("Frame", nil, card)
+    stage:SetPoint("TOPLEFT", 12, -14)
+    stage:SetSize(220, 240)
+    local sbg = St.Solid(stage, "BACKGROUND", { 0.02, 0.02, 0.03, 1 })
+    sbg:SetAllPoints()
+    St.Gradient(sbg, { 0.12, 0.1, 0.07, 1 }, { 0.02, 0.02, 0.03, 1 })
+    St.Outline(stage, St.C.line, 0)
+    stage.icon = stage:CreateTexture(nil, "ARTWORK")
+    stage.icon:SetSize(72, 72); stage.icon:SetPoint("CENTER")
+    stage.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    stage.icon:SetAlpha(0.5)
+    local model = CreateFrame("PlayerModel", nil, stage)
+    model:SetPoint("TOPLEFT", 1, -1); model:SetPoint("BOTTOMRIGHT", -1, 1)
+    model:EnableMouse(true)
+    model.facing = 0
+    model:SetScript("OnMouseDown", function(self, button) if button == "LeftButton" then self.dragX = GetCursorPosition() end end)
+    model:SetScript("OnMouseUp", function(self) self.dragX = nil end)
+    model:SetScript("OnHide", function(self) self.dragX = nil end)
+    model:SetScript("OnUpdate", function(self)
+        if self.dragX and IsMouseButtonDown and not IsMouseButtonDown("LeftButton") then self.dragX = nil end
+        if self.dragX then
+            local x = GetCursorPosition()
+            self.facing = self.facing + (x - self.dragX) * 0.02
+            self.dragX = x
+            self:SetFacing(self.facing)
+        end
+    end)
+    stage.model = model
+    stage.hint = stage:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    stage.hint:SetPoint("BOTTOM", 0, 6)
+    stage.hint:SetText("drag to turn")
+    v.stage = stage
+
+    -- name and facts beside the model
+    local function text(font, color)
+        local t = card:CreateFontString(nil, "OVERLAY", font)
+        t:SetJustifyH("LEFT"); t:SetJustifyV("TOP")
+        if color then t:SetTextColor(color[1], color[2], color[3]) end
+        return t
+    end
+    v.raid = text("GameFontNormalSmall")
+    v.raid:SetPoint("TOPLEFT", stage, "TOPRIGHT", 16, -2)
+    v.raid:SetPoint("RIGHT", card, "RIGHT", -14, 0)
+    v.name = text("GameFontNormalHuge")
+    v.name:SetPoint("TOPLEFT", v.raid, "BOTTOMLEFT", 0, -6)
+    v.name:SetPoint("RIGHT", card, "RIGHT", -14, 0)
+    v.drops = text("GameFontHighlightSmall", { 0.3, 1, 0.3 })
+    v.drops:SetPoint("TOPLEFT", v.name, "BOTTOMLEFT", 0, -8)
+    v.drops:SetPoint("RIGHT", card, "RIGHT", -14, 0)
+    v.info = text("GameFontHighlightSmall", { 0.7, 0.7, 0.74 })
+    v.info:SetPoint("TOPLEFT", v.drops, "BOTTOMLEFT", 0, -8)
+    v.info:SetPoint("RIGHT", card, "RIGHT", -14, 0)
+    v.info:SetSpacing(3)
+
+    -- tips under the model, scrolling if long
+    local th = text("GameFontNormal")
+    th:SetPoint("TOPLEFT", stage, "BOTTOMLEFT", 0, -14)
+    th:SetText("How to beat it")
+    v.tipsHead = th
+    local ts = CreateFrame("ScrollFrame", nil, card, "UIPanelScrollFrameTemplate")
+    ts:SetPoint("TOPLEFT", th, "BOTTOMLEFT", 0, -8)
+    ts:SetPoint("BOTTOMRIGHT", -30, 30)
+    local tc = CreateFrame("Frame", nil, ts)
+    tc:SetSize(300, 10)
+    ts:SetScrollChild(tc)
+    v.tips = tc:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    v.tips:SetPoint("TOPLEFT"); v.tips:SetJustifyH("LEFT"); v.tips:SetJustifyV("TOP")
+    v.tips:SetSpacing(6)
+    v.tipsScroll, v.tipsChild = ts, tc
+    v.foot = text("GameFontDisableSmall")
+    v.foot:SetPoint("BOTTOMLEFT", 12, 10)
+    v.foot:SetPoint("RIGHT", card, "RIGHT", -14, 0)
+
+    v:SetScript("OnSizeChanged", function(self)
+        if self:IsShown() and self.guide ~= nil then ns.ShowBossPage(pane, self.guide) end
+    end)
+    pane.bossView = v
+    return v
+end
+
+local function bossRow(v, i)
+    local r = v.rows[i]
+    if r then return r end
+    local St = ns.Style
+    r = CreateFrame("Button", nil, v.listChild)
+    r:SetHeight(BOSS_ROW_H)
+    r:SetPoint("LEFT"); r:SetPoint("RIGHT")
+    r.sel = St.Solid(r, "BACKGROUND", { 1, 0.78, 0.25, 0.12 })
+    r.sel:SetAllPoints()
+    r.bar = St.Solid(r, "ARTWORK", St.C.accent)
+    r.bar:SetPoint("TOPLEFT"); r.bar:SetPoint("BOTTOMLEFT"); r.bar:SetWidth(2)
+    local hl = r:CreateTexture(nil, "HIGHLIGHT")
+    hl:SetColorTexture(1, 1, 1, 0.05); hl:SetAllPoints()
+    r.icon = r:CreateTexture(nil, "ARTWORK")
+    r.icon:SetSize(16, 16); r.icon:SetPoint("LEFT", 6, 0)
+    r.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    r.text = r:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    r.text:SetJustifyH("LEFT"); r.text:SetWordWrap(false)
+    r.mark = r:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    r.mark:SetPoint("RIGHT", -6, 0)
+    r.text:SetPoint("RIGHT", r.mark, "LEFT", -4, 0)
+    r:SetScript("OnClick", function(self)
+        ns.char.bossSel = { self.raid, self.index }
+        ns.ShowBossPage(v.pane, v.guide)
+    end)
+    v.rows[i] = r
+    return r
+end
+
+function ns.ShowBossPage(pane, guide)
+    local v = pane.bossView or createBossView(pane)
+    v.pane, v.guide = pane, guide or false
+    if pane.scroll then pane.scroll:Hide() end
+    v:Show()
+    local drops = bossDrops(guide)
+
+    -- what's selected: a raid (index 0) or one of its bosses
+    local sel = ns.char.bossSel
+    local order = ns.DungeonOrder or {}
+    if type(sel) ~= "table" or not ns.BossTips[sel[1] or ""] then sel = { order[1], 1 } end
+    local selRaid, selIdx = sel[1], sel[2] or 0
+    if selIdx > #(ns.BossTips[selRaid] or {}) then selIdx = 0 end
+
+    -- the list
+    local n, y = 0, 0
+    local listW = (v.listScroll.GetWidth and v.listScroll:GetWidth()) or (BOSS_LIST_W - 30)
+    if type(listW) ~= "number" or listW < 50 then listW = BOSS_LIST_W - 30 end
+    v.listChild:SetWidth(listW)
+    for _, raid in ipairs(order) do
+        local bosses = ns.BossTips[raid] or {}
+        n = n + 1
+        local r = bossRow(v, n)
+        r.raid, r.index = raid, 0
+        r:ClearAllPoints(); r:SetPoint("TOPLEFT", 0, -y); r:SetPoint("RIGHT", v.listChild, "RIGHT", 0, 0)
+        r:SetHeight(BOSS_ROW_H + 4)
+        r.icon:Show(); r.icon:SetTexture(ns.RaidIcon and ns.RaidIcon[raid] or "Interface\\Icons\\INV_Misc_QuestionMark")
+        r.text:ClearAllPoints(); r.text:SetPoint("LEFT", r.icon, "RIGHT", 6, 0); r.text:SetPoint("RIGHT", r.mark, "LEFT", -4, 0)
+        r.text:SetFontObject("GameFontNormal")
+        r.text:SetText(raid)
+        r.mark:SetText("|cff888888" .. #bosses .. "|r")
+        local on = raid == selRaid and selIdx == 0
+        r.sel:SetShown(on); r.bar:SetShown(on)
+        r:Show()
+        y = y + BOSS_ROW_H + 4
+        for i, b in ipairs(bosses) do
+            n = n + 1
+            r = bossRow(v, n)
+            r.raid, r.index = raid, i
+            r:ClearAllPoints(); r:SetPoint("TOPLEFT", 0, -y); r:SetPoint("RIGHT", v.listChild, "RIGHT", 0, 0)
+            r:SetHeight(BOSS_ROW_H)
+            r.icon:Hide()
+            r.text:ClearAllPoints(); r.text:SetPoint("LEFT", 28, 0); r.text:SetPoint("RIGHT", r.mark, "LEFT", -4, 0)
+            r.text:SetFontObject("GameFontHighlightSmall")
+            local pending = noTipsYet(b)
+            r.text:SetText((pending and "|cff8a8a8a" or "") .. b[1] .. (pending and "|r" or ""))
+            r.mark:SetText(drops[b[1]] and "|cff33ff33*|r" or (pending and "|cff666666soon|r" or ""))
+            on = raid == selRaid and i == selIdx
+            r.sel:SetShown(on); r.bar:SetShown(on)
+            r:Show()
+            y = y + BOSS_ROW_H
+        end
+        y = y + 6
+    end
+    for i = n + 1, #v.rows do v.rows[i]:Hide() end
+    v.listChild:SetHeight(math.max(10, y))
+
+    -- the card
+    local G, D = "|cffffd100", "|cffaaaaaa"
+    local bosses = ns.BossTips[selRaid] or {}
+    local b = selIdx > 0 and bosses[selIdx] or nil
+    local model, icon = v.stage.model, v.stage.icon
+    icon:SetTexture(ns.RaidIcon and ns.RaidIcon[selRaid] or "Interface\\Icons\\INV_Misc_QuestionMark")
+    local npc = b and ns.BossNPC and ns.BossNPC[b[1]]
+    model:ClearModel()
+    if npc then
+        icon:Show(); icon:SetAlpha(0.12)   -- faint behind the model, in case it's still loading
+        v.stage.hint:Show()
+        model:Show()
+        v.npcShown = npc
+        local function apply()
+            if not (v:IsShown() and v.npcShown == npc) then return end
+            model:SetCreature(npc)
+            model.facing = 0.4
+            model:SetFacing(model.facing)
+        end
+        apply()
+        if C_Timer and C_Timer.After then C_Timer.After(0.1, apply); C_Timer.After(0.6, apply) end
+    else
+        v.npcShown = nil
+        model:Hide(); v.stage.hint:Hide()
+        icon:Show(); icon:SetAlpha(0.6)
+    end
+
+    v.raid:SetText(string.upper(selRaid or ""))
+    if b then
+        local name = b[1]
+        v.name:SetText(name)
+        local mine = drops[name]
+        v.drops:SetText(mine and ("Drops your " .. table.concat(mine, ", ")) or "")
+        v.info:SetText(selIdx .. " of " .. #bosses .. " in " .. selRaid)
+        local lines = {}
+        for k = 2, #b do table.insert(lines, (noTipsYet(b) and D or "") .. "•  " .. b[k] .. (noTipsYet(b) and "|r" or "")) end
+        v.tips:SetText(table.concat(lines, "\n"))
+        v.tipsHead:SetText(noTipsYet(b) and "Tips coming" or "How to beat it")
+    else
+        v.name:SetText(selRaid or "")
         local mine = 0
-        for _, b in ipairs(ns.BossTips[d] or {}) do if drops[b[1]] then mine = mine + 1 end end
-        table.insert(order, { name = d, mine = mine, i = i })
-    end
-    table.sort(order, function(a, b) return a.i < b.i end)
-    local out = {}
-    local function add(t) table.insert(out, t) end
-    add(G .. "Raid boss fights, the short version|r  " .. D .. "(" .. Y .. "*|r" .. D .. " = drops gear from your list)|r")
-    for _, d in ipairs(order) do
-        add(" ")
-        add(G .. d.name .. "|r" .. (d.mine > 0 and ("  " .. Y .. d.mine .. " with your gear|r") or ""))
-        if ns.RaidInfo and ns.RaidInfo[d.name] then add(D .. ns.RaidInfo[d.name] .. "|r") end
-        for _, b in ipairs(ns.BossTips[d.name] or {}) do
-            local mine = drops[b[1]]
-            add((mine and (Y .. "* |r") or "   ") .. W .. b[1] .. "|r" .. (mine and ("  " .. Y .. "drops your " .. table.concat(mine, ", ") .. "|r") or ""))
-            for k = 2, #b do add("      " .. D .. b[k] .. "|r") end
+        for _, x in ipairs(bosses) do if drops[x[1]] then mine = mine + 1 end end
+        v.drops:SetText(mine > 0 and (mine .. " boss" .. (mine == 1 and "" or "es") .. " here drop gear from your list") or "")
+        v.info:SetText((ns.RaidInfo and ns.RaidInfo[selRaid]) or "")
+        local lines = {}
+        for i, x in ipairs(bosses) do
+            table.insert(lines, G .. i .. ".|r  " .. x[1] .. (noTipsYet(x) and (D .. "  (tips coming)|r") or "") .. (drops[x[1]] and "  |cff33ff33*|r" or ""))
         end
+        v.tips:SetText(table.concat(lines, "\n"))
+        v.tipsHead:SetText("Bosses")
     end
-    add(" ")
-    add(D .. "Tips checked " .. (ns.BossTipsChecked or "?") .. ", after the Dec 10 raid tuning (Method, Warcraft Tavern, Icy Veins, Blizzard's hotfix notes). Bosses no trusted guide covers yet say so.|r")
-    pane.text:SetText(table.concat(out, "\n"))
-    pane.child:SetHeight((pane.text:GetStringHeight() or 400) + 20)
-    if pane.scroll and pane.scroll.SetVerticalScroll then pane.scroll:SetVerticalScroll(0) end
+    local tw = (v.tipsScroll.GetWidth and v.tipsScroll:GetWidth()) or 300
+    if type(tw) ~= "number" or tw < 100 then tw = 300 end
+    v.tipsChild:SetWidth(tw)
+    v.tips:SetWidth(tw)
+    v.tipsChild:SetHeight((v.tips:GetStringHeight() or 100) + 10)
+    if v.tipsScroll.SetVerticalScroll then v.tipsScroll:SetVerticalScroll(0) end
+    v.foot:SetText("Tips checked " .. (ns.BossTipsChecked or "?") .. ", after the Dec 10 raid tuning (Method, Warcraft Tavern, Icy Veins, Blizzard's notes).  "
+        .. "|cff33ff33*|r drops gear from your list.")
 end
 
 -- About tab: what the addon is, version, links and the patch notes

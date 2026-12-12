@@ -362,14 +362,24 @@ function ns.LayoutTabs()
     t:ClearAllPoints()
     t:SetWidth(w)
     local col, row = (i - 1) % perRow, math.floor((i - 1) / perRow)
+    local gg = ns.guides[key]
+    if t.styled == true then
+      t:SetPoint("TOPLEFT", f, "BOTTOMLEFT", 12 + col * (w + 2), 1 - row * 29)
+      t:SetHeight(28)
+      local sk = gg and ns.Skill(gg.skills[1]) or { known = true }
+      root.Style.SetTab(t, key == selected, key == selected or sk.known or (gg and #gg.skills > 1) or false)
+      t:Enable()   -- unlearned guides stay clickable (to plan ahead), just dimmer
+    else
     t:SetPoint("TOPLEFT", f, "BOTTOMLEFT", 12 + col * (w + gap), 6 - row * 32)
-    if key == selected then
+    end
+    if t.styled == true then
+      -- (styled above)
+    elseif key == selected then
       t:SetBackdropColor(0.25, 0.18, 0.02, 1); t:SetBackdropBorderColor(1, 0.82, 0, 1)
       t.text:SetTextColor(1, 0.82, 0)
       t:SetHeight(34)
     else
       t:SetBackdropColor(0.06, 0.06, 0.08, 0.95); t:SetBackdropBorderColor(0.45, 0.45, 0.45, 0.9)
-      local gg = ns.guides[key]
       local sk = gg and ns.Skill(gg.skills[1]) or { known = true }
       if sk.known or (gg and #gg.skills > 1) then t.text:SetTextColor(0.9, 0.9, 0.9) else t.text:SetTextColor(0.55, 0.55, 0.55) end
       t:SetHeight(30)
@@ -649,6 +659,7 @@ local function build()
   cbW:SetPoint("LEFT", cbP.label, "RIGHT", 10, -1)
   tip(cbW, "Craft panel", "A mini guide beside the profession window: your current step, what to craft and the materials you have.")
   local cbA = checkbox(f, "All tabs", "showAll")
+  f.checks = { cbT, cbB, cbP, cbW, cbA }
   cbA:SetPoint("LEFT", cbW.label, "RIGHT", 10, -1)
   tip(cbA, "Show all tabs", "Also show guides for professions you haven't learned, to plan ahead.")
 
@@ -673,6 +684,30 @@ local function build()
   welcome.text = welcome:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
   welcome.text:SetPoint("TOPLEFT", 15, -15); welcome.text:SetJustifyH("LEFT"); welcome.text:SetSpacing(5)
   welcome:Hide()
+
+  -- the same flat look as the gear window (shared with Browser.lua)
+  local St = root.Style
+  if St and St.Enabled() then
+    f.styled = true
+    St.Window(f, 34)
+    St.Close(close)
+    close:ClearAllPoints(); close:SetPoint("TOPRIGHT", -6, -7)
+    St.Button(gear)
+    for _, b in ipairs({ viewBar.route, viewBar.recipes, d.mapBtn, d.shopBtn, d.backBtn, d.autoBtn }) do St.Button(b) end
+    St.Panel(treePanel)
+    St.Panel(detail, St.C.panelHi)
+    local accent = St.Solid(detail, "BORDER", St.C.accent)
+    accent:SetPoint("TOPLEFT", 1, -1); accent:SetPoint("TOPRIGHT", -1, -1); accent:SetHeight(2)
+    St.Panel(shop, St.C.bg)
+    for _, cb in ipairs(f.checks) do St.Check(cb) end
+    for _, t in pairs(tabs) do
+      t:SetScript("OnEnter", nil)
+      St.Tab(t)
+      t.icon:SetAlpha(1)
+      t.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+      t.styleIcon = t.icon
+    end
+  end
 end
 
 function ns.ShowMain(key)

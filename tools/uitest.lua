@@ -58,7 +58,7 @@ CreateAtlasMarkup = function() return "" end
 
 local ns = {}
 local events = {}
-local files = {"Core.lua","Data/Phases.lua","Data/DataInfo.lua","Data/Phase1Options.lua","Data/Phase1.lua","Data/Phase2.lua","Data/Crafting.lua","Data/DropRates.lua","Data/Bosses.lua","Data/Pets.lua","Data/BossTips.lua","Data/PlayerNotes.lua","Data/PatchNotes.lua","Data/Quests.lua","Items.lua","LinkPopup.lua","Tooltip.lua","Browser.lua","Raid.lua","Boss.lua","Quests.lua","Minimap.lua","Options.lua"}
+local files = {"Core.lua","Style.lua","Data/Phases.lua","Data/DataInfo.lua","Data/Phase1Options.lua","Data/Phase1.lua","Data/Phase2.lua","Data/Crafting.lua","Data/DropRates.lua","Data/Bosses.lua","Data/Pets.lua","Data/BossTips.lua","Data/PlayerNotes.lua","Data/PatchNotes.lua","Data/Quests.lua","Items.lua","LinkPopup.lua","Tooltip.lua","Browser.lua","Raid.lua","Boss.lua","Quests.lua","Minimap.lua","Options.lua"}
 for _,f in ipairs(files) do assert(loadfile(f))("ForeverBestInSlot", ns) end
 local function fire(ev, ...)
   for _, f in ipairs(ALLFRAMES) do
@@ -867,16 +867,36 @@ check("boss tips: every raid boss listed, tips kept short", function()
     end
   end
 end)
-check("Bosses tab: raid bosses only", function()
+check("Bosses tab: raid list, boss card with model, back to text pages", function()
   ns.char.selectedClass, ns.char.selectedSpec, ns.char.listMode = "HUNTER", "Marksmanship", "bosses"
+  ns.char.bossSel = nil
   local f = _G.ForeverBiSFrame
   if not f:IsShown() then ns.ToggleBrowser() end
   ns.RefreshBrowser()
-  local text = f.previewPane.text:GetText() or ""
-  for _, want in ipairs({ "Onyxia's Lair", "Deep Breath", "Barrow Deeps", "Hyjal Summit" }) do
-    if not text:find(want, 1, true) then error("missing: " .. want) end
+  local v = f.previewPane.bossView
+  if not v then error("no boss view") end
+  local names = {}
+  for _, r in ipairs(v.rows) do if r:IsShown() then table.insert(names, r.text:GetText() or "") end end
+  local all = table.concat(names, "\n")
+  for _, want in ipairs({ "Onyxia's Lair", "Barrow Deeps", "Hyjal Summit", "Chillhowl", "The Wild King" }) do
+    if not all:find(want, 1, true) then error("list missing: " .. want) end
   end
-  if text:find("Baron Rivendare", 1, true) then error("dungeon bosses still listed") end
+  if all:find("Baron Rivendare", 1, true) then error("dungeon bosses still listed") end
+  if #names ~= 3 + 3 + 8 + 13 then error("rows " .. #names) end
+  -- default: Onyxia's Lair raid page; click its first phase
+  if not (v.name:GetText() or ""):find("Onyxia", 1, true) then error("default card " .. tostring(v.name:GetText())) end
+  local onyRow
+  for _, r in ipairs(v.rows) do if r.raid == "Onyxia's Lair" and r.index == 2 then onyRow = r end end
+  onyRow.__scripts.OnClick(onyRow)
+  if not (v.tips:GetText() or ""):find("Fireballs", 1, true) then error("phase 2 tips missing") end
+  if v.npcShown ~= 10184 then error("Onyxia model not set") end
+  -- a boss with no guide yet: no model of its own needed, says tips are coming
+  for _, r in ipairs(v.rows) do if r.raid == "Hyjal Summit" and r.index == 12 then r.__scripts.OnClick(r) end end
+  if (v.tipsHead:GetText() or "") ~= "Tips coming" then error("pending boss head " .. tostring(v.tipsHead:GetText())) end
+  -- another text page on the same pane hides the boss view again
+  ns.char.listMode = "about"; ns.RefreshBrowser()
+  if v:IsShown() then error("boss view still shown on About") end
+  ns.char.bossSel = nil
   ns.char.listMode = "ranked"; ns.RefreshBrowser()
 end)
 check("owned: equipped ammo pouch (newer bag slots) and bank bags", function()

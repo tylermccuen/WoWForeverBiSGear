@@ -90,7 +90,7 @@ GetMerchantItemID = function(i) return S.merchant[i].id end
 -- Campfire lives in Best In Slot's Campfire folder, in root.Campfire
 local root = {}
 for line in io.lines(dir .. "/ForeverBestInSlot.toc") do
-  if not line:match("^#") and line:match("^Campfire\\.*%.lua$") then
+  if not line:match("^#") and (line:match("^Campfire\\.*%.lua$") or line == "Style.lua") then
     local path = dir .. "/" .. line:gsub("\\", "/")
     local chunk = assert(loadfile(path))
     chunk("ForeverBestInSlot", root)

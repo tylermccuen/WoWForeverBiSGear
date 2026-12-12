@@ -95,3 +95,38 @@ ns.BossTips = {
           "The last boss. Casts Dreamfall and Convoke the Spirits (from Blizzard's Dec 10 notes). No trusted guide covers this fight yet." },
     },
 }
+
+-- NPC IDs for the boss's 3D model on the Bosses tab (wowhead.com/forever NPC
+-- database, Dec 11, 2026). Bosses made of several NPCs show the main one;
+-- ones with no single NPC show the raid's icon instead.
+ns.BossNPC = {
+    ["Onyxia, phase 1 (100% to 65%)"] = 10184,
+    ["Onyxia, phase 2 (65% to 40%)"]  = 10184,
+    ["Onyxia, phase 3 (40% to 0%)"]   = 10184,
+    ["Chillhowl"]                = 259867,
+    ["Elder Tangleclaw"]         = 259904,
+    ["Khalith the Dreadspinner"] = 259902,
+    ["Well of Sorrow"]           = 259866,
+    ["Amethrax"]                 = 259907,
+    ["Del'lynar Songwood"]       = 259911,
+    ["Ravus and Darlissa"]       = 259905,
+    ["Sonya Darkhallow"]         = 259912,
+    ["Bandalar, Summit Guardian"] = 249790,
+    ["Ancient of Decay"]         = 250076,
+    ["Sylvestris Dusksong"]      = 257638,
+    ["Old Gloomlurker"]          = 250070,
+    ["Gharalis the Abyssal"]     = 250075,
+    ["Kathris the Haunted"]      = 250077,
+    ["Anara Chillwind"]          = 249787,
+    ["Elder Minderel"]           = 253861,
+    ["Tracker Stillwind"]        = 250074,
+    ["Nythus the Dreambound"]    = 250078,
+    ["The Wild King"]            = 256466,
+}
+
+-- raid icons (the list headers, and bosses without a model)
+ns.RaidIcon = {
+    ["Onyxia's Lair"] = "Interface\\Icons\\INV_Misc_Head_Dragon_01",
+    ["Barrow Deeps"]  = "Interface\\Icons\\Spell_Frost_ChillingBlast",
+    ["Hyjal Summit"]  = "Interface\\Icons\\INV_Misc_Herb_14",
+}

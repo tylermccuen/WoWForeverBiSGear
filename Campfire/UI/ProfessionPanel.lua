@@ -49,6 +49,7 @@ end
 local function smallButton(text, width)
   local b = CreateFrame("Button", nil, p, "UIPanelButtonTemplate")
   b:SetSize(width, 20); b:SetText(text)
+  if root.Style and root.Style.Enabled() then root.Style.Button(b) end
   return b
 end
 
@@ -70,6 +71,12 @@ local function build()
     p:Hide()
     ns.Print("Profession mini guide hidden. Type /fc panel to bring it back.")
   end)
+  local St = root.Style
+  if St and St.Enabled() then
+    St.Window(p, 0)
+    St.Close(close)
+    close:ClearAllPoints(); close:SetPoint("TOPRIGHT", -3, -3)
+  end
 
   p.icon = p:CreateTexture(nil, "ARTWORK")
   p.icon:SetSize(20, 20); p.icon:SetPoint("TOPLEFT", 10, -10)
