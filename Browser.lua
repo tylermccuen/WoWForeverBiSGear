@@ -3854,7 +3854,7 @@ function ns.ShowAboutPage(pane)
     local out = {}
     local function add(s) table.insert(out, s) end
     add(G .. "Forever Best In Slot|r  " .. D .. "version " .. version .. "|r")
-    add("Pre-raid best-in-slot gear, enchants, consumables and a raid check for every spec in WoW Forever, plus step-by-step leveling guides for every profession (the Professions tab).")
+    add("Best-in-slot gear (the Pre-raid lists until the guides post Phase 1 raid lists), enchants, consumables and a raid check for every spec in WoW Forever, plus step-by-step leveling guides for every profession (the Professions tab).")
     add(" ")
     add(D .. "Made by|r " .. W .. "Zaibrax|r")
     add(D .. "Download and comments:|r CurseForge, \"WoW Forever BiS Gear\"")

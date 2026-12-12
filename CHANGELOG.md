@@ -1,6 +1,7 @@
 # Forever Best In Slot
 
 ## 1.11.3
+- **Phase 1 is live:** the raids opened on Dec 9, and the addon now says so: the footer, the About tab and the Phase 1 page in the Phase menu. Icy Veins and wowtbc.gg haven't published raid BiS lists yet (both still show pre-raid lists), so your Gear tab keeps showing the Pre-raid list for now. The Phase 1 page explains this and points to the Bosses tab; the Phase 1 lists will be added as soon as those guides post them.
 - **New look:** the gear window and the Profession Guides now share one cleaner, more modern style: flat dark panels with thin borders, flat buttons that light up gold when you point at them, small arrows on the buttons that open a menu, square checkboxes and a simple close button. The tabs along the bottom are flat too, each with an icon, and the open tab joins the window with a gold bar under it. The mini guide beside your profession window matches. Prefer the old stone frames? Untick "Sleek window style" in Settings.
 - **Bosses tab, redone:** raids and their bosses are listed on the left; click one to see a card with the boss's 3D model (drag to turn it), what it drops from your list and its tips as a short checklist. Click a raid for its overview and boss list. Bosses that trusted guides don't cover yet are greyed out and marked "soon".
 - **Easier to read footer:** the "Updated" date under the gear list now sits on a dark backing, so the holiday snow scene no longer covers it.

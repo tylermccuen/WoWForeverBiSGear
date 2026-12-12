@@ -1,6 +1,6 @@
 # Phase 1 (raids, December 9, 2026): research notes
 
-Status 2026-11-24: raid loot tables are **not published**. Forever hides item stats until someone loots the item, so no site has slot-by-slot raid BiS lists yet. Expect lists in the days after December 9.
+Status 2026-12-12: the raids are open (Dec 9). Icy Veins gear guides still say "Last Updated Nov 24" with no Raid BiS list, and wowtbc.gg offers only "Pre Raid" and leveling lists. Re-check both every few days; fill `guides` in Data/Phase2.lua when they post.
 
 ## Raids
 | Raid | Size | Notes |

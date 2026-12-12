@@ -9,7 +9,7 @@ local _, ns = ...
 
 ns.DataInfo = {
     -- the game state the lists describe
-    gameState = "Pre-raid: before the raids open Dec 9, 2026",
+    gameState = "Phase 1: the raids are open (since Dec 9, 2026), but raid BiS lists aren't out yet, so these are the Pre-raid lists",
     -- what the latest re-check covered (the hotfixes it includes)
     covers    = "Lists checked Dec 3, 2026. Not yet re-checked for the Dec 4 and Dec 7 class tuning.",
     lists = {
@@ -24,7 +24,7 @@ ns.DataInfo = {
           note = "after the Dec 10 raid tuning; 8 later bosses still waiting on a guide" },
     },
     -- the short line under the Gear list
-    stamp = "Updated Dec 3, 2026 · Pre-raid (before Dec 4 class tuning)",
+    stamp = "Updated Dec 3, 2026 · Pre-raid lists · Phase 1 raid lists not out yet",
 }
 
 -- PvE tier lists by role (Icy Veins, "Pre-Raid Update", last updated Nov 15, 2026).
@@ -34,7 +34,7 @@ ns.TierList = {
     url     = "https://www.icy-veins.com/wow-forever/tier-list-hub",
     updated = "Nov 15, 2026",
     note    = "Made before the Dec 4 and Dec 7 class tuning, and before any raid has been cleared. "
-           .. "Expect changes once the raids open on Dec 9.",
+           .. "Icy Veins hasn't updated it since the raids opened on Dec 9.",
     roles = {
         { role = "DPS", tiers = {
             { "S", { "WARRIOR:Fury", "PALADIN:Retribution", "WARLOCK:Demonology", "HUNTER:Survival",
