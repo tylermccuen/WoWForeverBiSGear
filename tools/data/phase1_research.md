@@ -1,6 +1,6 @@
 # Phase 1 (raids, December 9, 2026): research notes
 
-Status 2026-12-12: the raids are open (Dec 9). Icy Veins gear guides still say "Last Updated Nov 24" with no Raid BiS list, and wowtbc.gg offers only "Pre Raid" and leveling lists. Re-check both every few days; fill `guides` in Data/Phase2.lua when they post.
+Status 2026-12-17: Phase 1 lists added (Data/Phase2.lua) from wowtbc.gg T1 lists; raw data and generator in tools/data/phase1raid/. Icy Veins still has no raid lists (2nd / 3rd place pending). Barrow Deeps gained a ninth boss, Umbrinoth (NPC ID not found yet).
 
 ## Raids
 | Raid | Size | Notes |

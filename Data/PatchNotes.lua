@@ -2,6 +2,12 @@ local _, ns = ...
 
 -- Made by tools/gen_patchnotes.py from CHANGELOG.md. Don't edit by hand.
 ns.PatchNotes = {
+    { version = [=[1.12.0]=], notes = {
+        [=[**Phase 1 raid lists:** every spec now has a Phase 1 best-in-slot list with gear from Hyjal Summit, the Barrow Deeps and Onyxia's Lair, and it's the list the Gear tab and tooltips show by default. The picks are wowtbc.gg's T1 lists, checked Dec 17 after their update for the latest item buffs and the new Barrow Deeps loot. A few pre-raid pieces stay where nothing in the raids beats them yet, such as Heart of Wyrmthalak and Don Julio's Band.]=],
+        [=[**Where each piece drops:** raid items name the raid and boss ("Hyjal Summit: Bandalar"). Tier pieces name the boss that drops the token: Onyxia (head), Kathris the Haunted (shoulders), The Wild King (chest), Ravus and Darlissa (hands), Sonya Darkhallow (legs) and Tracker Stillwind (feet). Raid bosses work like dungeon bosses in the list: click one to see its model, and the Bosses tab marks the bosses that drop gear from your list.]=],
+        [=[**Only 1st place for now:** Icy Veins, where 2nd and 3rd place come from, hasn't posted raid lists yet, so Phase 1 shows the best pick per slot. The Pre-raid lists, with their 2nd and 3rd places and the Realistic tab, are still in the Phase menu.]=],
+        [=[**Umbrinoth:** the ninth Barrow Deeps boss is now on the Bosses tab. No trusted guide covers the fight yet.]=],
+    } },
     { version = [=[1.11.3]=], notes = {
         [=[**Phase 1 is live:** the raids opened on Dec 9, and the addon now says so: the footer, the About tab and the Phase 1 page in the Phase menu. Icy Veins and wowtbc.gg haven't published raid BiS lists yet (both still show pre-raid lists), so your Gear tab keeps showing the Pre-raid list for now. The Phase 1 page explains this and points to the Bosses tab; the Phase 1 lists will be added as soon as those guides post them.]=],
         [=[**New look:** the gear window and the Profession Guides now share one cleaner, more modern style: flat dark panels with thin borders, flat buttons that light up gold when you point at them, small arrows on the buttons that open a menu, square checkboxes and a simple close button. The tabs along the bottom are flat too, each with an icon, and the open tab joins the window with a gold bar under it. The mini guide beside your profession window matches. Prefer the old stone frames? Untick "Sleek window style" in Settings.]=],

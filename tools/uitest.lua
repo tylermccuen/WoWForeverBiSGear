@@ -423,6 +423,7 @@ check("your spec comes from talent points", function()
   GetSpecializationInfo = function() return 0, "Marksmanship" end
 end)
 check("ticks clear when the lists change a slot", function()
+  ns.char.selectedPhase = 1
   ns.char.selectedClass, ns.char.selectedSpec, ns.char.listMode = "HUNTER", "Marksmanship", "bis"
   ns.char.done = {}
   ns.RefreshBrowser()
@@ -446,6 +447,7 @@ check("ticks clear when the lists change a slot", function()
   ns.ClearRowCache()
   if ns.char.done["HUNTER:Marksmanship"][key] ~= nil then error("tick not cleared") end
   print("   " .. tostring(printed))
+  ns.char.selectedPhase = nil
   ns.RefreshBrowser()
 end)
 check("ticks carry to another spec with the same items", function()
@@ -507,6 +509,7 @@ check("consumables: have / keep counts and targets", function()
   ns.char.listMode = "bis"; ns.RefreshBrowser()
 end)
 check("realistic tab says when the BiS item is what you have", function()
+  ns.char.selectedPhase = 1
   ns.char.selectedClass, ns.char.selectedSpec, ns.char.listMode = "HUNTER", "Marksmanship", "realistic"
   ns.char.done = {}
   local g = ns.GetGuide("HUNTER", "Marksmanship", 1)
@@ -514,7 +517,7 @@ check("realistic tab says when the BiS item is what you have", function()
   for _, r in ipairs(ns.GetGuideRows(g, false, "bis")) do if r.slot == "Head" then bisHead = r.id break end end
   local realHead
   for _, r in ipairs(ns.GetGuideRows(g, false, "realistic")) do if r.slot == "Head" and not r.isAlt then realHead = r break end end
-  if not (bisHead and realHead) or realHead.id == bisHead then print("   (same head on both lists, skipped)") ns.char.listMode = "bis" return end
+  if not (bisHead and realHead) or realHead.id == bisHead then print("   (same head on both lists, skipped)") ns.char.selectedPhase = nil ns.char.listMode = "bis" return end
   local saveRO = ns.RefreshOwned; ns.RefreshOwned = function() end   -- keep the fake ownership
   ns.Owned[bisHead] = "equipped"; ns.OwnedVersion = ns.OwnedVersion + 1
   ns.RefreshBrowser()
@@ -525,6 +528,7 @@ check("realistic tab says when the BiS item is what you have", function()
     end
   end
   ns.Owned[bisHead] = nil; ns.OwnedVersion = ns.OwnedVersion + 1
+  ns.char.selectedPhase = nil
   ns.char.listMode = "bis"; ns.RefreshBrowser()
 end)
 check("click a quest you have: opens the quest log", function()
@@ -560,22 +564,36 @@ check("character window: shrunk browser, raid panel only when the browser is clo
   if ns.RaidPanelShown() then error("raid panel left open") end
   CharacterFrame = saved
 end)
-check("Phase 1 planning page from the Phase menu", function()
-  if not (ns.Previews and ns.Previews[2]) then error("no Phase 1 preview") end
-  if ns.LatestPhase() ~= 1 then error("preview became the current phase") end
-  ns.char.selectedClass, ns.char.selectedSpec = "HUNTER", "Marksmanship"
-  ns.char.previewPhase = 2
+check("Phase 1 raid lists: the default, every spec, planning page retired", function()
+  if ns.LatestPhase() ~= 2 then error("Phase 1 isn't the current phase") end
+  if ns.Previews and ns.Previews[2] then error("planning page still offered next to the lists") end
+  local n = 0
+  for _, g in ipairs(ns.Phases[2].guides) do
+    n = n + 1
+    local seen = {}
+    for _, it in ipairs(g.items) do
+      if type(it[2]) ~= "number" or it[2] <= 0 then error(g.class .. " " .. g.spec .. ": bad id") end
+      if it[1] ~= "Finger" and it[1] ~= "Trinket" then
+        if seen[it[1]] then error(g.class .. " " .. g.spec .. ": two " .. it[1]) end
+        seen[it[1]] = true
+      end
+    end
+    if seen["Two Hand"] and (seen["Main Hand"] or seen["Off Hand"]) then error(g.class .. " " .. g.spec .. ": two-hander plus one-handers") end
+  end
+  if n ~= 28 then error("specs: " .. n) end
+  ns.char.selectedClass, ns.char.selectedSpec, ns.char.listMode = "HUNTER", "Marksmanship", "ranked"
+  ns.char.previewPhase, ns.char.selectedPhase = nil, nil
   local f = _G.ForeverBiSFrame
   if not f:IsShown() then ns.ToggleBrowser() end
   ns.RefreshBrowser()
-  if not f.previewPane:IsShown() then error("planning page not shown") end
-  local text = f.previewPane.text:GetText() or ""
-  for _, want in ipairs({ "Barrow Deeps", "Wildstalker Armor", "Dec 9, 2026", "Spring 2027", "Onyxia attunement" }) do
-    if not text:find(want, 1, true) then error("missing: " .. want) end
-  end
-  ns.char.previewPhase = nil
-  ns.RefreshBrowser()
-  if f.previewPane:IsShown() then error("planning page still up") end
+  if f.previewPane:IsShown() then error("planning page shown instead of the list") end
+  local g = ns.GetGuide("HUNTER", "Marksmanship", ns.LatestPhase())
+  local raidRows = 0
+  for _, it in ipairs(g.items) do if it[3]:find("Hyjal Summit", 1, true) or it[3]:find("Barrow Deeps", 1, true) then raidRows = raidRows + 1 end end
+  if raidRows < 8 then error("Marksmanship Phase 1 list has only " .. raidRows .. " raid items") end
+  -- raid bosses are known boss sources (model button, Bosses tab marks)
+  local b = ns.FindBoss("Hyjal Summit: Kathris the Haunted (tier token)")
+  if not (b and b.npc == 250077) then error("Kathris not found as a boss source") end
 end)
 check("hunter Pet tab and raid check pet tile", function()
   UnitCreatureFamily = function() return "Boar" end
@@ -857,7 +875,7 @@ check("shift-click puts a fresh link in chat", function()
   if not sentLink or not sentLink:find("[Thing]", 1, true) then error("used the old link: " .. tostring(sentLink)) end
 end)
 check("boss tips: every raid boss listed, tips kept short", function()
-  local want = { ["Onyxia's Lair"] = 3, ["Barrow Deeps"] = 8, ["Hyjal Summit"] = 13 }
+  local want = { ["Onyxia's Lair"] = 3, ["Barrow Deeps"] = 9, ["Hyjal Summit"] = 13 }
   for raid, n in pairs(want) do
     local list = ns.BossTips[raid]
     if not list or #list ~= n then error(raid .. ": " .. (list and #list or 0) .. " entries, want " .. n) end
@@ -897,7 +915,7 @@ check("Bosses tab: raid list, boss card with model, back to text pages", functio
     if not all:find(want, 1, true) then error("list missing: " .. want) end
   end
   if all:find("Baron Rivendare", 1, true) then error("dungeon bosses still listed") end
-  if #names ~= 3 + 3 + 8 + 13 then error("rows " .. #names) end
+  if #names ~= 3 + 3 + 9 + 13 then error("rows " .. #names) end
   -- default: Onyxia's Lair raid page; click its first phase
   if not (v.name:GetText() or ""):find("Onyxia", 1, true) then error("default card " .. tostring(v.name:GetText())) end
   local onyRow
@@ -964,7 +982,8 @@ check("gear tab: 1st / 2nd / 3rd place", function()
   if not _G.ForeverBiSFrame:IsShown() then ns.ToggleBrowser() end
   ns.char.selectedClass, ns.char.selectedSpec, ns.char.listMode = "WARRIOR", "Fury", "ranked"
   ns.char.selectedSlot, ns.char.missingOnly, ns.char.hideDone = "All", false, false
-  local g = ns.GetGuide("WARRIOR", "Fury", ns.LatestPhase())
+  ns.char.selectedPhase = 1   -- the Pre-raid lists have 2nd / 3rd places (Icy Veins)
+  local g = ns.GetGuide("WARRIOR", "Fury", 1)
   local rows = ns.GetRankedRows(g)
   local places, seen = {}, {}
   for _, r in ipairs(rows) do
@@ -999,6 +1018,7 @@ check("gear tab: 1st / 2nd / 3rd place", function()
   local all = visibleRows()
   if all <= opened then error("2nd & 3rd ticked should show every slot's places") end
   print("   gear rows closed / one open / all:", closed, opened, all)
+  ns.char.selectedPhase = nil
 end)
 check("holiday theme on / off", function()
   ns.db.holidayTheme = "on"

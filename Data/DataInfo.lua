@@ -9,22 +9,24 @@ local _, ns = ...
 
 ns.DataInfo = {
     -- the game state the lists describe
-    gameState = "Phase 1: the raids are open (since Dec 9, 2026), but raid BiS lists aren't out yet, so these are the Pre-raid lists",
+    gameState = "Phase 1: Onyxia's Lair, Barrow Deeps and Hyjal Summit (open since Dec 9, 2026). The Pre-raid lists are still in the Phase menu",
     -- what the latest re-check covered (the hotfixes it includes)
-    covers    = "Lists checked Dec 3, 2026. Not yet re-checked for the Dec 4 and Dec 7 class tuning.",
+    covers    = "Phase 1 lists checked Dec 17, 2026, after wowtbc.gg updated them for the latest item buffs and the new Barrow Deeps loot.",
     lists = {
-        { what = "1st place (BiS lists)",        source = "wowtbc.gg",                     date = "Nov 23, 2026" },
-        { what = "2nd / 3rd place and Realistic", source = "Icy Veins gear guides",        date = "Dec 3, 2026",
+        { what = "Phase 1 lists (1st place)",    source = "wowtbc.gg T1 lists",            date = "Dec 17, 2026",
+          note = "2nd / 3rd place come once Icy Veins posts raid lists" },
+        { what = "Pre-raid lists (1st place)",   source = "wowtbc.gg",                     date = "Nov 23, 2026" },
+        { what = "Pre-raid 2nd / 3rd and Realistic", source = "Icy Veins gear guides",     date = "Dec 3, 2026",
           note = "guides last updated Nov 24, 2026" },
         { what = "Tier list",                     source = "Icy Veins PvE tier lists",     date = "Nov 15, 2026" },
         { what = "Hunter pets",                   source = "warcrafttavern.com, exitlag.com", date = "Nov 25, 2026" },
         { what = "Raid consumables",              source = "rankedboost.com, Wowhead",     date = "Dec 11, 2026",
           note = "adds the Natural flasks; where their recipes drop isn't confirmed yet" },
         { what = "Raid bosses",                   source = "Method, Warcraft Tavern, Icy Veins", date = "Dec 11, 2026",
-          note = "after the Dec 10 raid tuning; 8 later bosses still waiting on a guide" },
+          note = "after the Dec 10 raid tuning; 9 bosses (Umbrinoth included) still waiting on a guide" },
     },
     -- the short line under the Gear list
-    stamp = "Updated Dec 3, 2026 · Pre-raid lists · Phase 1 raid lists not out yet",
+    stamp = "Updated Dec 17, 2026 · Phase 1 raid lists",
 }
 
 -- PvE tier lists by role (Icy Veins, "Pre-Raid Update", last updated Nov 15, 2026).

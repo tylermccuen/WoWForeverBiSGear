@@ -1,0 +1,101 @@
+Chillhowl|Chillhowl's Dominion|279493
+Chillhowl|Deepscar Knucklebreaker|278555
+Chillhowl|Crystalstring Hornbow|278666
+Chillhowl|Eskhandar's Pelt|18204
+Chillhowl|Auroral Epaulets|278607
+Chillhowl|Legguards of Bitter Cold|278611
+Chillhowl|Crown of the Hollow Queen|278615
+Chillhowl|Winterhide Cinch|278616
+Chillhowl|Snowrunners|278656
+Chillhowl|Deepwell Armguards|278657
+Khalith the Dreadspinner|Broodweaver's Sabatons|279496
+Khalith the Dreadspinner|Gallowsbough|278664
+Khalith the Dreadspinner|Webwoven Sash|278659
+Khalith the Dreadspinner|Twin Fang Mantle|278660
+Khalith the Dreadspinner|Dreadspun Legwraps|278934
+Khalith the Dreadspinner|Scarletfang Vest|278935
+Khalith the Dreadspinner|Mask of the Dreadmother|278936
+Khalith the Dreadspinner|Venomclasp Gauntlets|278938
+Khalith the Dreadspinner|The Hanging Thread|278939
+Khalith the Dreadspinner|Gravesilk Mantle|278942
+Elder Tangleclaw|Warbelt of the Wildlord|279497
+Elder Tangleclaw|The Tangleclaw|278668
+Elder Tangleclaw|Blackmaw Chopper|278669
+Elder Tangleclaw|Hands of the Ancestors|278947
+Elder Tangleclaw|Greatbear Legguards|278958
+Elder Tangleclaw|Skyhowl Spaulder|278959
+Elder Tangleclaw|Crown of the Blackmaw|278960
+Elder Tangleclaw|Earthshaker Sabatons|278961
+Elder Tangleclaw|Omenfur Pelt|278962
+Elder Tangleclaw|Totem of Elders|278963
+Well of Sorrow|Leggings of Overwhelming Power|279495
+Well of Sorrow|Hexcalibur|278661
+Well of Sorrow|Sorrow's Reflection|278667
+Well of Sorrow|Purified Loop|278927
+Well of Sorrow|Manaflow Bracers|278928
+Well of Sorrow|Moonmist Mask|278929
+Well of Sorrow|Stillwater Striders|278930
+Well of Sorrow|Breastplate of the Drowned Moon|278931
+Well of Sorrow|Undertow Legplates|278932
+Well of Sorrow|Riptide Pendant|278933
+Amethrax|Vambraces of Echoing Stone|279494
+Amethrax|Strataspike|278614
+Amethrax|Crystalline Rampart|278658
+Amethrax|Garb of Endless Gleam|278662
+Amethrax|Cabochon-Stitched Leggings|278663
+Amethrax|Crystalheart Skullcap|278914
+Amethrax|Gemcutter's Grips|278918
+Amethrax|Pulsewalker Boots|278919
+Amethrax|Talusguard Legplates|278920
+Amethrax|Ring of Violet Diamonds|278921
+Del'lynar Songwood|Paradox Band|279499
+Del'lynar Songwood|Riftbite|278665
+Del'lynar Songwood|Parallax|278671
+Del'lynar Songwood|Flickerstep Treads|278937
+Del'lynar Songwood|Circlet of Preserved Moments|278940
+Del'lynar Songwood|Songwood Grasps|278941
+Del'lynar Songwood|Bracers of Elsewhere|278943
+Del'lynar Songwood|The Uncertain Circle|278945
+Del'lynar Songwood|Gloves of Distant Self|278971
+Del'lynar Songwood|Inverted Stopwatch|278975
+Ravus and Darlissa|Locket of Forbidden Love|279498
+Ravus and Darlissa|Sayaadstep Sandals|278556
+Ravus and Darlissa|Edge of Obsession|278670
+Ravus and Darlissa|Waistguard of Hidden Splendor|278916
+Ravus and Darlissa|Darlissa's Embrace|278964
+Ravus and Darlissa|Lover's Guile|278965
+Ravus and Darlissa|Footpads of Secret Trysts|278966
+Ravus and Darlissa|Kilt of Eternal Devotion|278967
+Ravus and Darlissa|Mantle of Desire|278968
+Ravus and Darlissa|Idol of Primal Attraction|278969
+Ravus and Darlissa|Corrupted Gloves of the Warden|279034
+Ravus and Darlissa|Corrupted Gloves of the Sentinel|279035
+Ravus and Darlissa|Corrupted Gloves of the Harbinger|279036
+Sonya Darkhallow|Talons of the Iron Raven|279503
+Sonya Darkhallow|Waistguard of the Inexorable|278944
+Sonya Darkhallow|Footpads of Final Judgment|278976
+Sonya Darkhallow|Nightwarden Bindings|278977
+Sonya Darkhallow|Bracers of Unending Watch|278978
+Sonya Darkhallow|Warden's Resolve|278979
+Sonya Darkhallow|Hunter's Trophy|278980
+Sonya Darkhallow|Signet of Darkhallow|278981
+Sonya Darkhallow|Corrupted Leggings of the Warden|279037
+Sonya Darkhallow|Corrupted Leggings of the Sentinel|279038
+Sonya Darkhallow|Corrupted Leggings of the Harbinger|279039
+Sonya Darkhallow|Sonya's Darkened Glaive|269027
+Umbrinoth|Pit Lord Pauldrons|278613
+Umbrinoth|Felclaw Gauntlets|278655
+Umbrinoth|Umbrinoth's Heart|278913
+Umbrinoth|Mooncrusher Handguards|278924
+Umbrinoth|Skullforged Pauldrons|278925
+Umbrinoth|Deepburn Mantle|278946
+Umbrinoth|Darklash Girdle|278951
+Umbrinoth|Doomseer Breastplate|278956
+Umbrinoth|Legwraps of Gathering Flame|278970
+Umbrinoth|Legionmaster's Handgrips|278988
+Umbrinoth|Drazhuul, Harvester of Empires|278678
+Umbrinoth|Felbrand|278985
+Unknown|Buriza-Do Kyanon|278957
+Trash|Barrow Bastion|278992
+Trash|Rootsilk Cuffs|279511
+Trash|Ring of Feral Hunger|279512

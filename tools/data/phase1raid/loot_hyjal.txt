@@ -1,0 +1,234 @@
+Bandalar|Starbreaker Gauntlets|278496
+Bandalar|Eskhandar's Left Claw|18202
+Bandalar|Dreampiercer|278202
+Bandalar|Bandalar's Grasp|278209
+Bandalar|Moonwoven Leggings|278203
+Bandalar|Wildkeeper's Cord|278204
+Bandalar|Longwatch Handguards|278205
+Bandalar|Dreamcaller's Visage|278206
+Bandalar|Ironoak Breastplate|278207
+Bandalar|Seed of Eternity|278208
+Bandalar|Moonwake Bands|278210
+Bandalar|Grovewalker Treads|278211
+Bandalar|Mantle of the Greatstag|278212
+Bandalar|Stormroot Bindings|278213
+Bandalar|Rootbreaker Boots|278214
+Bandalar|Drape of the Black Thorn|278215
+Bandalar|Vest of the Lightless Sky|278509
+Bandalar|Belt of Fallen Kingdoms|278513
+Bandalar|Votive Ring|278519
+Ancient of Decay|Cord of Ancient Burden|278497
+Ancient of Decay|Bulwark of Lost Seasons|278216
+Ancient of Decay|Wyr'raendor, the Rotcleaver|278217
+Ancient of Decay|Robe of Withered Boughs|278236
+Ancient of Decay|Mask of Festering Madness|278237
+Ancient of Decay|Thornrot Treads|278238
+Ancient of Decay|Grips of Fading Life|278239
+Ancient of Decay|Rootbound Girdle|278240
+Ancient of Decay|Hood of Twisted Renewal|278247
+Ancient of Decay|Leggings of Forgotten Duty|278248
+Ancient of Decay|Sporebloom Bracers|278250
+Ancient of Decay|Blightbark Hauberk|278251
+Ancient of Decay|Fallen Grove Sabatons|278253
+Ancient of Decay|Decayer's Drape|278270
+Ancient of Decay|Seed of Unreason|278271
+Ancient of Decay|Kaldorei Resistance Leggings|278511
+Ancient of Decay|Shawl of the Seventh Vision|279484
+Ancient of Decay|Gloves of Unbound Thought|279485
+Ancient of Decay|Dynastic Breastplate|279486
+Time-Lost Battalion|Astraea's Promise|278498
+Time-Lost Battalion|Rumination|278218
+Time-Lost Battalion|Wraithfang Knives|278260
+Time-Lost Battalion|Footwraps of the Fallen Watch|278254
+Time-Lost Battalion|Echoesworn Brigandine|278255
+Time-Lost Battalion|Belt of Endless Marches|278256
+Time-Lost Battalion|Spiritbound Wristguards|278257
+Time-Lost Battalion|Greathelm of the Colossus|278258
+Time-Lost Battalion|Phantom Commander Cloak|278259
+Time-Lost Battalion|Spritewing Mantle|278263
+Time-Lost Battalion|Vaelorian's Clutches|278264
+Time-Lost Battalion|Legionstriders|278266
+Time-Lost Battalion|Legguards of the Last Stand|278267
+Time-Lost Battalion|Girdle of Living Granite|278268
+Time-Lost Battalion|Basaltus' Seal|278269
+Time-Lost Battalion|Moonscribe Trousers|278520
+Time-Lost Battalion|Pauldrons of Zin-Azshari|278526
+Time-Lost Battalion|Astral Veil|278539
+Time-Lost Battalion|Starcaller Cord|279489
+Sylvestris Dusksong|Kindred Bands|278499
+Sylvestris Dusksong|Eskhandar's Right Claw|18203
+Sylvestris Dusksong|Featherstorm Longbow|278219
+Sylvestris Dusksong|Stormwraith's Talon|278220
+Sylvestris Dusksong|Belt of Restorative Gales|278272
+Sylvestris Dusksong|Roostkeeper's Visage|278273
+Sylvestris Dusksong|Summitrider Footpads|278274
+Sylvestris Dusksong|Cuirass of the Broken Oath|278275
+Sylvestris Dusksong|Huntmaster's Gauntlets|278277
+Sylvestris Dusksong|Libram of the Wild Sky|278278
+Sylvestris Dusksong|Tempestwing Circlet|278280
+Sylvestris Dusksong|Dusksong Dungarees|278294
+Sylvestris Dusksong|Girdle of Soothing Winds|278295
+Sylvestris Dusksong|Aerieguard Breastplate|278296
+Sylvestris Dusksong|Thundercrest Pauldrons|278297
+Sylvestris Dusksong|Skywarden Pendant|278298
+Sylvestris Dusksong|Great-Horn Gauntlets|278537
+Sylvestris Dusksong|Shockseed Amulet|278546
+Sylvestris Dusksong|Nighthunt Signet|278547
+Old Gloomlurker|Boots of Hidden Tracks|278503
+Old Gloomlurker|Wand of Forgotten Wails|278226
+Old Gloomlurker|Dreadmire Hatchet|278227
+Old Gloomlurker|Mirewoven Mitts|278413
+Old Gloomlurker|Miststalker Leggings|278414
+Old Gloomlurker|Belt of Faded Steps|278416
+Old Gloomlurker|Helm of the Murkwatch|278417
+Old Gloomlurker|Suffocating Gauntlets|278418
+Old Gloomlurker|Old Gloomlurker Eye|278419
+Old Gloomlurker|Robe of Unseen Whispers|278420
+Old Gloomlurker|Spaulders of Lost Paths|278421
+Old Gloomlurker|Gloomhide Chestguard|278422
+Old Gloomlurker|Girdle of the Drowned|278424
+Old Gloomlurker|Patient Terror Pauldrons|278425
+Old Gloomlurker|Gloomrunner's Ring|278426
+Old Gloomlurker|Last Seer's Handwraps|278508
+Old Gloomlurker|Thunderwake Handguards|278510
+Old Gloomlurker|Shroud of Bygone Thrones|278514
+Gharalis the Abyssal|Gharalis' Nightmare|278504
+Gharalis the Abyssal|Halberd of Regret|278228
+Gharalis the Abyssal|Abysswalker Greathammer|280206
+Gharalis the Abyssal|Cincture of Possession|278428
+Gharalis the Abyssal|Rothide Handguards|278430
+Gharalis the Abyssal|Pauldrons of the Hollow God|278431
+Gharalis the Abyssal|Helm of the Empty Vessel|278432
+Gharalis the Abyssal|Loop of Lingering Echoes|278433
+Gharalis the Abyssal|Specterskin Bracers|278434
+Gharalis the Abyssal|Bands of the Abyss|278435
+Gharalis the Abyssal|Leggings of Borrowed Flesh|278436
+Gharalis the Abyssal|Soulwake Gauntlets|278438
+Gharalis the Abyssal|Monolith Sabatons|278439
+Gharalis the Abyssal|Totem of The Undergrove|278440
+Gharalis the Abyssal|Sunken Spaulders|278442
+Gharalis the Abyssal|Dawnbloom Bracers|278545
+Gharalis the Abyssal|Stagspeaker Sash|279491
+Gharalis the Abyssal|Boots of Gentle Rain|279492
+Kathris the Haunted|Shackles of Lost Sisters|278505
+Kathris the Haunted|Soulrip Staff|278229
+Kathris the Haunted|Vambraces of Bound Spirit|278445
+Kathris the Haunted|Tunic of the Restless|278449
+Kathris the Haunted|Phantomspeaker Mask|278450
+Kathris the Haunted|Whisperchain Amulet|278453
+Kathris the Haunted|Shriekstep Slippers|278463
+Kathris the Haunted|Legplates of Mourning|278474
+Kathris the Haunted|Corrupted Pauldrons of the Warden|279028
+Kathris the Haunted|Corrupted Pauldrons of the Sentinel|279029
+Kathris the Haunted|Corrupted Pauldrons of the Harbinger|279030
+Elder Minderel|Blackthorne Boots|278501
+Elder Minderel|Beastbreaker|278222
+Elder Minderel|Fang of the Forlorn|278223
+Elder Minderel|Frozen Shoulderpads|278312
+Elder Minderel|Cowl of Winter's Grace|278313
+Elder Minderel|Chain of the Dark Elder|278314
+Elder Minderel|Helm of the Unbreakable|278315
+Elder Minderel|Froststride Sabatons|278316
+Elder Minderel|Shroud of Vitality|278317
+Elder Minderel|Headdress of Enduring Faith|278318
+Elder Minderel|Leggings of the White Summit|278319
+Elder Minderel|Waistband of Ala'ro|278320
+Elder Minderel|Snowdrift Bindings|278321
+Elder Minderel|Bearclaw Bracers|278322
+Elder Minderel|Great Bear's Mark|278323
+Elder Minderel|Foreststalker Treads|278480
+Elder Minderel|Vest of Unshackled Beasts|278541
+Elder Minderel|Dreamsap Wristguards|278542
+Elder Minderel|Wildfang Chainmail|278544
+Anara Chillwind|Convergence Plate|278500
+Anara Chillwind|Eventide Blade|278221
+Anara Chillwind|Wand of Pale Light|278305
+Anara Chillwind|Starlight Throwing Knives|278540
+Anara Chillwind|Robe of Veiled Stars|278299
+Anara Chillwind|Astral Bindings|278300
+Anara Chillwind|Phasewalkers|278301
+Anara Chillwind|Crown of the Crescent Hunt|278302
+Anara Chillwind|Shattering Star Girdle|278303
+Anara Chillwind|Prism of Duality|278304
+Anara Chillwind|Moonstep Slippers|278306
+Anara Chillwind|Starshaper Vestments|278307
+Anara Chillwind|Moonsplitter Cord|278308
+Anara Chillwind|Starfall Leggings|278309
+Anara Chillwind|Gauntlets of Lunar Resolve|278310
+Anara Chillwind|Ring of Last Light|278311
+Anara Chillwind|Moon Guard Warhelm|278524
+Anara Chillwind|Oath of Elune|278538
+Anara Chillwind|Shoulders of the First Priestess|279487
+Tracker Stillwind|Stillwind's Bindings|278502
+Tracker Stillwind|Yjn'raathma, Sword of the Still Wind|278224
+Tracker Stillwind|Wildweave Pants|278389
+Tracker Stillwind|Godhunter Grips|278390
+Tracker Stillwind|Primeval Beast Girdle|278393
+Tracker Stillwind|Spaulders of the King's Hunt|278410
+Tracker Stillwind|Legplates of Predatory Instinct|278411
+Tracker Stillwind|Cloak of the Unerring|278412
+Tracker Stillwind|Crown of Vigilance|278451
+Tracker Stillwind|Corrupted Boots of the Warden|279040
+Tracker Stillwind|Corrupted Boots of the Sentinel|279041
+Tracker Stillwind|Corrupted Boots of the Harbinger|279042
+Council of Thorns|Ring of Root and Star|278506
+Council of Thorns|Chaps of Faded Reverie|278408
+Council of Thorns|Grovemender's Cinch|278392
+Council of Thorns|Gloves of Flourishing Grace|278407
+Council of Thorns|Ashleaf Treads|278409
+Council of Thorns|Leggings of Ancient Council|278443
+Council of Thorns|Cloak of the Verdant Conclave|278446
+Council of Thorns|Sacred Glade Talwar|278447
+Council of Thorns|Astralthorn Dagger|278454
+Council of Thorns|Footwraps of Serenity|278455
+Council of Thorns|Rootbinder's Boots|278456
+Council of Thorns|Starsong Circlet|278457
+Council of Thorns|Bracers of Natural Order|278458
+Council of Thorns|Direclaw Greaves|278459
+Council of Thorns|Idol of the Wild Court|278460
+Council of Thorns|Footpads of the Sisterhood|278522
+Council of Thorns|Nightsaber Leggings|279488
+Council of Thorns|Vanguard Greathelm|279490
+The Wild King|Thaloruun, Crown of the Wild King|278488
+The Wild King|Final Bloom Spaulders|278481
+The Wild King|Mortal King Legguards|278486
+The Wild King|Wild God's Favor|278487
+The Wild King|King's Covenant|278495
+The Wild King|Corrupted Chestguard of the Warden|279024
+The Wild King|Corrupted Chestguard of the Sentinel|279025
+The Wild King|Corrupted Chestguard of the Harbinger|279026
+The Wild King|Mantle of Malignant Ascension|279482
+The Wild King|Cloak of Wild Majesty|280205
+The Wild King|Bracers of the Unmade King|280208
+The Wild King|Gloves of Stolen Divinity|280209
+The Wild King|Ritualforged Breastplate|280210
+The Wild King|Bracers of Borrowed Power|280211
+The Wild King|Band of Fallen Ambition|280212
+The Wild King|Darkened Apotheosis Signet|280213
+The Wild King|Wild God's Blessing|291869
+The Wild King|Worldspine Maul|278427
+The Wild King|Sorlandris, Branch of a Thousand Shapes|278477
+The Wild King|Temerabor, Greatsword of Reckoning|278478
+The Wild King|Amalgamation Splitter|280207
+Nythus the Dreambound|Dream Prison Shackles|278507
+Nythus the Dreambound|Drake Root Pauldrons|278394
+Nythus the Dreambound|Band of the Bound Wyrm|278395
+Nythus the Dreambound|Dreambound Husk|278429
+Nythus the Dreambound|Dreamless Sky Epaulets|278441
+Nythus the Dreambound|Boots of Emerald Lightning|278444
+Nythus the Dreambound|Lucid Slumber Leggings|278448
+Nythus the Dreambound|Gloves of Bitter Service|278464
+Nythus the Dreambound|Sky-Shorn Bracers|278473
+Nythus the Dreambound|Gorget of Remorse|278475
+Nythus the Dreambound|Bark of the Scale|278476
+Nythus the Dreambound|Despair's End|278405
+Nythus the Dreambound|Secare'alas, Edge of Shattering Skies|278461
+Nythus the Dreambound|Bough of the World Tree|266152
+Nythus the Dreambound|Twisted Bough of the World Tree|266151
+Unknown|Warplate of Burden|278452
+Trash|Springtide Sash|279514
+Trash|Howling Peak Helm|279515
+Trash|Overgrowth Leggings|279516
+Trash|Frost Giant Belt|279517
+Trash|Nordrassil's Ward|279518
+Trash|Dream's Divide|279513

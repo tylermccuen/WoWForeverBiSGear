@@ -3475,7 +3475,8 @@ function ns.ShowBossPage(pane, guide)
             r.text:SetFontObject("GameFontHighlightSmall")
             local pending = noTipsYet(b)
             r.text:SetText((pending and "|cff8a8a8a" or "") .. b[1] .. (pending and "|r" or ""))
-            r.mark:SetText(drops[b[1]] and "|cff33ff33*|r" or (pending and "|cff666666soon|r" or ""))
+            local mine = drops[ns.BossSourceName(b[1])]
+            r.mark:SetText(mine and "|cff33ff33*|r" or (pending and "|cff666666soon|r" or ""))
             on = raid == selRaid and i == selIdx
             r.sel:SetShown(on); r.bar:SetShown(on)
             r:Show()
@@ -3517,7 +3518,7 @@ function ns.ShowBossPage(pane, guide)
     if b then
         local name = b[1]
         v.name:SetText(name)
-        local mine = drops[name]
+        local mine = drops[ns.BossSourceName(name)]
         v.drops:SetText(mine and ("Drops your " .. table.concat(mine, ", ")) or "")
         v.info:SetText(selIdx .. " of " .. #bosses .. " in " .. selRaid)
         local lines = {}
@@ -3527,12 +3528,12 @@ function ns.ShowBossPage(pane, guide)
     else
         v.name:SetText(selRaid or "")
         local mine = 0
-        for _, x in ipairs(bosses) do if drops[x[1]] then mine = mine + 1 end end
+        for _, x in ipairs(bosses) do if drops[ns.BossSourceName(x[1])] then mine = mine + 1 end end
         v.drops:SetText(mine > 0 and (mine .. " boss" .. (mine == 1 and "" or "es") .. " here drop gear from your list") or "")
         v.info:SetText((ns.RaidInfo and ns.RaidInfo[selRaid]) or "")
         local lines = {}
         for i, x in ipairs(bosses) do
-            table.insert(lines, G .. i .. ".|r  " .. x[1] .. (noTipsYet(x) and (D .. "  (tips coming)|r") or "") .. (drops[x[1]] and "  |cff33ff33*|r" or ""))
+            table.insert(lines, G .. i .. ".|r  " .. x[1] .. (noTipsYet(x) and (D .. "  (tips coming)|r") or "") .. (drops[ns.BossSourceName(x[1])] and "  |cff33ff33*|r" or ""))
         end
         v.tips:SetText(table.concat(lines, "\n"))
         v.tipsHead:SetText("Bosses")
@@ -3854,7 +3855,7 @@ function ns.ShowAboutPage(pane)
     local out = {}
     local function add(s) table.insert(out, s) end
     add(G .. "Forever Best In Slot|r  " .. D .. "version " .. version .. "|r")
-    add("Best-in-slot gear (the Pre-raid lists until the guides post Phase 1 raid lists), enchants, consumables and a raid check for every spec in WoW Forever, plus step-by-step leveling guides for every profession (the Professions tab).")
+    add("Best-in-slot gear (Phase 1 raid lists, with the Pre-raid lists still in the Phase menu), enchants, consumables and a raid check for every spec in WoW Forever, plus step-by-step leveling guides for every profession (the Professions tab).")
     add(" ")
     add(D .. "Made by|r " .. W .. "Zaibrax|r")
     add(D .. "Download and comments:|r CurseForge, \"WoW Forever BiS Gear\"")

@@ -17,8 +17,8 @@ ns.BossTipsChecked = "Dec 11, 2026"
 ns.RaidInfo = {
     ["Onyxia's Lair"] = "40 players, 1 boss, weekly lockout. Needs the Drakefire Amulet. Tuned up for Forever: tougher than Classic, "
         .. "Deep Breath reworked, elite dragonkin adds in phase 2, and she's no longer immune to Fire. World buffs drop when you zone in.",
-    ["Barrow Deeps"] = "10 players, 8 bosses, weekly lockout. The first five are open in any order; the last three are behind "
-        .. "a door that needs the Brooch of the Wardens (The Watchers reputation). Nerfed Dec 10: 25% less melee damage, several bosses weaker.",
+    ["Barrow Deeps"] = "10 players, 9 bosses, weekly lockout. The first five are open in any order; the next three are behind "
+        .. "a door that needs the Brooch of the Wardens (The Watchers reputation), and Umbrinoth was added later. Nerfed Dec 10: 25% less melee damage, several bosses weaker.",
     ["Hyjal Summit"] = "20 players, 13 bosses, weekly lockout. Bandalar first, then three wings in any order (Verdant Labyrinth, "
         .. "Undergrove, Southern Peaks), then the Rootspire finale. Nerfed Dec 10: 25% less melee damage, several bosses weaker.",
 }
@@ -57,6 +57,8 @@ ns.BossTips = {
           "Behind the Brooch door. No trusted guide covers this fight yet; tips will be added once one does." },
         { "Sonya Darkhallow",
           "Behind the Brooch door; the last boss. No trusted guide covers this fight yet; tips will be added once one does." },
+        { "Umbrinoth",
+          "A ninth boss, added after the raid opened. No trusted guide covers this fight yet; tips will be added once one does." },
     },
     ["Hyjal Summit"] = {
         { "Bandalar, Summit Guardian",
@@ -130,3 +132,35 @@ ns.RaidIcon = {
     ["Barrow Deeps"]  = "Interface\\Icons\\Spell_Frost_ChillingBlast",
     ["Hyjal Summit"]  = "Interface\\Icons\\INV_Misc_Herb_14",
 }
+
+-- Raid bosses as item sources ("Hyjal Summit: Bandalar"), so the gear list can
+-- show the boss's model and the Bosses tab can mark bosses that drop your gear.
+-- name in sources = { NPC ID, model ID, raid }
+local RAID_BOSSES = {
+    ["Onyxia"]                   = { 10184, nil, "Onyxia's Lair" },
+    ["Bandalar"]                 = { 249790, nil, "Hyjal Summit" },
+    ["Umbrinoth"]                = { nil, nil, "Barrow Deeps" },
+}
+for tipName, npc in pairs(ns.BossNPC) do
+    if not tipName:find("^Onyxia") and not tipName:find("^Bandalar") then
+        RAID_BOSSES[tipName] = { npc, nil, nil }
+    end
+end
+for _, raid in ipairs(ns.DungeonOrder) do
+    for _, b in ipairs(ns.BossTips[raid] or {}) do
+        local key = b[1]:find("^Onyxia") and "Onyxia" or (b[1]:find("^Bandalar") and "Bandalar") or b[1]
+        RAID_BOSSES[key] = RAID_BOSSES[key] or { nil, nil, raid }
+        RAID_BOSSES[key][3] = raid
+    end
+end
+ns.Bosses = ns.Bosses or {}
+for name, b in pairs(RAID_BOSSES) do
+    if not ns.Bosses[name] then ns.Bosses[name] = b end
+end
+
+-- the name a Bosses tab row goes by in item sources
+function ns.BossSourceName(tipName)
+    if tipName:find("^Onyxia") then return "Onyxia" end
+    if tipName:find("^Bandalar") then return "Bandalar" end
+    return tipName
+end
