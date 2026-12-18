@@ -100,6 +100,33 @@ local function build()
   p.now = line(p, "GameFontHighlightSmall", p.option, 6); p.now:SetSpacing(3)
   p.time = line(p, "GameFontDisableSmall", p.now, 4); p.time:SetSpacing(2)
   p.dial = ns.CreateCraftDial(p)
+  -- "Where to train": its own highlighted box, so a trainer step can't be missed
+  local w = CreateFrame("Frame", nil, p)
+  w:SetSize(WIDTH - 20, 40)
+  w.isCard = true
+  local wbg = w:CreateTexture(nil, "BACKGROUND"); wbg:SetAllPoints(); wbg:SetColorTexture(1, 0.78, 0.25, 0.1)
+  local wbar = w:CreateTexture(nil, "BORDER"); wbar:SetColorTexture(1, 0.78, 0.25, 1)
+  wbar:SetPoint("TOPLEFT"); wbar:SetPoint("BOTTOMLEFT"); wbar:SetWidth(3)
+  w.icon = w:CreateTexture(nil, "ARTWORK")
+  w.icon:SetSize(16, 16); w.icon:SetPoint("TOPLEFT", 10, -8)
+  w.icon:SetTexture("Interface\\Minimap\\Tracking\\Profession")
+  w.head = w:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+  w.head:SetPoint("LEFT", w.icon, "RIGHT", 6, 0); w.head:SetJustifyH("LEFT")
+  w.head:SetText("Where to train")
+  w.text = w:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+  w.text:SetPoint("TOPLEFT", 10, -30); w.text:SetWidth(WIDTH - 40)
+  w.text:SetJustifyH("LEFT"); w.text:SetSpacing(3)
+  w.sub = w:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+  w.sub:SetPoint("TOPLEFT", w.text, "BOTTOMLEFT", 0, -6); w.sub:SetWidth(WIDTH - 40)
+  w.sub:SetJustifyH("LEFT"); w.sub:SetSpacing(2)
+  function w:Measure()
+    local h = 30 + (self.text:GetStringHeight() or 12) + 10
+    local sub = self.sub:GetText()
+    if sub and sub ~= "" then h = h + 6 + (self.sub:GetStringHeight() or 12) end
+    self:SetHeight(h)
+    return h
+  end
+  p.where = w
   p.pathHead = line(p, "GameFontNormalSmall", p.time, 10)
   p.path = line(p, "GameFontHighlightSmall", p.pathHead, 4); p.path:SetSpacing(5)
   p.matsHead = line(p, "GameFontNormalSmall", p.path, 10)
@@ -107,7 +134,7 @@ local function build()
   p.alert = line(p, "GameFontHighlightSmall", p.mats, 10); p.alert:SetSpacing(3)
   p.next = line(p, "GameFontHighlightSmall", p.alert, 10); p.next:SetSpacing(3)
   -- top to bottom; empty lines are skipped when laying out
-  p.order = { { p.step, 2 }, { p.option, 2 }, { p.dial, 8 }, { p.now, 6 }, { p.time, 4 }, { p.pathHead, 10 }, { p.path, 4 },
+  p.order = { { p.step, 2 }, { p.option, 2 }, { p.dial, 8 }, { p.where, 8 }, { p.now, 6 }, { p.time, 4 }, { p.pathHead, 10 }, { p.path, 4 },
               { p.matsHead, 10 }, { p.mats, 4 }, { p.alert, 10 }, { p.next, 10 } }
 
   p.swap = smallButton("Other recipe", 110)
@@ -316,6 +343,7 @@ function ns.UpdateProfessionPanel()
     p.matsHead:SetText(""); p.mats:SetText(""); p.alert:SetText(""); p.next:SetText("")
     p.option:SetText(""); p.pathHead:SetText(""); p.path:SetText(""); p.time:SetText("")
     p.dial.active = false
+    p.where.active = false
     p.swap:Hide()
   else
     local range = (step.kind == "level" and step.from and step.to) and (C.grey .. "  (" .. step.from .. "-" .. step.to .. ")" .. C.r) or ""
@@ -341,10 +369,34 @@ function ns.UpdateProfessionPanel()
       local tt = ns.TimeText and ns.TimeText(g, step)
       p.time:SetText(tt and (C.grey .. "Time: " .. C.r .. tt) or "")
     end
+    -- trainer steps: the trainer in its own box, the other notes as "While you're there"
+    p.where.active = false
+    local trainNotes
+    if step.kind == "train" or step.kind == "learn" then
+      local texts = {}
+      for _, n in ipairs(step.notes or {}) do
+        local t = ns.FText(n)
+        if t and t ~= "" then table.insert(texts, t) end
+      end
+      if texts[1] then
+        p.where.head:SetText(step.kind == "learn" and "Where to learn" or "Where to train")
+        p.where.text:SetText((texts[1]:gsub("^Trainers: ", "")))
+        local req = step.requires
+        local lvl = UnitLevel and UnitLevel("player") or 60
+        p.where.sub:SetText((req and req.level and lvl < req.level) and (C.red .. "You need level " .. req.level .. " first." .. C.r) or "")
+        p.where.active = true
+        p.now:SetText("")
+        trainNotes = {}
+        for k = 2, #texts do table.insert(trainNotes, "• " .. texts[k]) end
+      end
+    end
     local lines = ns.PathLines(step, opt)
     if lines then
       p.pathHead:SetText(C.gold .. "The path" .. C.r .. C.grey .. "  (in this order)" .. C.r)
       p.path:SetText(table.concat(lines, "\n"))
+    elseif trainNotes and trainNotes[1] then
+      p.pathHead:SetText(C.gold .. "While you're there" .. C.r)
+      p.path:SetText(table.concat(trainNotes, "\n"))
     else
       p.pathHead:SetText(""); p.path:SetText("")
     end
@@ -358,6 +410,7 @@ function ns.UpdateProfessionPanel()
     local blockers = ns.StepBlockers(step)
     local alerts = ns.Alerts(g)
     local a = alerts[1]
+    if a and p.where.active and a.text:find(" is capped at ", 1, true) then a = alerts[2] end
     if blockers[1] then p.alert:SetText(C.red .. blockers[1] .. C.r)
     elseif a then p.alert:SetText((a.kind == "warn" and C.orange or C.blue) .. a.text .. C.r)
     else p.alert:SetText("") end
@@ -380,12 +433,16 @@ function ns.LayoutProfessionPanel()
   for _, e in ipairs(p.order) do
     local fs, gap = e[1], e[2]
     local used
-    if fs.isDial == true then used = fs.active == true else local t = fs:GetText(); used = t and t ~= "" end
+    if fs.isDial == true or fs.isCard == true then used = fs.active == true else local t = fs:GetText(); used = t and t ~= "" end
     if used then
       fs:ClearAllPoints()
       fs:SetPoint("TOPLEFT", prev, "BOTTOMLEFT", 0, -gap)
       fs:Show()
-      height = height + gap + ((fs.isDial == true and fs:GetHeight()) or fs:GetStringHeight() or 12)
+      local h
+      if fs.isCard == true then h = fs:Measure()
+      elseif fs.isDial == true then h = fs:GetHeight()
+      else h = fs:GetStringHeight() or 12 end
+      height = height + gap + h
       prev = fs
     else
       fs:Hide()

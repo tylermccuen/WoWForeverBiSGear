@@ -2,6 +2,10 @@ local _, ns = ...
 
 -- Made by tools/gen_patchnotes.py from CHANGELOG.md. Don't edit by hand.
 ns.PatchNotes = {
+    { version = [=[1.12.1]=], notes = {
+        [=[**Easier to see where to train:** when the next step in a profession guide is to train a new rank (or learn the profession), the craft panel beside your profession window now shows the trainer in its own highlighted "Where to train" box, right under the step: who, where and the cost. The other notes from that step, like formulas to buy while you're there, are listed under "While you're there", and the "is capped" warning is no longer repeated below. If you're not high enough level yet, the box says so in red.]=],
+        [=[**Addon list blurb:** the one-line description in the in-game addon list now mentions the Phase 1 raid lists.]=],
+    } },
     { version = [=[1.12.0]=], notes = {
         [=[**Phase 1 raid lists:** every spec now has a Phase 1 best-in-slot list with gear from Hyjal Summit, the Barrow Deeps and Onyxia's Lair, and it's the list the Gear tab and tooltips show by default. The picks are wowtbc.gg's T1 lists, checked Dec 17 after their update for the latest item buffs and the new Barrow Deeps loot. A few pre-raid pieces stay where nothing in the raids beats them yet, such as Heart of Wyrmthalak and Don Julio's Band.]=],
         [=[**Where each piece drops:** raid items name the raid and boss ("Hyjal Summit: Bandalar"). Tier pieces name the boss that drops the token: Onyxia (head), Kathris the Haunted (shoulders), The Wild King (chest), Ravus and Darlissa (hands), Sonya Darkhallow (legs) and Tracker Stillwind (feet). Raid bosses work like dungeon bosses in the list: click one to see its model, and the Bosses tab marks the bosses that drop gear from your list.]=],

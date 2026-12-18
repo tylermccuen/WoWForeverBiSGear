@@ -525,6 +525,18 @@ do -- profession mini guide beside the profession window
   GetCraftDisplaySkillLine = function() return "Enchanting" end
   fire(ev, "CRAFT_SHOW")
   check(ns.ProfessionPanelShown() and p.guideKey == "enchanting", "Enchanting's craft window shows the Enchanting guide")
+  -- capped at 150: the trainer gets its own box, the cap warning isn't repeated
+  local oldEnch = S.profs.enchanting
+  S.profs.enchanting = { 150, 150 }; refresh()
+  ns.UpdateProfessionPanel()
+  check(p.where.active == true and (p.where.text.text or ""):find("Hgarth", 1, true) or (p.where.text.text or ""):find("Kitta", 1, true),
+    "Train Expert Enchanting: the trainer is in the Where to train box")
+  check(not ((p.alert.text or ""):find("is capped at", 1, true)), "the cap warning isn't repeated under the trainer box")
+  check((p.path.text or ""):find("formulas", 1, true), "the other trainer notes are listed as While you're there")
+  S.profs.enchanting = { 151, 225 }; refresh()
+  ns.UpdateProfessionPanel()
+  check(p.where.active ~= true, "no trainer box on a crafting step")
+  S.profs.enchanting = oldEnch; refresh()
   fire(ev, "CRAFT_CLOSE")
   SlashCmdList.FOREVERCAMPFIRE("panel")
   check(ns.db.professionPanel == false, "/fc panel turns the mini guide off")
