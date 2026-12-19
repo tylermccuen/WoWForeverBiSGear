@@ -632,6 +632,16 @@ do -- craft times: per craft, this step, and the rest of the guide
   fev(nil, "UNIT_SPELLCAST_SUCCEEDED", "player", "x", 3275)
   per, how = ns.CraftSeconds("Linen Bandage")
   check(how == "measured" and per > 3.3 and per < 3.6, "your own crafting speed is measured and used")
+  -- a cancelled cast, then a much later success: not counted
+  fev(nil, "UNIT_SPELLCAST_START", "player", "x", 3275); t = 108
+  fev(nil, "UNIT_SPELLCAST_INTERRUPTED", "player", "x", 3275); t = 140
+  fev(nil, "UNIT_SPELLCAST_SUCCEEDED", "player", "x", 3275)
+  per = ns.CraftSeconds("Linen Bandage")
+  check(per > 3.3 and per < 3.6, "a cancelled craft isn't counted in your speed")
+  -- an old bad average (from before this fix) falls back to the game's time
+  ns.db.craftTimes["Linen Bandage"] = { avg = 25, n = 5 }
+  per, how = ns.CraftSeconds("Linen Bandage")
+  check(how == "game" and per == 3.5, "a measured time far above the cast time is ignored")
   ns.db.craftTimes = nil
   C_Spell, GetTime = savedCS, savedGT
   -- a whole step and the rest of the guide
@@ -673,6 +683,23 @@ do -- the craft dial: shows time left, counts down while you craft, stops when y
   check(math.abs(d.remaining - (before - 6)) < 0.01 and d.unit.text == "crafting", "it counts down while you craft")
   t = t + 30; ns.TickCraftDial(d)
   check(d.running == false, "it stops when you stop crafting")
+  -- time left follows crafts left, not the clock: a new craft resets it
+  ev.scripts.OnEvent(ev, "UNIT_SPELLCAST_START", "player", "x", 7623)
+  check(d.running == true and math.abs(d.remaining - d.crafts * d.per) < 0.01, "a new craft counts down from the crafts left")
+  -- making this step's material (Bolt of Linen Cloth): not stopped, preparing
+  C_Spell.GetSpellName = function(id) return (id == 7623 and "Linen Belt") or (id == 2963 and "Bolt of Linen Cloth") or (id == 3275 and "Linen Bandage") or nil end
+  ev.scripts.OnEvent(ev, "UNIT_SPELLCAST_START", "player", "x", 2963)
+  check(d.running == false and d.prep == "Bolt of Linen Cloth" and d.unit.text == "materials", "crafting a material for the step shows 'materials'")
+  ns.UpdateProfessionPanel()
+  check((pp.now.text or ""):find("Making Bolt of Linen Cloth for this step", 1, true), "the line under the dial says what you're making it for")
+  check(d.remaining > 0, "the dial keeps the time to go while you make materials")
+  -- something unrelated: just stopped
+  ev.scripts.OnEvent(ev, "UNIT_SPELLCAST_START", "player", "x", 3275)
+  check(d.running == false and d.prep == false and d.unit.text == "to go", "another craft stops the dial")
+  -- a cancelled craft stops it too
+  ev.scripts.OnEvent(ev, "UNIT_SPELLCAST_START", "player", "x", 7623)
+  ev.scripts.OnEvent(ev, "UNIT_SPELLCAST_INTERRUPTED", "player", "x", 7623)
+  check(d.running == false, "a cancelled craft stops the countdown")
   ev.scripts.OnEvent(ev, "TRADE_SKILL_CLOSE")
   TradeSkillFrame = nil; GetTradeSkillLine = nil
   S.profs, GetTime, C_Spell = savedProfs, savedGT, savedCS

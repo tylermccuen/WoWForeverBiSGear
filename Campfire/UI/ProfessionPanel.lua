@@ -165,6 +165,7 @@ function ns.CreateCraftDial(parent)
   local d = CreateFrame("Frame", nil, parent)
   d.isDial = true
   d.active, d.running, d.remaining, d.endAt, d.lastCast, d.per, d.full, d.recipe, d.tick = false, false, 0, 0, 0, 3, 0, false, 0
+  d.prep, d.prepUntil, d.crafts, d.mats = false, 0, 0, {}
   d:SetSize(WIDTH - 20, 72)
   d.disc = d:CreateTexture(nil, "BACKGROUND")
   d.disc:SetSize(68, 68); d.disc:SetPoint("LEFT", 2, 0)
@@ -216,7 +217,26 @@ end
 function ns.UpdateCraftDial(d, guide, step, st)
   d.active = true
   d.recipe, d.per, d.full = st.recipe, st.perCraft, st.perCraft * (st.fullCrafts or st.crafts)
-  if not d.running then d.remaining = st.seconds; d.crafts = st.crafts end
+  d.crafts = st.crafts
+  -- this step's materials you can craft yourself (Bolt of Silk Cloth for Small Silk Packs)
+  d.mats = {}
+  local opt = ns.ChosenOption(step)
+  local mats = opt and opt.mats
+  if opt and opt.path then
+    local _, leg = ns.PathLeg(step, opt)
+    mats = leg and leg.mats
+  end
+  for _, m in ipairs(mats or {}) do
+    local name = type(m[1]) == "number" and ns.ItemName(m[1]) or m[1]
+    if type(name) == "string" then d.mats[name] = m[1] end
+  end
+  if d.running then
+    -- time left follows the crafts left: they're counted from the start of the craft in progress
+    d.endAt = d.lastCast + st.seconds
+    d.remaining = math.max(0, d.endAt - (GetTime and GetTime() or 0))
+  else
+    d.remaining = st.seconds
+  end
   local G = ns.C
   d.big:SetText(st.crafts .. " craft" .. (st.crafts == 1 and "" or "s") .. " left")
   local each = ns.FormatDuration(st.perCraft) .. " each"
@@ -228,34 +248,69 @@ function ns.UpdateCraftDial(d, guide, step, st)
   ns.TickCraftDial(d)
 end
 
+local function stopDial(d)
+  if not d.running then return end
+  d.running = false
+  if d.cd.Pause then d.cd:Pause() end
+  if ns.RequestRefresh then ns.RequestRefresh() end
+end
+
 -- the centre numbers; while crafting, counts down and stops when you stop
 function ns.TickCraftDial(d)
   if not d.active then return end
   local now = GetTime and GetTime() or 0
   if d.running then
-    d.remaining = math.max(0, (d.endAt or now) - now)
-    -- no craft for a while: you've stopped, so freeze the dial
-    if d.lastCast > 0 and now - d.lastCast > d.per * 2 + 2 then
-      d.running = false
-      if d.cd.Pause then d.cd:Pause() end
-      ns.RequestRefresh()
+    -- the next craft should have started by now: you've stopped, so freeze the dial
+    if d.lastCast > 0 and now - d.lastCast > d.per + 3 then
+      stopDial(d)
+      d.remaining = (d.crafts or 0) * (d.per or 0)
+    else
+      d.remaining = math.max(0, (d.endAt or now) - now)
     end
   end
+  -- making this step's materials: the dial waits, and says so
+  if d.prep and now > d.prepUntil then d.prep = false; if ns.RequestRefresh then ns.RequestRefresh() end end
   d.left:SetText(ns.FormatDuration(d.remaining or 0))
-  d.unit:SetText(d.running and "crafting" or "to go")
-  d.unit:SetTextColor(d.running and 0.4 or 0.6, d.running and 1 or 0.6, d.running and 0.4 or 0.6)
+  if d.prep then
+    d.unit:SetText("materials")
+    d.unit:SetTextColor(1, 0.82, 0.2)
+  else
+    d.unit:SetText(d.running and "crafting" or "to go")
+    d.unit:SetTextColor(d.running and 0.4 or 0.6, d.running and 1 or 0.6, d.running and 0.4 or 0.6)
+  end
 end
 
--- a craft of the dial's recipe started: start (or keep) the countdown
+-- a craft started. The dial's recipe: (re)start the countdown from the crafts
+-- left. Anything else (a reagent, another recipe): you're not on this step's
+-- craft any more, so the dial stops.
 function ns.CraftDialCast(d, recipe)
-  if not (d and d.active and recipe == d.recipe) then return end
+  if not (d and d.active) then return end
   local now = GetTime and GetTime() or 0
-  if not d.running then
-    d.running = true
-    d.endAt = now + (d.remaining or 0)
-    setRing(d, d.remaining or 0, math.max(d.full or 0, d.remaining or 0))
+  if recipe ~= d.recipe then
+    stopDial(d)
+    -- one of this step's materials: show that you're preparing, not stopped
+    if recipe and d.mats and d.mats[recipe] then
+      d.prep = recipe
+      d.prepUntil = now + 8
+      if ns.RequestRefresh then ns.RequestRefresh() end
+    else
+      d.prep = false
+    end
+    ns.TickCraftDial(d)
+    return
   end
+  d.prep = false
+  d.running = true
   d.lastCast = now
+  d.endAt = now + math.max(1, d.crafts or 1) * (d.per or 0)
+  d.remaining = d.endAt - now
+  setRing(d, d.remaining, math.max(d.full or 0, d.remaining))
+  ns.TickCraftDial(d)
+end
+
+-- the craft was cancelled (moved, pressed Escape): stop counting
+function ns.CraftDialStop(d)
+  if d and d.active then stopDial(d) ns.TickCraftDial(d) end
 end
 
 -- Short "what to make" line under the dial (the numbers are in the dial)
@@ -363,6 +418,13 @@ function ns.UpdateProfessionPanel()
     if st then
       ns.UpdateCraftDial(p.dial, g, step, st)
       p.now:SetText(ns.ShortNowText(step, opt, st))
+      local prep = p.dial.prep
+      if prep then
+        local id = p.dial.mats[prep]
+        local have = id and ns.Count(id) or nil
+        p.now:SetText(C.yellow .. "Making " .. prep .. " for this step" .. (have and (" (" .. have .. " in bags)") or "") .. "." .. C.r
+          .. " The countdown starts again when you make " .. st.recipe .. ".")
+      end
       p.time:SetText("")
     else
       p.dial.active = false
@@ -493,12 +555,17 @@ function ns.InitProfessionPanel()
     pcall(ev.RegisterEvent, ev, e)
   end
   pcall(ev.RegisterUnitEvent, ev, "UNIT_SPELLCAST_START", "player")
+  pcall(ev.RegisterUnitEvent, ev, "UNIT_SPELLCAST_INTERRUPTED", "player")
   ev:SetScript("OnEvent", function(_, event, _, _, spellID)
     if event == "UNIT_SPELLCAST_START" then
       if p and p:IsShown() and spellID then
         local name = (C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(spellID)) or (GetSpellInfo and GetSpellInfo(spellID))
         ns.CraftDialCast(p.dial, name)
       end
+      return
+    end
+    if event == "UNIT_SPELLCAST_INTERRUPTED" then
+      if p then ns.CraftDialStop(p.dial) end
       return
     end
     if event == "TRADE_SKILL_CLOSE" or event == "CRAFT_CLOSE" then ns.HideProfessionPanel() return end

@@ -30,8 +30,10 @@ end
 function ns.CraftSeconds(recipe)
   if not recipe then return DEFAULT, "guess" end
   local m = ns.db and ns.db.craftTimes and ns.db.craftTimes[recipe]
-  if m and m.n and m.n > 0 then return m.avg, "measured" end
   local cast = castSeconds(recipe)
+  -- a measured time far above the game's cast time came from a cancelled craft
+  -- (older versions counted those): don't trust it
+  if m and m.n and m.n > 0 and not (cast and m.avg > (cast + GAP) * 1.5 + 1) then return m.avg, "measured" end
   if cast then return cast + GAP, "game" end
   return DEFAULT, "guess"
 end
@@ -153,6 +155,8 @@ do
   local lastDone = {}        -- recipe -> time it last finished
   pcall(f.RegisterUnitEvent, f, "UNIT_SPELLCAST_START", "player")
   pcall(f.RegisterUnitEvent, f, "UNIT_SPELLCAST_SUCCEEDED", "player")
+  pcall(f.RegisterUnitEvent, f, "UNIT_SPELLCAST_INTERRUPTED", "player")
+  pcall(f.RegisterUnitEvent, f, "UNIT_SPELLCAST_FAILED", "player")
   local function nameOf(id)
     if C_Spell and C_Spell.GetSpellName then return C_Spell.GetSpellName(id) end
     if GetSpellInfo then return (GetSpellInfo(id)) end
@@ -167,9 +171,13 @@ do
     local now = GetTime()
     if event == "UNIT_SPELLCAST_START" then started[spellID] = now return end
     local t0 = started[spellID]; started[spellID] = nil
+    if event ~= "UNIT_SPELLCAST_SUCCEEDED" then return end   -- cancelled: don't count it
     local name = nameOf(spellID)
     if not (t0 and isRecipe(name)) then return end
     local cast = now - t0
+    -- longer than the game says the cast takes: something went wrong, skip it
+    local game = castSeconds(name)
+    if game and cast > game * 1.5 + 1 then return end
     -- the pause since the previous craft of the same recipe, if it was a short one
     local prev = lastDone[name]
     local gap = (prev and t0 - prev < 3) and math.max(0, t0 - prev) or GAP

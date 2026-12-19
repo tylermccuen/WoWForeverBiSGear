@@ -2,6 +2,9 @@
 
 ## 1.12.1
 - **Easier to see where to train:** when the next step in a profession guide is to train a new rank (or learn the profession), the craft panel beside your profession window now shows the trainer in its own highlighted "Where to train" box, right under the step: who, where and the cost. The other notes from that step, like formulas to buy while you're there, are listed under "While you're there", and the "is capped" warning is no longer repeated below. If you're not high enough level yet, the box says so in red.
+- **Craft dial fixes:** the countdown now follows how many crafts you have left instead of a stopwatch, so it no longer runs down to 0s while crafts are still left. It stops as soon as you craft something else or cancel a craft, instead of a while later.
+- **Making materials:** crafting one of the step's materials (like Bolt of Silk Cloth for Small Silk Packs) now shows "materials" on the dial and "Making Bolt of Silk Cloth for this step (14 in bags)" under it. The countdown starts again when you go back to the step's craft.
+- **Craft speed:** cancelled crafts no longer count toward your measured crafting speed. If an older version saved a speed far slower than the game's cast time (like 25s for a 5 second craft), the addon ignores it and uses the game's time instead.
 - **Addon list blurb:** the one-line description in the in-game addon list now mentions the Phase 1 raid lists.
 
 ## 1.12.0
