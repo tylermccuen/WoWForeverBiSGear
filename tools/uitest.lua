@@ -890,7 +890,7 @@ check("tab bar: Professions and About stay clickable (not greyed out)", function
   local f = _G.ForeverBiSFrame
   if not f:IsShown() then ns.ToggleBrowser() end
   ns.RefreshBrowser()
-  for _, name in ipairs({ "Professions", "About", "Bosses", "Tier List" }) do
+  for _, name in ipairs({ "Professions", "About", "Bosses", "Tier List", "Enchants", "Consumables" }) do
     local found
     for i = 1, 12 do
       local t = _G["ForeverBiSFrameTab" .. i]

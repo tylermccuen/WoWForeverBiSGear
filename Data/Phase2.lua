@@ -594,6 +594,34 @@ if #guides == 0 then ns.RegisterPreview({
     sources = "Dates: Blizzard's WoW Forever roadmap (via icy-veins.com). Raids and tier sets: wowhead.com/forever.",
 }) end
 
+-- Enchants and consumables don't change with the raid lists yet: borrow the
+-- Pre-raid ones (the weapon enchant follows this list's weapon).
+if #guides > 0 and ns.Phases[1] then
+    local preraid = {}
+    for _, pg in ipairs(ns.Phases[1].guides) do preraid[pg.class .. ":" .. pg.spec] = pg end
+    for _, g in ipairs(guides) do
+        local pre = preraid[g.class .. ":" .. g.spec]
+        if pre then
+            local twoHand = false
+            for _, it in ipairs(g.items) do if it[1] == "Two Hand" then twoHand = true end end
+            if pre.enchants and not g.enchants then
+                g.enchants = {}
+                for _, row in ipairs(pre.enchants) do
+                    local slot = row[1]
+                    if slot == "Two Hand" and not twoHand then slot = "Main Hand"
+                    elseif slot == "Main Hand" and twoHand then slot = "Two Hand" end
+                    table.insert(g.enchants, { slot, row[2], row[3], note = row.note })
+                end
+                g.enchantSource = pre.enchantSource
+            end
+            if pre.consumables and not g.consumables then
+                g.consumables, g.consumableSource = pre.consumables, pre.consumableSource
+            end
+            g.prequest = g.prequest or pre.prequest
+        end
+    end
+end
+
 if #guides > 0 then
     ns.RegisterPhase({
         id       = 2,
@@ -604,3 +632,4 @@ if #guides > 0 then
         guides   = guides,
     })
 end
+
