@@ -1,0 +1,23 @@
+R|Head|278488|Thaloruun, Crown of the Wild King
+R|Neck|279498|Locket of Forbidden Love
+R|Hands|279503|Talons of the Iron Raven
+R|Shoulder|272105|Darkspear Pauldrons
+R|Legs|278294|Dusksong Dungarees
+R|Back|278412|Cloak of the Unerring
+R|Feet|278930|Stillwater Striders
+R|Chest|278509|Vest of the Lightless Sky
+R|Finger|280212|Band of Fallen Ambition
+R|Finger|278945|The Uncertain Circle
+R|Waist|278308|Moonsplitter Cord
+R|Wrist|278977|Nightwarden Bindings
+R|Trinket|280065|Behemoth Bones
+R|Trinket|13965|Blackhand's Breadth
+R|Weapon|278477|Sorlandris, Branch of a Thousand Shapes
+R|Relic|220606|Idol of the Dream
+O|Weapon|278228|Halberd of Regret
+O|Weapon|280206|Abysswalker Greathammer
+O|Relic|272427|Howling Idol
+O|Head|278237|Mask of Festering Madness
+O|Shoulder|278660|Twin Fang Mantle
+O|Back|18204|Eskhandar's Pelt
+O|Chest|280994|Grovekeeper Leathers

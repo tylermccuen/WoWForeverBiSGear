@@ -1,0 +1,60 @@
+R|Head|280937|Justice Greathelm
+R|Hands|280925|Justice Gauntlets
+R|Neck|278323|Great Bear's Mark
+R|Waist|278240|Rootbound Girdle
+R|Shoulder|280942|Justice Pauldrons
+R|Legs|280940|Justice Legguards
+R|Back|278446|Cloak of the Verdant Conclave
+R|Feet|280939|Justice Sabatons
+R|Chest|280928|Justice Breastplate
+R|Finger|275984|Warden's Signet of Vigilance
+R|Finger|278927|Purified Loop
+R|Trinket|272440|Defender's Grip Stabilizer
+R|Wrist|278507|Dream Prison Shackles
+R|Trinket|278208|Seed of Eternity
+R|Weapon|22383|Sageblade
+R|Off Hand|278216|Bulwark of Lost Seasons
+R|Relic|272435|Libram of Law
+O|Weapon|280207|Amalgamation Splitter
+O|Weapon|2243|Hand of Edward the Odd
+O|Weapon|871|Flurry Axe
+O|Off Hand|278992|Barrow Bastion
+O|Off Hand|12602|Draconian Deflector
+O|Off Hand|18499|Barrier Shield
+O|Relic|23203|Libram of Fervor
+O|Head|279490|Vanguard Greathelm
+O|Head|278432|Helm of the Empty Vessel
+O|Head|226989|Soulforge Faceguard
+O|Shoulder|278297|Thundercrest Pauldrons
+O|Shoulder|278526|Pauldrons of Zin-Azshari
+O|Shoulder|16729|Lightforge Spaulders
+O|Back|278539|Astral Veil
+O|Back|18495|Redoubt Cloak
+O|Back|272415|Stalwart Cloak
+O|Chest|278500|Convergence Plate
+O|Chest|278979|Warden's Resolve
+O|Chest|278207|Ironoak Breastplate
+O|Wrist|278445|Vambraces of Bound Spirit
+O|Wrist|280010|Gargantuan Wristguards
+O|Wrist|16722|Lightforge Bracers
+O|Hands|278418|Suffocating Gauntlets
+O|Hands|278277|Huntmaster's Gauntlets
+O|Hands|279493|Chillhowl's Dominion
+O|Waist|278393|Primeval Beast Girdle
+O|Waist|278513|Belt of Fallen Kingdoms
+O|Waist|13142|Brigam Girdle
+O|Legs|278267|Legguards of the Last Stand
+O|Legs|278920|Talusguard Legplates
+O|Legs|12935|Warmaster Legguards
+O|Feet|278439|Monolith Sabatons
+O|Feet|278961|Earthshaker Sabatons
+O|Feet|226983|Soulforge Treads
+O|Neck|278475|Gorget of Remorse
+O|Neck|278538|Oath of Elune
+O|Neck|275736|Horn of Ve'han
+O|Finger|278269|Basaltus' Seal
+O|Finger|278921|Ring of Violet Diamonds
+O|Finger|278426|Gloomrunner's Ring
+O|Trinket|272437|Adaptive Combat Assistant
+O|Trinket|272438|Weakness Analyzer
+O|Trinket|14557|The Lion Horn of Stormwind

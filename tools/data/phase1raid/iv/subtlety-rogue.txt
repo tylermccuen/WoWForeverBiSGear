@@ -1,0 +1,46 @@
+R|Head|278488|Thaloruun, Crown of the Wild King
+R|Hands|280875|Grimstitch Gloves
+R|Neck|18205|Eskhandar's Collar
+R|Waist|278308|Moonsplitter Cord
+R|Shoulder|280876|Grimstitch Spaulders
+R|Legs|280872|Grimstitch Pants
+R|Back|18204|Eskhandar's Pelt
+R|Feet|280878|Grimstitch Boots
+R|Chest|280879|Grimstitch Chestpiece
+R|Finger|278945|The Uncertain Circle
+R|Finger|280212|Band of Fallen Ambition
+R|Trinket|22321|Heart of Wyrmthalak
+R|Wrist|278977|Nightwarden Bindings
+R|Trinket|270275|Cleansed Vilebranch Medallion
+R|Main Hand|17068|Deathbringer
+R|Off Hand|18202|Eskhandar's Left Claw
+R|Ranged|278260|Wraithfang Knives
+O|Main Hand|12940|Dal'Rend's Sacred Charge
+O|Main Hand|280021|Tooth of the Matriarch
+O|Off Hand|280012|Talon of Tor'Rel
+O|Off Hand|22317|Lefty's Brass Knuckle
+O|Ranged|12651|Blackcrow
+O|Ranged|2100|Precisely Calibrated Boomstick
+O|Head|16707|Shadowcraft Cap
+O|Head|13404|Mask of the Unforgiven
+O|Shoulder|271955|Theramore Pauldrons
+O|Shoulder|272105|Darkspear Pauldrons
+O|Back|13340|Cape of the Black Baron
+O|Chest|226825|Darkmantle Tunic
+O|Chest|16721|Shadowcraft Tunic
+O|Wrist|16710|Shadowcraft Bracers
+O|Wrist|19587|Forest Stalker's Bracers
+O|Hands|21278|Stormshroud Gloves
+O|Hands|271948|Theramore Gloves
+O|Waist|20117|Highlander's Leather Girdle
+O|Waist|19044|Might of the Timbermaw
+O|Legs|15057|Stormshroud Pants
+O|Legs|18736|Plaguehound Leggings
+O|Feet|16711|Shadowcraft Boots
+O|Feet|18506|Mongoose Boots
+O|Neck|15411|Mark of Fordring
+O|Neck|19491|Amulet of the Darkmoon
+O|Finger|18500|Tarnished Elven Ring
+O|Finger|17713|Blackstone Ring
+O|Trinket|272437|Adaptive Combat Assistant
+O|Trinket|18537|Counterattack Lodestone

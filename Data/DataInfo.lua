@@ -14,7 +14,9 @@ ns.DataInfo = {
     covers    = "Phase 1 lists checked Dec 17, 2026, after wowtbc.gg updated them for the latest item buffs and the new Barrow Deeps loot.",
     lists = {
         { what = "Phase 1 lists (1st place)",    source = "wowtbc.gg T1 lists",            date = "Dec 17, 2026",
-          note = "2nd / 3rd place come once Icy Veins posts raid lists" },
+          note = "1st place per slot" },
+        { what = "Phase 1 2nd / 3rd place",      source = "Icy Veins raid lists",          date = "Dec 22, 2026",
+          note = "Icy Veins' raid pick where it differs, then its other options; Protection Warrior has none yet" },
         { what = "Pre-raid lists (1st place)",   source = "wowtbc.gg",                     date = "Nov 23, 2026" },
         { what = "Pre-raid 2nd / 3rd and Realistic", source = "Icy Veins gear guides",     date = "Dec 3, 2026",
           note = "guides last updated Nov 24, 2026" },
@@ -26,7 +28,7 @@ ns.DataInfo = {
           note = "after the Dec 10 raid tuning; 9 bosses (Umbrinoth included) still waiting on a guide" },
     },
     -- the short line under the Gear list
-    stamp = "Updated Dec 17, 2026 · Phase 1 raid lists",
+    stamp = "Updated Dec 22, 2026 · Phase 1 raid lists",
 }
 
 -- PvE tier lists by role (Icy Veins, "Pre-Raid Update", last updated Nov 15, 2026).

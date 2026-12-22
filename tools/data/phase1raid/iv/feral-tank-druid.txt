@@ -1,0 +1,23 @@
+R|Head|278488|Thaloruun, Crown of the Wild King
+R|Hands|279503|Talons of the Iron Raven
+R|Neck|278475|Gorget of Remorse
+R|Waist|278965|Lover's Guile
+R|Shoulder|278660|Twin Fang Mantle
+R|Legs|278294|Dusksong Dungarees
+R|Back|278446|Cloak of the Verdant Conclave
+R|Feet|278211|Grovewalker Treads
+R|Chest|278935|Scarletfang Vest
+R|Finger|280212|Band of Fallen Ambition
+R|Finger|278506|Ring of Root and Star
+R|Wrist|278977|Nightwarden Bindings
+R|Trinket|272437|Adaptive Combat Assistant
+R|Trinket|13965|Blackhand's Breadth
+R|Weapon|278228|Halberd of Regret
+R|Relic|23198|Idol of Brutality
+O|Weapon|278477|Sorlandris, Branch of a Thousand Shapes
+O|Weapon|280206|Abysswalker Greathammer
+O|Head|278237|Mask of Festering Madness
+O|Head|280986|Grovekeeper Headdress
+O|Shoulder|280987|Grovekeeper Spaulders
+O|Back|18204|Eskhandar's Pelt
+O|Chest|280988|Grovekeeper Armor

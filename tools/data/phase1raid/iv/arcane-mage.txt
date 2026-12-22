@@ -1,0 +1,47 @@
+R|Head|280455|Manaflare Crown
+R|Hands|280451|Manaflare Gloves
+R|Neck|278495|King's Covenant
+R|Waist|18405|Belt of the Archmage
+R|Shoulder|280454|Manaflare Mantle
+R|Legs|278520|Moonscribe Trousers
+R|Back|278270|Decayer's Drape
+R|Feet|280452|Manaflare Boots
+R|Chest|280450|Manaflare Robes
+R|Finger|278981|Signet of Darkhallow
+R|Finger|278395|Band of the Bound Wyrm
+R|Trinket|272438|Weakness Analyzer
+R|Wrist|280208|Bracers of the Unmade King
+R|Trinket|278304|Prism of Duality
+R|Weapon|278229|Soulrip Staff
+R|Wand|278226|Wand of Forgotten Wails
+O|Weapon|278221|Eventide Blade
+O|Weapon|278454|Astralthorn Dagger
+O|Off Hand|17067|Ancient Cornerstone Grimoire
+O|Off Hand|19311|Tome of Fiery Arcana
+O|Head|278280|Tempestwing Circlet
+O|Head|278615|Crown of the Hollow Queen
+O|Neck|19426|Orb of the Darkmoon
+O|Neck|12103|Star of Mystaria
+O|Shoulder|278441|Dreamless Sky Epaulets
+O|Shoulder|19050|Mantle of the Timbermaw
+O|Back|278539|Astral Veil
+O|Back|17078|Sapphiron Drape
+O|Chest|278236|Robe of Withered Boughs
+O|Chest|278541|Vest of Unshackled Beasts
+O|Wrist|280208|Bracers of the Unmade King
+O|Wrist|278210|Moonwake Bands
+O|Hands|278971|Gloves of Distant Self
+O|Hands|13253|Hands of Power
+O|Waist|278428|Cincture of Possession
+O|Waist|278659|Webwoven Sash
+O|Legs|280453|Manaflare Pants
+O|Legs|278520|Moonscribe Trousers
+O|Legs|278934|Dreadspun Legwraps
+O|Feet|278254|Footwraps of the Fallen Watch
+O|Feet|278455|Footwraps of Serenity
+O|Finger|12543|Songstone of Ironforge
+O|Finger|13001|Maiden's Circle
+O|Trinket|291869|Wild God's Blessing
+O|Trinket|17064|Shard of the Scale
+O|Wand|278667|Sorrow's Reflection
+O|Wand|13938|Bonecreeper Stylus

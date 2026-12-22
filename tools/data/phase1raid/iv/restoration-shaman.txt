@@ -1,0 +1,45 @@
+R|Head|278940|Circlet of Preserved Moments
+R|Hands|278947|Hands of the Ancestors
+R|Neck|278913|Umbrinoth's Heart
+R|Waist|278272|Belt of Restorative Gales
+R|Shoulder|278481|Final Bloom Spaulders
+R|Legs|278408|Chaps of Faded Reverie
+R|Back|278317|Shroud of Vitality
+R|Feet|278522|Footpads of the Sisterhood
+R|Chest|278422|Gloomhide Chestguard
+R|Finger|278498|Astraea's Promise
+R|Finger|275983|Warden's Signet of Resolve
+R|Wrist|278505|Shackles of Lost Sisters
+R|Trinket|272439|Serenity Field
+R|Trinket|11819|Second Wind
+R|Weapon|278664|Gallowsbough
+R|Relic|249398|Polished Driftwood Icon
+O|Weapon|278223|Fang of the Forlorn
+O|Weapon|13360|Gift of the Elven Magi
+O|Off Hand|19312|Lei of the Lifegiver
+O|Off Hand|15805|Penelope's Rose
+O|Off Hand|11928|Thaurissan's Royal Scepter
+O|Relic|23200|Totem of Sustaining
+O|Relic|272431|Tidal Totem
+O|Head|252561|Living Crown
+O|Head|278914|Crystalheart Skullcap
+O|Shoulder|280944|Spiritcaller Epaulets
+O|Shoulder|227011|Mantle of The Five Thunders
+O|Back|18510|Hide of the Wild
+O|Back|272413|Drape of Recovery
+O|Chest|13346|Robes of the Exalted
+O|Chest|15047|Red Dragonscale Breastplate
+O|Wrist|278257|Spiritbound Wristguards
+O|Wrist|13969|Loomguard Armbraces
+O|Hands|12554|Hands of the Exalted Herald
+O|Hands|227014|Grasp of The Five Thunders
+O|Waist|14553|Sash of Mercy
+O|Waist|19047|Wisdom of the Timbermaw
+O|Legs|18386|Padre's Trousers
+O|Legs|227012|Leggings of The Five Thunders
+O|Feet|227015|Greaves of The Five Thunders
+O|Neck|18723|Animated Chain Necklace
+O|Neck|278453|Whisperchain Amulet
+O|Finger|275979|Watcher's Signet of Resolve
+O|Finger|278519|Votive Ring
+O|Trinket|19288|Darkmoon Card: Blue Dragon

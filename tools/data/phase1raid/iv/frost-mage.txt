@@ -1,0 +1,46 @@
+R|Head|280455|Manaflare Crown
+R|Hands|280451|Manaflare Gloves
+R|Neck|278495|King's Covenant
+R|Waist|18405|Belt of the Archmage
+R|Shoulder|280454|Manaflare Mantle
+R|Legs|280453|Manaflare Pants
+R|Back|278270|Decayer's Drape
+R|Feet|280452|Manaflare Boots
+R|Chest|14152|Robe of the Archmage
+R|Finger|278981|Signet of Darkhallow
+R|Finger|278395|Band of the Bound Wyrm
+R|Trinket|272438|Weakness Analyzer
+R|Wrist|280208|Bracers of the Unmade King
+R|Trinket|278304|Prism of Duality
+R|Weapon|228166|Key to the Kingdom
+R|Wand|278226|Wand of Forgotten Wails
+O|Weapon|278454|Astralthorn Dagger
+O|Weapon|22383|Sageblade
+O|Off Hand|17067|Ancient Cornerstone Grimoire
+O|Off Hand|19310|Tome of the Ice Lord
+O|Weapon|278229|Soulrip Staff
+O|Wand|13938|Bonecreeper Stylus
+O|Head|278615|Crown of the Hollow Queen
+O|Head|22267|Spellweaver's Turban
+O|Shoulder|278946|Deepburn Mantle
+O|Shoulder|278441|Dreamless Sky Epaulets
+O|Back|278539|Astral Veil
+O|Back|272411|Arcanoweave Cloak
+O|Chest|278236|Robe of Withered Boughs
+O|Chest|280450|Manaflare Robes
+O|Wrist|278210|Moonwake Bands
+O|Wrist|278928|Manaflow Bracers
+O|Hands|278971|Gloves of Distant Self
+O|Hands|13253|Hands of Power
+O|Waist|278272|Belt of Restorative Gales
+O|Waist|278659|Webwoven Sash
+O|Legs|278389|Wildweave Pants
+O|Legs|22752|Sentinel's Silk Leggings
+O|Feet|18307|Riptide Shoes
+O|Feet|275606|Venomspew Footpads
+O|Neck|278546|Shockseed Amulet
+O|Neck|19426|Orb of the Darkmoon
+O|Finger|275982|Warden's Signet of Brilliance
+O|Finger|12543|Songstone of Ironforge
+O|Trinket|12930|Briarwood Reed
+O|Trinket|249469|Frozen Heart of the Mountain

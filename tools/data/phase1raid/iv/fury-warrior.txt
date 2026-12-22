@@ -1,0 +1,44 @@
+R|Head|278488|Thaloruun, Crown of the Wild King|
+R|Neck|279498|Locket of Forbidden Love|
+R|Shoulder|280903|Shoulders of Glory|
+R|Back|18204|Eskhandar's Pelt|
+R|Chest|278452|Warplate of Burden|Hyjal Summit: Nythus the Dreambound
+R|Wrist|278977|Nightwarden Bindings|
+R|Hands|278537|Great-Horn Gauntlets|
+R|Waist|278308|Moonsplitter Cord|
+R|Legs|278486|Mortal King Legguards|
+R|Feet|280900|Greaves of Glory|
+R|Finger|278311|Ring of Last Light|
+R|Finger|280212|Band of Fallen Ambition|
+R|Trinket|19289|Darkmoon Card: Maelstrom|
+R|Trinket|22321|Heart of Wyrmthalak|
+R|Weapon|17068|Deathbringer|
+R|Off Hand|278218|Rumination|
+R|Ranged|278666|Crystalstring Hornbow|
+O|Weapon|22384|Persuader|Crafted: Blacksmithing
+O|Weapon|11684|Ironfoe|
+O|Off Hand|871|Flurry Axe|World drop (binds when equipped, Auction House)
+O|Off Hand|19103|Frostbite|Frostwolf Clan (Exalted)
+O|Ranged|19107|Bloodseeker|
+O|Ranged|18323|Satyr's Bow|
+O|Head|12640|Lionheart Helm|
+O|Head|12587|Eye of Rend|
+O|Shoulder|22241|Dark Warder's Pauldrons|
+O|Shoulder|12927|Truestrike Shoulders|
+O|Back|272414|Howler's Furs|
+O|Back|13340|Cape of the Black Baron|
+O|Chest|252484|Timbermaw Tunic|
+O|Chest|11726|Savage Gladiator Chain|
+O|Wrist|12936|Battleborn Armbraces|
+O|Wrist|13400|Vambraces of the Sadist|
+O|Hands|15063|Devilsaur Gauntlets|
+O|Hands|226861|Gauntlets of Heroism|
+O|Waist|272403|Valiant's Waistguard|
+O|Waist|13959|Omokk's Girth Restrainer|
+O|Legs|15062|Devilsaur Leggings|
+O|Legs|13498|Handcrafted Mastersmith Leggings|
+O|Feet|287033|Furbolg Berserker's Boots|World drop (binds when equipped, Auction House)
+O|Feet|14616|Bloodmail Boots|
+O|Neck|15411|Mark of Fordring|
+O|Neck|19491|Amulet of the Darkmoon|Darkmoon Faire: 1200 tickets
+O|Finger|19325|Don Julio's Band|

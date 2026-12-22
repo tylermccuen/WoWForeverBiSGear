@@ -1,0 +1,44 @@
+R|Head|280887|Demonheart Skullcap
+R|Neck|278495|King's Covenant
+R|Shoulder|280882|Demonheart Spaulders
+R|Back|278270|Decayer's Drape
+R|Chest|280883|Demonheart Robes
+R|Wrist|279047|Black Court Bindings
+R|Hands|278971|Gloves of Distant Self
+R|Waist|18405|Belt of the Archmage
+R|Legs|280886|Demonheart Leggings
+R|Feet|280889|Demonheart Boots
+R|Finger|278981|Signet of Darkhallow
+R|Finger|275982|Warden's Signet of Brilliance
+R|Trinket|18467|Royal Seal of Eldre'Thalas
+R|Trinket|272438|Weakness Analyzer
+R|Weapon|278671|Parallax
+R|Wand|278226|Wand of Forgotten Wails
+O|Weapon|278229|Soulrip Staff
+O|Weapon|944|Elemental Mage Staff
+O|Wand|13938|Bonecreeper Stylus
+O|Wand|22408|Ritssyn's Wand of Bad Mojo
+O|Head|22267|Spellweaver's Turban
+O|Head|18727|Crimson Felt Hat
+O|Neck|22403|Nacreous Shell Necklace
+O|Neck|12103|Star of Mystaria
+O|Shoulder|19050|Mantle of the Timbermaw
+O|Shoulder|19059|Argent Shoulders
+O|Back|272411|Arcanoweave Cloak
+O|Back|13007|Mageflame Cloak
+O|Chest|14153|Robe of the Void
+O|Chest|280057|Robes of Dark Summons
+O|Wrist|18497|Sublime Wristguards
+O|Wrist|254065|Netherflame Cuffs
+O|Hands|18408|Inferno Gloves
+O|Hands|13253|Hands of Power
+O|Waist|11662|Ban'thok Sash
+O|Waist|254085|Fiery Waistcord
+O|Legs|13170|Skyshroud Leggings
+O|Legs|14045|Cindercloth Pants
+O|Feet|22231|Kayser's Boots of Precision
+O|Feet|11822|Omnicast Boots
+O|Finger|22339|Rune Band of Wizardry
+O|Trinket|13968|Eye of the Beast
+O|Off Hand|19311|Tome of Fiery Arcana
+O|Off Hand|22253|Tome of the Lost

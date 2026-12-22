@@ -1,0 +1,42 @@
+R|Head|278488|Thaloruun, Crown of the Wild King
+R|Neck|279498|Locket of Forbidden Love
+R|Shoulder|280929|Justice Spaulders
+R|Back|278412|Cloak of the Unerring
+R|Chest|280928|Justice Breastplate
+R|Wrist|278499|Kindred Bands
+R|Hands|279503|Talons of the Iron Raven
+R|Waist|279497|Warbelt of the Wildlord
+R|Legs|278932|Undertow Legplates
+R|Feet|278459|Direclaw Greaves
+R|Finger|278921|Ring of Violet Diamonds
+R|Finger|280212|Band of Fallen Ambition
+R|Trinket|22321|Heart of Wyrmthalak
+R|Trinket|19289|Darkmoon Card: Maelstrom
+R|Weapon|278217|Wyr'raendor, the Rotcleaver
+R|Relic|23203|Libram of Fervor
+O|Weapon|280206|Abysswalker Greathammer
+O|Weapon|278661|Hexcalibur
+O|Neck|278495|King's Covenant
+O|Neck|278475|Gorget of Remorse
+O|Shoulder|278946|Deepburn Mantle
+O|Shoulder|226969|Soulforge Spaulders
+O|Head|278432|Helm of the Empty Vessel
+O|Head|280930|Justice Crown
+O|Back|278539|Astral Veil
+O|Back|18204|Eskhandar's Pelt
+O|Chest|278935|Scarletfang Vest
+O|Chest|278509|Vest of the Lightless Sky
+O|Wrist|279494|Vambraces of Echoing Stone
+O|Wrist|278977|Nightwarden Bindings
+O|Hands|278277|Huntmaster's Gauntlets
+O|Hands|278537|Great-Horn Gauntlets
+O|Waist|278424|Girdle of the Drowned
+O|Waist|278616|Winterhide Cinch
+O|Legs|280927|Justice Leggings
+O|Legs|13498|Handcrafted Mastersmith Leggings
+O|Feet|280926|Justice Greaves
+O|Feet|278211|Grovewalker Treads
+O|Finger|275982|Warden's Signet of Brilliance
+O|Trinket|278975|Inverted Stopwatch
+O|Trinket|270275|Cleansed Vilebranch Medallion
+O|Relic|272435|Libram of Law

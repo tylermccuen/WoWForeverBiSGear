@@ -1,0 +1,43 @@
+R|Head|278615|Crown of the Hollow Queen
+R|Neck|278495|King's Covenant
+R|Shoulder|278441|Dreamless Sky Epaulets
+R|Back|278270|Decayer's Drape
+R|Chest|278236|Robe of Withered Boughs
+R|Wrist|280208|Bracers of the Unmade King
+R|Hands|278413|Mirewoven Mitts
+R|Waist|18405|Belt of the Archmage
+R|Legs|279495|Leggings of Overwhelming Power
+R|Feet|278463|Shriekstep Slippers
+R|Finger|21563|Don Rodrigo's Band
+R|Finger|275982|Warden's Signet of Brilliance
+R|Trinket|278304|Prism of Duality
+R|Weapon|278229|Soulrip Staff
+R|Wand|278226|Wand of Forgotten Wails
+O|Weapon|278454|Astralthorn Dagger
+O|Off Hand|19309|Tome of Shadow Force
+O|Head|279484|Shawl of the Seventh Vision
+O|Head|278280|Tempestwing Circlet
+O|Shoulder|278946|Deepburn Mantle
+O|Shoulder|19050|Mantle of the Timbermaw
+O|Back|278539|Astral Veil
+O|Back|272411|Arcanoweave Cloak
+O|Chest|280919|Garb of Conviction
+O|Chest|278541|Vest of Unshackled Beasts
+O|Wrist|278210|Moonwake Bands
+O|Wrist|19595|Dryad's Wrist Bindings
+O|Hands|278971|Gloves of Distant Self
+O|Hands|14146|Gloves of Spell Mastery
+O|Waist|278428|Cincture of Possession
+O|Waist|278659|Webwoven Sash
+O|Legs|278934|Dreadspun Legwraps
+O|Legs|278389|Wildweave Pants
+O|Feet|273923|Treads of Conviction
+O|Feet|10247|Master's Boots of Shadow Wrath
+O|Neck|278546|Shockseed Amulet
+O|Neck|18404|Onyxia Tooth Pendant
+O|Finger|278981|Signet of Darkhallow
+O|Finger|278395|Band of the Bound Wyrm
+O|Trinket|270276|Cleansed Vilebranch Icon
+O|Trinket|270225|Jewel of the Guard Captain
+O|Wand|278667|Sorrow's Reflection
+O|Wand|13396|Skul's Ghastly Touch

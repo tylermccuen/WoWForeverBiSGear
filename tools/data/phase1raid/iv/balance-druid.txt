@@ -1,0 +1,46 @@
+R|Head|278457|Starsong Circlet
+R|Neck|278495|King's Covenant
+R|Waist|18405|Belt of the Archmage
+R|Hands|278941|Songwood Grasps
+R|Shoulder|278946|Deepburn Mantle
+R|Legs|278414|Miststalker Leggings
+R|Back|278270|Decayer's Drape
+R|Chest|278307|Starshaper Vestments
+R|Wrist|280208|Bracers of the Unmade King
+R|Feet|278274|Summitrider Footpads
+R|Finger|278395|Band of the Bound Wyrm
+R|Finger|278981|Signet of Darkhallow
+R|Trinket|278304|Prism of Duality
+R|Trinket|272438|Weakness Analyzer
+R|Weapon|278229|Soulrip Staff
+R|Relic|272430|Swarming Idol
+O|Weapon|13964|Witchblade
+O|Weapon|2243|Hand of Edward the Odd
+O|Off Hand|18316|Obsidian Bauble
+O|Off Hand|22253|Tome of the Lost
+O|Head|278615|Crown of the Hollow Queen
+O|Head|22267|Spellweaver's Turban
+O|Shoulder|278607|Auroral Epaulets
+O|Shoulder|279482|Mantle of Malignant Ascension
+O|Back|278539|Astral Veil
+O|Back|13386|Archivist Cape
+O|Chest|278236|Robe of Withered Boughs
+O|Chest|278541|Vest of Unshackled Beasts
+O|Wrist|278210|Moonwake Bands
+O|Wrist|278542|Dreamsap Wristguards
+O|Hands|278552|Grips of Influence
+O|Hands|279485|Gloves of Unbound Thought
+O|Waist|278204|Wildkeeper's Cord
+O|Waist|11662|Ban'thok Sash
+O|Legs|252486|Ironfeather Leggings
+O|Legs|13170|Skyshroud Leggings
+O|Feet|281002|Grovekeeper Stompers
+O|Feet|18322|Waterspout Boots
+O|Neck|22403|Nacreous Shell Necklace
+O|Neck|23125|Chains of the Lich
+O|Finger|275982|Warden's Signet of Brilliance
+O|Finger|278921|Ring of Violet Diamonds
+O|Trinket|12930|Briarwood Reed
+O|Trinket|13968|Eye of the Beast
+O|Relic|23197|Idol of the Moon
+O|Relic|249441|Talons of Wrath

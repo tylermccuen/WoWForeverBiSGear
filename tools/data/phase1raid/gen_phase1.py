@@ -95,6 +95,84 @@ URL = {
 def lua(s):
     return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
+
+# ---- 2nd / 3rd place: Icy Veins raid lists (iv/<page>.txt, checked 2026-12-22) ----
+raid_by_id = {}
+for fname, raid in (("loot_hyjal.txt", "Hyjal Summit"), ("loot_barrow.txt", "Barrow Deeps")):
+    for line in open(os.path.join(HERE, fname)):
+        boss, name, iid = line.rstrip("\n").split("|")
+        raid_by_id.setdefault(int(iid), (raid, boss, name))
+ONYXIA_IDS = {17068, 278551, 278549, 279047, 278553}
+known_src = {int(k): v[0] for k, v in json.load(open(os.path.join(ROOT, "tools", "data", "icyveins", "sources.json"))).items()}
+known_slot = {int(k): v[1] for k, v in json.load(open(os.path.join(ROOT, "tools", "data", "icyveins", "sources.json"))).items()}
+p1 = open(os.path.join(ROOT, "Data", "Phase1.lua")).read()
+for m in re.finditer(r'\{\s*"([A-Za-z ]+)",\s*(\d+),\s*"([^"]+)"', p1):
+    known_src.setdefault(int(m.group(2)), m.group(3)); known_slot.setdefault(int(m.group(2)), m.group(1))
+for name, src in PRE.items():
+    if name in ids: known_src.setdefault(ids[name], src)
+# sources Icy Veins gives on its pages, for items the addon hadn't listed before
+BOE = "World drop (binds when equipped, Auction House)"
+for iid, src in {18404: "Quest: For All To See / Celebrating Good Times (Head of Onyxia)",
+                 647: BOE, 871: BOE, 2099: BOE, 2100: BOE, 1728: BOE,
+                 12784: "Crafted: Blacksmithing"}.items():
+    known_src.setdefault(iid, src)
+TIER_WORDS = SET_WORDS + ("Conviction", "Grovekeeper")
+TWO_HAND_IDS = {278229, 278664, 278671, 278477, 278228, 280206, 278217, 278478, 278427, 278202, 266153,
+                278669, 278614, 278661, 278678, 278991, 250619, 279910, 12784, 647, 272604, 272851,
+                18534, 13937, 944, 20220, 19102, 272858, 272682}
+IV_PAGE = {"discipline-priest": "holy-priest"}
+
+def alt_source(iid, name, slot, ivsrc):
+    if 280400 <= iid <= 281100 and any(w in name for w in TIER_WORDS):
+        boss = TOKEN_BOSS.get(slot)
+        return boss and "%s: %s (tier token)" % (TOKEN_RAID[boss], boss)
+    if 273900 <= iid <= 273999:
+        return "Crafted tier piece (pattern from Guardians of Hyjal)"
+    if iid in raid_by_id:
+        raid, boss, _ = raid_by_id[iid]
+        return raid + (": trash" if boss == "Trash" else ("" if boss == "Unknown" else ": " + boss))
+    if iid in ONYXIA_IDS:
+        return "Onyxia's Lair: Onyxia"
+    if iid in known_src:
+        return known_src[iid]
+    return ivsrc or None
+
+def alt_slot(iid, slot, mainSlots):
+    if slot in ("Weapon", "Main Hand"):
+        if iid in TWO_HAND_IDS or known_slot.get(iid) == "Two Hand":
+            return "Two Hand"
+        return "Main Hand"
+    if slot == "Ranged" and ("Libram" in mainSlots or False):
+        return "Relic"
+    return slot
+
+def build_alts(key, first_rows):
+    page = IV_PAGE.get(URL[key][:-1], URL[key][:-1])
+    path = os.path.join(HERE, "iv", page + ".txt")
+    if not os.path.exists(path):
+        return [], "no Icy Veins raid list"
+    firsts = {}
+    for s, iid, _, _ in first_rows:
+        firsts.setdefault(s, set()).add(iid)
+    mainSlots = set(firsts)
+    out, seen, dropped = [], set(), []
+    for line in open(path):
+        parts = line.rstrip("\n").split("|")
+        if len(parts) < 4: continue
+        kind, slot, iid, name = parts[0], parts[1], int(parts[2]), parts[3]
+        ivsrc = parts[4] if len(parts) > 4 else ""
+        slot = alt_slot(iid, slot, mainSlots)
+        if slot not in mainSlots:      # a slot this list doesn't use (two-hander list, no off hand)
+            continue
+        if iid in firsts[slot] or (slot, iid) in seen:
+            continue
+        src = alt_source(iid, name, slot, ivsrc)
+        if not src:
+            dropped.append(name); continue
+        seen.add((slot, iid))
+        out.append((slot, iid, src, name))
+    return out, dropped
+
 problems = []
 specs = {}
 for line in open(os.path.join(HERE, "picks.tsv")):
@@ -146,6 +224,15 @@ for key in URL:
     out.append('    { class = "%s", spec = "%s", url = SRC .. "%s", items = {' % (key[0], key[1], URL[key]))
     for s, iid, source, name in rows:
         out.append('        { %-11s %6d, %s },   -- %s' % (lua(s) + ",", iid, lua(source), name))
+    alts, dropped = build_alts(key, rows)
+    if isinstance(dropped, str):
+        problems.append("%s %s: %s" % (key[0], key[1], dropped))
+    elif dropped:
+        problems.append("%s %s: no source known, left out: %s" % (key[0], key[1], ", ".join(dropped)))
+    if alts:
+        out.append("    }, alts = {   -- Icy Veins raid list, then its other options")
+        for s, iid, source, name in alts:
+            out.append('        { %-11s %6d, %s },   -- %s' % (lua(s) + ",", iid, lua(source), name))
     out.append("    } },")
 
 path = os.path.join(ROOT, "Data", "Phase2.lua")

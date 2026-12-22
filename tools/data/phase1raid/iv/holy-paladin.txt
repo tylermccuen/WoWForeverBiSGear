@@ -1,0 +1,60 @@
+R|Head|278247|Hood of Twisted Renewal|
+R|Hands|278407|Gloves of Flourishing Grace|
+R|Neck|278913|Umbrinoth's Heart|
+R|Waist|278392|Grovemender's Cinch|
+R|Shoulder|278263|Spritewing Mantle|
+R|Legs|278967|Kilt of Eternal Devotion|
+R|Back|278317|Shroud of Vitality|
+R|Feet|279496|Broodweaver's Sabatons|
+R|Chest|278422|Gloomhide Chestguard|
+R|Finger|278519|Votive Ring|
+R|Finger|278498|Astraea's Promise|
+R|Wrist|278321|Snowdrift Bindings|
+R|Trinket|11832|Burst of Knowledge|
+R|Weapon|278551|Matron's Call|
+R|Off Hand|279262|Evergreen Shield|
+R|Relic|272436|Libram of Economy|
+O|Weapon|272681|Premier High Warlord's Battle Mace|PvP: Horde Rank 14
+O|Weapon|18717|Hammer of the Grand Crusader|
+O|Weapon|276404|Masterwork Crimson Hammer|Stratholme: Crimson Hammersmith
+O|Off Hand|19312|Lei of the Lifegiver|
+O|Off Hand|15805|Penelope's Rose|
+O|Relic|279248|Libram of Infusion|Crafted: Enchanting
+O|Relic|228175|Libram of Holy Alacrity|
+O|Relic|23201|Libram of Divinity|
+O|Head|252561|Living Crown|Crafted: Leatherworking
+O|Head|278451|Crown of Vigilance|
+O|Head|226981|Soulforge Crown|
+O|Shoulder|278481|Final Bloom Spaulders|
+O|Shoulder|280935|Justice Epaulets|
+O|Shoulder|278442|Sunken Spaulders|
+O|Back|18510|Hide of the Wild|
+O|Back|272413|Drape of Recovery|
+O|Back|18389|Cloak of the Cosmos|
+O|Chest|278296|Aerieguard Breastplate|
+O|Chest|280027|Crownroar Chestplate|Shaper's Terrace
+O|Chest|280934|Justice Tunic|
+O|Wrist|279494|Vambraces of Echoing Stone|
+O|Wrist|278505|Shackles of Lost Sisters|
+O|Wrist|278257|Spiritbound Wristguards|
+O|Hands|278947|Hands of the Ancestors|
+O|Hands|278971|Gloves of Distant Self|
+O|Hands|278438|Soulwake Gauntlets|
+O|Waist|278272|Belt of Restorative Gales|
+O|Waist|278295|Girdle of Soothing Winds|
+O|Waist|14553|Sash of Mercy|
+O|Legs|278414|Miststalker Leggings|
+O|Legs|278474|Legplates of Mourning|
+O|Legs|280933|Justice Legplates|
+O|Feet|280932|Justice Treads|
+O|Feet|278501|Blackthorne Boots|
+O|Feet|278455|Footwraps of Serenity|
+O|Neck|278453|Whisperchain Amulet|
+O|Neck|1443|Jeweled Amulet of Cainwyn|
+O|Neck|18317|Tempest Talisman|
+O|Finger|280213|Darkened Apotheosis Signet|
+O|Finger|275983|Warden's Signet of Resolve|
+O|Finger|18403|Dragonslayer's Signet|
+O|Trinket|270276|Cleansed Vilebranch Icon|Quest: Saving Sharpbeak (The Hinterlands)
+O|Trinket|11819|Second Wind|
+O|Trinket|272439|Serenity Field|

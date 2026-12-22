@@ -1,0 +1,60 @@
+R|Head|252605|Black Dragonscale Helm|Leatherworking
+R|Hands|278205|Longwatch Handguards|Hyjal Summit
+R|Neck|18404|Onyxia Tooth Pendant|Quest: For All To See / Celebrating Good Times
+R|Waist|278308|Moonsplitter Cord|Hyjal Summit
+R|Shoulder|280897|Wildstalker's Spaulders|Hyjal Summit
+R|Legs|278436|Leggings of Borrowed Flesh|Hyjal Summit
+R|Back|278259|Phantom Commander Cloak|Hyjal Summit
+R|Feet|280894|Wildstalker's Greaves|Hyjal Summit
+R|Chest|252483|Dawn Armor|Leatherworking
+R|Finger|278433|Loop of Lingering Echoes|Hyjal Summit
+R|Finger|19325|Don Julio's Band|Alterac Valley
+R|Trinket|13965|Blackhand's Breadth|Quest
+R|Wrist|278473|Sky-Shorn Bracers|Hyjal Summit
+R|Trinket|22321|Heart of Wyrmthalak|LBRS
+R|Weapon|278669|Blackmaw Chopper|Barrow Deeps
+R|Ranged|278219|Featherstorm Longbow|Hyjal Summit
+O|Weapon|278614|Strataspike|Barrow Deeps
+O|Weapon|250619|Legionite Glaive|Blacksmithing
+O|Weapon|279910|Beastslayer's Trident|Quest: Mapping the Way Forward
+O|Ranged|278666|Crystalstring Hornbow|Barrow Deeps
+O|Ranged|19107|Bloodseeker|Quest: The Legend of Korrak / Hero of the Frostwolf
+O|Ranged|2099|Dwarven Hand Cannon|World drop
+O|Head|278302|Crown of the Crescent Hunt|Hyjal Summit
+O|Head|252605|Black Dragonscale Helm|Leatherworking
+O|Head|226887|Beastmaster's Cap|Tier 0.5 Questline
+O|Shoulder|278410|Spaulders of the King's Hunt|Hyjal Summit
+O|Shoulder|272106|Darkspear Epaulets|Darkspear Islands (Exalted, Horde)
+O|Shoulder|18742|Stratholme Militia Shoulderguard|Stratholme trash
+O|Back|278962|Omenfur Pelt|Barrow Deeps
+O|Back|18204|Eskhandar's Pelt|Barrow Deeps
+O|Back|13340|Cape of the Black Baron|Stratholme: Baron Rivendare
+O|Chest|278275|Cuirass of the Broken Oath|Hyjal Summit
+O|Chest|252483|Dawn Armor|Leatherworking
+O|Chest|226886|Beastmaster's Tunic|Tier 0.5 Questline
+O|Wrist|278499|Kindred Bands|Hyjal Summit
+O|Wrist|18375|Bracers of the Eclipse|Dire Maul West: Prince Tortheldrin
+O|Wrist|226885|Beastmaster's Bindings|Tier 0.5 Questline
+O|Hands|278205|Longwatch Handguards|Hyjal Summit
+O|Hands|15063|Devilsaur Gauntlets|Leatherworking
+O|Hands|226883|Beastmaster's Gauntlets|Tier 0.5 Questline
+O|Waist|278256|Belt of Endless Marches|Hyjal Summit
+O|Waist|272397|Ranger's Belt|Pix Xizzix
+O|Waist|22232|Marksman's Girdle|UBRS: Urok Doomhowl
+O|Legs|278553|Prestor's Stride|Onyxia's Lair: Onyxia
+O|Legs|15062|Devilsaur Leggings|Leatherworking
+O|Legs|18736|Plaguehound Leggings|Stratholme trash
+O|Feet|278919|Pulsewalker Boots|Barrow Deeps
+O|Feet|226881|Beastmaster's Treads|Tier 0.5 Questline
+O|Feet|13967|Windreaver Greaves|Scholomance: Kirtonos the Herald
+O|Neck|278298|Skywarden Pendant|Hyjal Summit
+O|Neck|15411|Mark of Fordring|Quest: In Dreams
+O|Neck|22340|Pendant of Celerity|LBRS: Lord Valthalak
+O|Finger|278426|Gloomrunner's Ring|Hyjal Summit
+O|Finger|19325|Don Julio's Band|Alterac Valley
+O|Finger|272408|Cutthroat's Signet|Pix Xizzix
+O|Finger|18500|Tarnished Elven Ring|Dire Maul North tribute
+O|Trinket|22321|Heart of Wyrmthalak|LBRS
+O|Trinket|13965|Blackhand's Breadth|Quest
+O|Trinket|280071|Flamebreak Talisman|Blackmaw Hold: Unbound Spirit
+O|Trinket|18537|Counterattack Lodestone|Dire Maul North tribute

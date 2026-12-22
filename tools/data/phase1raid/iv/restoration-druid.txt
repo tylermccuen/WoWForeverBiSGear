@@ -1,0 +1,14 @@
+R|Head|280977|Grovekeeper Cover
+R|Hands|280965|Grovekeeper Handguards
+R|Neck|278913|Umbrinoth's Heart
+R|Waist|278272|Belt of Restorative Gales
+R|Shoulder|280976|Grovekeeper Pauldrons
+R|Legs|280971|Grovekeeper Legguards
+R|Back|278317|Shroud of Vitality
+R|Chest|280974|Grovekeeper Chestguard
+R|Finger|275983|Warden's Signet of Resolve
+R|Finger|278519|Votive Ring
+R|Trinket|272439|Serenity Field
+R|Wrist|278505|Shackles of Lost Sisters
+R|Trinket|19288|Darkmoon Card: Blue Dragon
+R|Relic|279250|Idol of Swiftness

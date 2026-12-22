@@ -1,0 +1,47 @@
+R|Head|278488|Thaloruun, Crown of the Wild King
+R|Neck|279498|Locket of Forbidden Love
+R|Shoulder|280876|Grimstitch Spaulders
+R|Back|18204|Eskhandar's Pelt
+R|Chest|280879|Grimstitch Chestpiece
+R|Wrist|278977|Nightwarden Bindings
+R|Hands|280875|Grimstitch Gloves
+R|Waist|278308|Moonsplitter Cord
+R|Legs|280872|Grimstitch Pants
+R|Feet|280878|Grimstitch Boots
+R|Finger|278945|The Uncertain Circle
+R|Finger|280212|Band of Fallen Ambition
+R|Trinket|22321|Heart of Wyrmthalak
+R|Trinket|11815|Hand of Justice
+R|Main Hand|278461|Secare'alas, Edge of Shattering Skies
+R|Off Hand|12590|Felstriker
+R|Ranged|278260|Wraithfang Knives
+O|Main Hand|272843|Premier Grand Marshal's Dirk
+O|Main Hand|12783|Heartseeker
+O|Off Hand|18392|Distracting Dagger
+O|Off Hand|13368|Bonescraper
+O|Ranged|2100|Precisely Calibrated Boomstick
+O|Ranged|18323|Satyr's Bow
+O|Head|226829|Darkmantle Cap
+O|Head|16707|Shadowcraft Cap
+O|Neck|15411|Mark of Fordring
+O|Neck|19491|Amulet of the Darkmoon
+O|Shoulder|226826|Darkmantle Spaulders
+O|Shoulder|271955|Theramore Pauldrons
+O|Back|272414|Howler's Furs
+O|Back|13340|Cape of the Black Baron
+O|Chest|226825|Darkmantle Tunic
+O|Chest|252483|Dawn Armor
+O|Wrist|226830|Darkmantle Bracers
+O|Wrist|16710|Shadowcraft Bracers
+O|Hands|15063|Devilsaur Gauntlets
+O|Hands|21278|Stormshroud Gloves
+O|Waist|272395|Assassin's Waistguard
+O|Waist|20117|Highlander's Leather Girdle
+O|Legs|15062|Devilsaur Leggings
+O|Legs|15057|Stormshroud Pants
+O|Feet|226831|Darkmantle Footpads
+O|Feet|16711|Shadowcraft Boots
+O|Finger|275981|Warden's Signet of Ferocity
+O|Finger|19325|Don Julio's Band
+O|Trinket|19120|Rune of the Guard Captain
+O|Trinket|270275|Cleansed Vilebranch Medallion

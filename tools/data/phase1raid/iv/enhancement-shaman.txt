@@ -1,0 +1,42 @@
+R|Head|278488|Thaloruun, Crown of the Wild King
+R|Hands|280952|Spiritcaller Grips
+R|Neck|279498|Locket of Forbidden Love
+R|Waist|278308|Moonsplitter Cord
+R|Shoulder|280956|Spiritcaller Spaulders
+R|Legs|280954|Spiritcaller Leggings
+R|Back|278539|Astral Veil
+R|Feet|280953|Spiritcaller Treads
+R|Chest|280955|Spiritcaller Armor
+R|Wrist|278499|Kindred Bands
+R|Finger|278921|Ring of Violet Diamonds
+R|Finger|278311|Ring of Last Light
+R|Trinket|278304|Prism of Duality
+R|Trinket|22321|Heart of Wyrmthalak
+R|Weapon|278217|Wyr'raendor, the Rotcleaver
+R|Relic|272432|Totem of the Maelstrom
+O|Weapon|272858|Premier Grand Marshal's Demolisher|PvP: Alliance Rank 14
+O|Weapon|272682|Premier High Warlord's Destroyer|PvP: Horde Rank 14
+O|Relic|22395|Totem of Rage
+O|Relic|278440|Totem of The Undergrove
+O|Head|280957|Spiritcaller Crown
+O|Head|227021|Face of The Five Thunders
+O|Neck|278475|Gorget of Remorse
+O|Neck|18404|Onyxia Tooth Pendant
+O|Shoulder|278607|Auroral Epaulets
+O|Shoulder|278431|Pauldrons of the Hollow God
+O|Back|18204|Eskhandar's Pelt
+O|Back|272411|Arcanoweave Cloak
+O|Chest|278931|Breastplate of the Drowned Moon
+O|Chest|278314|Chain of the Dark Elder
+O|Wrist|279494|Vambraces of Echoing Stone
+O|Wrist|278458|Bracers of Natural Order
+O|Hands|278941|Songwood Grasps
+O|Hands|278496|Starbreaker Gauntlets
+O|Waist|279497|Warbelt of the Wildlord
+O|Waist|278616|Winterhide Cinch
+O|Legs|278611|Legguards of Bitter Cold
+O|Legs|252486|Ironfeather Leggings
+O|Feet|278301|Phasewalkers
+O|Feet|274198|Premier Knight-Champion's Scalemail Boots
+O|Finger|278981|Signet of Darkhallow
+O|Trinket|13209|Seal of the Dawn

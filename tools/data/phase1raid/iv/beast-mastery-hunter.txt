@@ -1,0 +1,52 @@
+R|Head|252605|Black Dragonscale Helm
+R|Hands|278205|Longwatch Handguards
+R|Neck|18404|Onyxia Tooth Pendant
+R|Waist|278308|Moonsplitter Cord
+R|Shoulder|280897|Wildstalker's Spaulders
+R|Legs|278436|Leggings of Borrowed Flesh
+R|Back|278259|Phantom Commander Cloak
+R|Feet|280894|Wildstalker's Greaves
+R|Chest|252483|Dawn Armor
+R|Finger|278433|Loop of Lingering Echoes
+R|Finger|19325|Don Julio's Band
+R|Trinket|13965|Blackhand's Breadth
+R|Wrist|278473|Sky-Shorn Bracers
+R|Trinket|22321|Heart of Wyrmthalak
+R|Weapon|278669|Blackmaw Chopper
+R|Ranged|278219|Featherstorm Longbow
+O|Weapon|278614|Strataspike
+O|Weapon|250619|Legionite Glaive
+O|Weapon|279910|Beastslayer's Trident
+O|Ranged|278666|Crystalstring Hornbow
+O|Ranged|19107|Bloodseeker
+O|Ranged|2099|Dwarven Hand Cannon
+O|Head|278302|Crown of the Crescent Hunt
+O|Head|18421|Backwood Helm
+O|Shoulder|278410|Spaulders of the King's Hunt
+O|Shoulder|272106|Darkspear Epaulets
+O|Shoulder|18742|Stratholme Militia Shoulderguard
+O|Back|278962|Omenfur Pelt
+O|Back|18204|Eskhandar's Pelt
+O|Back|13340|Cape of the Black Baron
+O|Chest|278275|Cuirass of the Broken Oath
+O|Chest|226886|Beastmaster's Tunic
+O|Wrist|278499|Kindred Bands
+O|Wrist|18375|Bracers of the Eclipse
+O|Wrist|226885|Beastmaster's Bindings
+O|Hands|15063|Devilsaur Gauntlets
+O|Hands|226883|Beastmaster's Gauntlets
+O|Waist|278256|Belt of Endless Marches
+O|Waist|272397|Ranger's Belt
+O|Waist|22232|Marksman's Girdle
+O|Legs|278553|Prestor's Stride
+O|Legs|15062|Devilsaur Leggings
+O|Legs|18736|Plaguehound Leggings
+O|Feet|278919|Pulsewalker Boots
+O|Feet|226881|Beastmaster's Treads
+O|Feet|13967|Windreaver Greaves
+O|Neck|278298|Skywarden Pendant
+O|Neck|15411|Mark of Fordring
+O|Neck|22340|Pendant of Celerity
+O|Finger|278426|Gloomrunner's Ring
+O|Finger|272408|Cutthroat's Signet
+O|Trinket|280071|Flamebreak Talisman

@@ -1,0 +1,48 @@
+R|Head|280918|Halo of Conviction
+R|Neck|18723|Animated Chain Necklace
+R|Shoulder|280917|Pauldrons of Conviction
+R|Back|278317|Shroud of Vitality
+R|Chest|280912|Robes of Conviction
+R|Wrist|278505|Shackles of Lost Sisters
+R|Hands|280913|Handguards of Conviction
+R|Waist|278272|Belt of Restorative Gales
+R|Legs|278448|Lucid Slumber Leggings
+R|Feet|280914|Boots of Conviction
+R|Finger|278498|Astraea's Promise
+R|Finger|278519|Votive Ring
+R|Trinket|18371|Mindtap Talisman
+R|Trinket|272439|Serenity Field
+R|Weapon|278664|Gallowsbough
+R|Wand|278667|Sorrow's Reflection
+O|Weapon|278551|Matron's Call
+O|Weapon|13360|Gift of the Elven Magi
+O|Off Hand|19312|Lei of the Lifegiver
+O|Off Hand|15805|Penelope's Rose
+O|Weapon|13249|Argent Crusader
+O|Wand|278305|Wand of Pale Light
+O|Wand|249385|Brilliant Wand
+O|Head|278318|Headdress of Enduring Faith
+O|Head|14140|Mooncloth Circlet
+O|Shoulder|278263|Spritewing Mantle
+O|Shoulder|226951|Virtuous Mantle
+O|Back|20427|Battle Healer's Cloak
+O|Back|276072|Soulwoven Drape
+O|Chest|14154|Truefaith Vestments
+O|Chest|12462|Embrace of the Wind Serpent
+O|Chest|278299|Robe of Veiled Stars
+O|Wrist|13958|Wyrmthalak's Shackles
+O|Wrist|19595|Dryad's Wrist Bindings
+O|Hands|254095|Gilded Gloves
+O|Hands|18409|Mooncloth Gloves
+O|Waist|18405|Belt of the Archmage
+O|Waist|226948|Virtuous Belt
+O|Legs|278203|Moonwoven Leggings
+O|Legs|11841|Senior Designer's Pantaloons
+O|Feet|275609|Swarmtender's Footpads
+O|Feet|15802|Mooncloth Boots
+O|Neck|278453|Whisperchain Amulet
+O|Neck|1443|Jeweled Amulet of Cainwyn
+O|Finger|280213|Darkened Apotheosis Signet
+O|Finger|275740|Ring of Nature's Cycles
+O|Trinket|17064|Shard of the Scale
+O|Trinket|12930|Briarwood Reed

@@ -1,0 +1,44 @@
+R|Head|278280|Tempestwing Circlet
+R|Neck|278495|King's Covenant
+R|Shoulder|278946|Deepburn Mantle
+R|Back|278539|Astral Veil
+R|Chest|14153|Robe of the Void
+R|Wrist|19595|Dryad's Wrist Bindings
+R|Hands|278971|Gloves of Distant Self
+R|Waist|18405|Belt of the Archmage
+R|Legs|279495|Leggings of Overwhelming Power
+R|Feet|278463|Shriekstep Slippers
+R|Finger|278981|Signet of Darkhallow
+R|Finger|275982|Warden's Signet of Brilliance
+R|Trinket|272438|Weakness Analyzer
+R|Weapon|278229|Soulrip Staff
+R|Wand|278226|Wand of Forgotten Wails
+O|Weapon|18534|Rod of the Ogre Magi
+O|Weapon|13937|Headmaster's Charge
+O|Off Hand|19309|Tome of Shadow Force
+O|Off Hand|18316|Obsidian Bauble
+O|Wand|13396|Skul's Ghastly Touch
+O|Wand|13938|Bonecreeper Stylus
+O|Head|22267|Spellweaver's Turban
+O|Head|18727|Crimson Felt Hat
+O|Neck|18691|Dark Advisor's Pendant
+O|Neck|22403|Nacreous Shell Necklace
+O|Shoulder|19050|Mantle of the Timbermaw
+O|Shoulder|14112|Felcloth Shoulders
+O|Back|272411|Arcanoweave Cloak
+O|Back|11623|Spritecaster Cape
+O|Chest|14136|Robe of Winter Night
+O|Chest|280057|Robes of Dark Summons
+O|Wrist|13409|Tearfall Bracers of Shadow Wrath
+O|Wrist|18497|Sublime Wristguards
+O|Hands|18407|Felcloth Gloves
+O|Hands|13253|Hands of Power
+O|Waist|11662|Ban'thok Sash
+O|Waist|254087|Black Waistcord
+O|Legs|22342|Leggings of Torment
+O|Legs|13170|Skyshroud Leggings
+O|Feet|10247|Master's Boots of Shadow Wrath
+O|Feet|11822|Omnicast Boots
+O|Finger|12545|Eye of Orgrimmar
+O|Trinket|18467|Royal Seal of Eldre'Thalas
+O|Trinket|12930|Briarwood Reed
