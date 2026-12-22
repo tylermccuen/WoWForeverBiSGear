@@ -1626,19 +1626,35 @@ end
 -- click time (a link kept from earlier can be out of date, and chat then
 -- refuses to send the message), and put in chat with the game's own call.
 function ns.ItemClick(itemID, savedLink)
-    local link
-    if itemID then
+    -- what the click asks for is read now: the item may need a moment to load
+    local toChat = IsModifiedClick and IsModifiedClick("CHATLINK")
+    local dressUp = IsModifiedClick and IsModifiedClick("DRESSUP")
+    if not (toChat or dressUp) then return end
+    local function send(link)
+        if not link then return end
+        if toChat and ChatEdit_InsertLink then
+            ChatEdit_InsertLink(link)
+        elseif HandleModifiedItemClick then
+            HandleModifiedItemClick(link)
+        end
+    end
+    local function fresh()
+        if not itemID then return nil end
         local getInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
-        local ok, _, fresh = pcall(getInfo, itemID)
-        if ok and type(fresh) == "string" then link = fresh end
+        local ok, _, link = pcall(getInfo, itemID)
+        if ok and type(link) == "string" then return link end
     end
-    link = link or savedLink
-    if not link then return end
-    if IsModifiedClick and IsModifiedClick("CHATLINK") and ChatEdit_InsertLink then
-        ChatEdit_InsertLink(link)
-    elseif HandleModifiedItemClick then
-        HandleModifiedItemClick(link)
+    local link = fresh()
+    if link then send(link) return end
+    -- not seen by this client yet (new raid loot): ask the server, then link it
+    if itemID and Item and Item.CreateFromItemID then
+        local item = Item:CreateFromItemID(itemID)
+        if item and item.ContinueOnItemLoad then
+            item:ContinueOnItemLoad(function() send(fresh() or savedLink) end)
+            return
+        end
     end
+    send(savedLink)
 end
 
 local function podiumWhyEnter(self)

@@ -873,6 +873,21 @@ check("shift-click puts a fresh link in chat", function()
   ns.ItemClick(18680, "|cff0070dd|Hitem:18680|h[Old]|h|r")
   C_Item.GetItemInfo = saveInfo; IsModifiedClick = nil; ChatEdit_InsertLink = nil
   if not sentLink or not sentLink:find("[Thing]", 1, true) then error("used the old link: " .. tostring(sentLink)) end
+  -- an item this client hasn't loaded yet (new raid loot): linked once it loads
+  sentLink = nil
+  local loaded = false
+  C_Item.GetItemInfo = function(id) if loaded then return "Raid Thing", "|cffa335ee|Hitem:" .. id .. "::::::::60:::::|h[Raid Thing]|h|r" end end
+  local waiting
+  local savedItem = _G.Item
+  _G.Item = { CreateFromItemID = function(_, id) return { ContinueOnItemLoad = function(_, cb) waiting = cb end } end }
+  IsModifiedClick = function(what) return what == "CHATLINK" end
+  ChatEdit_InsertLink = function(l) sentLink = l; return true end
+  ns.ItemClick(278489, nil)
+  IsModifiedClick = function() return false end   -- shift already let go when the item arrives
+  loaded = true
+  if waiting then waiting() end
+  C_Item.GetItemInfo = saveInfo; IsModifiedClick = nil; ChatEdit_InsertLink = nil; _G.Item = savedItem
+  if not sentLink or not sentLink:find("[Raid Thing]", 1, true) then error("uncached item not linked: " .. tostring(sentLink)) end
 end)
 check("boss tips: every raid boss listed, tips kept short", function()
   local want = { ["Onyxia's Lair"] = 3, ["Barrow Deeps"] = 9, ["Hyjal Summit"] = 13 }

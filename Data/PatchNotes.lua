@@ -8,6 +8,7 @@ ns.PatchNotes = {
         [=[**Making materials:** crafting one of the step's materials (like Bolt of Silk Cloth for Small Silk Packs) now shows "materials" on the dial and "Making Bolt of Silk Cloth for this step (14 in bags)" under it. The countdown starts again when you go back to the step's craft.]=],
         [=[**Craft speed:** cancelled crafts no longer count toward your measured crafting speed. If an older version saved a speed far slower than the game's cast time (like 25s for a 5 second craft), the addon ignores it and uses the game's time instead.]=],
         [=[**Enchants and Consumables tabs work on Phase 1:** they were greyed out on the new Phase 1 lists. They now show the same enchants and consumables as the Pre-raid lists (the guides haven't changed them for the raids yet), with the weapon enchant matched to your Phase 1 weapon.]=],
+        [=[**Shift-click links work for raid loot:** shift-clicking an item you've never seen (most new raid gear) did nothing, because the game hadn't loaded it yet. The addon now asks the game for the item and puts the link in chat as soon as it arrives.]=],
         [=[**Addon list blurb:** the one-line description in the in-game addon list now mentions the Phase 1 raid lists.]=],
     } },
     { version = [=[1.12.0]=], notes = {
