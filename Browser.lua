@@ -2018,6 +2018,15 @@ function ns.RefreshBrowser()
     if not guide then return end
     local pp = frame.previewPane
     if pp and pp.bossView and ns.char.listMode ~= "bosses" then pp.bossView:Hide(); pp.scroll:Show() end
+    ns.HideLevelingBar(pp)
+    -- under 60 the Leveling tab comes first (once), and Raid Check and Bosses
+    -- wait for 60; at 60 the Leveling tab goes away
+    if ns.IsLeveling() then
+        if not ns.char.levelingSeen then ns.char.levelingSeen = true; ns.char.listMode = "leveling" end
+        if ns.char.listMode == "raid" or ns.char.listMode == "bosses" then ns.char.listMode = "leveling" end
+    elseif ns.char.listMode == "leveling" then
+        ns.char.listMode = "ranked"
+    end
 
     -- items that weren't on this spec's list in the previous phase
     local prevSet
@@ -2051,6 +2060,17 @@ function ns.RefreshBrowser()
     end
     frame.previewPane:Hide()
     if frame.tierPane then frame.tierPane:Hide() end
+    -- Leveling tab (under 60): time to 60 at your pace
+    if ns.char.listMode == "leveling" then
+        ns.UpdateListTabs("leveling", guide)
+        frame.listScroll:Hide()
+        frame.raidPane:Hide()
+        for _, h in pairs(frame.headers or {}) do h:Hide() end
+        countText:SetText("")
+        ns.ShowLevelingPage(frame.previewPane)
+        frame.previewPane:Show()
+        return
+    end
     -- Bosses tab: TL;DR of each boss fight
     if ns.char.listMode == "bosses" then
         ns.UpdateListTabs("bosses", guide)
@@ -2512,13 +2532,14 @@ end
 
 -- List tabs along the bottom edge of the window (like the character panel)
 local LIST_TABS = {
+    { mode = "leveling", icon = "Interface\\Icons\\INV_Misc_PocketWatch_01", text = "Leveling", tip = "How long until level 60 at your pace: the next level, 40 and 60, your XP per hour and how long recent levels took. Shown until you reach 60.", leveling = true },
     { mode = "ranked", icon = "Interface\\Icons\\INV_Helmet_03",      text = "Gear",        tip = "1st, 2nd and 3rd place for each slot. 1st place is the best pre-raid item; 2nd and 3rd are good picks that are often easier to get." },
     { mode = "tiers", icon = "Interface\\Icons\\INV_Misc_Note_02",       text = "Tier List",   tip = "Which specs are strongest right now, for DPS, tanks and healers, with the date the list is from. Click a spec to see its gear." },
     { mode = "enchants", icon = "Interface\\Icons\\INV_Enchant_EssenceMagicLarge",    text = "Enchants",    tip = "The enchant, arcanum or armor kit for each slot." },
     { mode = "consumables", icon = "Interface\\Icons\\INV_Potion_54", text = "Consumables", tip = "Raid shopping list: flask, elixirs, food, weapon oil or stone and potions." },
-    { mode = "raid", icon = "Interface\\Icons\\INV_Misc_Spyglass_02",        text = "Raid Check",  tip = "Is your character ready to raid? Hit, defense, empty slots, enchants and your gear's stats against the BiS set." },
+    { mode = "raid", icon = "Interface\\Icons\\INV_Misc_Spyglass_02",        text = "Raid Check",  tip = "Is your character ready to raid? Hit, defense, empty slots, enchants and your gear's stats against the BiS set.", max = true },
     { mode = "pet", icon = "Interface\\Icons\\Ability_Hunter_BeastCall",         text = "Pet",         tip = "Hunters: which pet to bring to raids for your spec, and whether your current pet is the one.", hunter = true },
-    { mode = "bosses", icon = "Interface\\Icons\\INV_Misc_Bone_HumanSkull_01",      text = "Bosses",      tip = "Raid boss fights in a line or two each, to jog your memory before the pull." },
+    { mode = "bosses", icon = "Interface\\Icons\\INV_Misc_Bone_HumanSkull_01",      text = "Bosses",      tip = "Raid boss fights in a line or two each, to jog your memory before the pull.", max = true },
     { mode = "professions", icon = "Interface\\Icons\\Trade_BlackSmithing", text = "Professions", tip = "Step-by-step leveling guides for every profession, with your skill, map pins and the camp.", action = true },
     { mode = "about", icon = "Interface\\Icons\\INV_Misc_Book_11",       text = "About",       tip = "Version, links and patch notes: what's new in each update." },
 }
@@ -2568,6 +2589,7 @@ local function createListTabs()
             GameTooltip:SetOwner(self, "ANCHOR_TOP")
             GameTooltip:AddLine(info.text)
             GameTooltip:AddLine(info.tip, 1, 1, 1, true)
+            if info.max and ns.IsLeveling() then GameTooltip:AddLine("Opens at level 60.", 1, 0.5, 0.25) end
             GameTooltip:Show()
         end)
         tab:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -2582,11 +2604,15 @@ function ns.UpdateListTabs(mode, guide)
     if not listTabs then return end
     local have = { ranked = true, bis = true, realistic = guide and guide.realistic ~= nil,
                    enchants = guide and guide.enchants ~= nil, consumables = guide and guide.consumables ~= nil,
-                   raid = true, pet = true, about = true, bosses = true, tiers = true, professions = true }
+                   raid = true, pet = true, about = true, bosses = true, tiers = true, professions = true, leveling = true }
+    -- under 60: the Leveling tab shows; Raid Check and Bosses wait for 60
+    local leveling = ns.IsLeveling()
+    for _, info in ipairs(LIST_TABS) do if info.max and leveling then have[info.mode] = false end end
     for i, info in ipairs(LIST_TABS) do
         local tab = listTabs[i]
         -- the Pet tab is only there for hunters; the shown tabs close up
         if info.hunter then tab:SetShown(select(2, UnitClass("player")) == "HUNTER") end
+        if info.leveling then tab:SetShown(leveling) end
         if i > 1 then
             local prev
             for j = i - 1, 1, -1 do if listTabs[j]:IsShown() then prev = listTabs[j] break end end

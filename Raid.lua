@@ -921,6 +921,7 @@ function ns.UpdateRaidCompanion()
     local browser = _G.ForeverBiSFrame
     local browserOpen = browser and browser:IsShown() and ns.db.compactWithCharacter
     local want = char:IsShown() and ns.db.raidWithCharacter ~= false and not browserOpen
+        and not (ns.IsLeveling and ns.IsLeveling())   -- the raid check opens at 60
     if want then
         if not panel then createPanel() end
         panel:SetScale(ns.db.windowScale or 1)
@@ -944,7 +945,12 @@ end
 
 -- /bis raid: open the browser on the Raid Check tab
 function ns.ToggleRaidCheck()
-    ns.char.listMode = "raid"
+    if ns.IsLeveling and ns.IsLeveling() then
+        ns.Print("The raid check opens at level 60. Here's how long until then.")
+        ns.char.listMode = "leveling"
+    else
+        ns.char.listMode = "raid"
+    end
     local browser = _G.ForeverBiSFrame
     if not browser or not browser:IsShown() then ns.ToggleBrowser() else ns.RefreshBrowser() end
 end

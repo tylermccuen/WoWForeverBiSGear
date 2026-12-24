@@ -2,6 +2,10 @@ local _, ns = ...
 
 -- Made by tools/gen_patchnotes.py from CHANGELOG.md. Don't edit by hand.
 ns.PatchNotes = {
+    { version = [=[1.13.0]=], notes = {
+        [=[**New Leveling tab (under 60):** shows how long until level 60 at your own pace, with the time to your next level, to 40 (riding) and to 50, your XP per hour and how long your last few levels took. It learns your pace as you play (time spent AFK isn't counted) and keeps it between sessions; until it has about 15 minutes of play it uses a typical pace. Rested XP and your /played time are shown too. The tab opens first on characters under 60 and goes away when you hit 60.]=],
+        [=[**Raid Check and Bosses wait for level 60:** under 60 those tabs are greyed out, the raid panel next to the character window stays hidden, and `/bis raid` opens the Leveling tab instead. The gear, enchant and consumable lists are still there to plan ahead.]=],
+    } },
     { version = [=[1.12.1]=], notes = {
         [=[**Easier to see where to train:** when the next step in a profession guide is to train a new rank (or learn the profession), the craft panel beside your profession window now shows the trainer in its own highlighted "Where to train" box, right under the step: who, where and the cost. The other notes from that step, like formulas to buy while you're there, are listed under "While you're there", and the "is capped" warning is no longer repeated below. If you're not high enough level yet, the box says so in red.]=],
         [=[**Craft dial fixes:** the countdown now follows how many crafts you have left instead of a stopwatch, so it no longer runs down to 0s while crafts are still left. It stops as soon as you craft something else or cancel a craft, instead of a while later.]=],

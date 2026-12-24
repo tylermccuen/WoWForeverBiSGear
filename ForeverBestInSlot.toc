@@ -28,6 +28,7 @@ Data\Quests.lua
 # Add new phases here, e.g.:
 # Data\Phase3.lua
 Items.lua
+Leveling.lua
 LinkPopup.lua
 Tooltip.lua
 Browser.lua

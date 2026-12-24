@@ -58,7 +58,7 @@ CreateAtlasMarkup = function() return "" end
 
 local ns = {}
 local events = {}
-local files = {"Core.lua","Style.lua","Data/Phases.lua","Data/DataInfo.lua","Data/Phase1Options.lua","Data/Phase1.lua","Data/Phase2.lua","Data/Crafting.lua","Data/DropRates.lua","Data/Bosses.lua","Data/Pets.lua","Data/BossTips.lua","Data/PlayerNotes.lua","Data/PatchNotes.lua","Data/Quests.lua","Items.lua","LinkPopup.lua","Tooltip.lua","Browser.lua","Raid.lua","Boss.lua","Quests.lua","Minimap.lua","Options.lua"}
+local files = {"Core.lua","Style.lua","Data/Phases.lua","Data/DataInfo.lua","Data/Phase1Options.lua","Data/Phase1.lua","Data/Phase2.lua","Data/Crafting.lua","Data/DropRates.lua","Data/Bosses.lua","Data/Pets.lua","Data/BossTips.lua","Data/PlayerNotes.lua","Data/PatchNotes.lua","Data/Quests.lua","Items.lua","Leveling.lua","LinkPopup.lua","Tooltip.lua","Browser.lua","Raid.lua","Boss.lua","Quests.lua","Minimap.lua","Options.lua"}
 for _,f in ipairs(files) do assert(loadfile(f))("ForeverBestInSlot", ns) end
 local function fire(ev, ...)
   for _, f in ipairs(ALLFRAMES) do
@@ -914,6 +914,70 @@ check("tab bar: Professions and About stay clickable (not greyed out)", function
     if not found then error("no tab " .. name) end
     if found.styled == true and found.styleEnabled ~= true then error(name .. " tab greyed out") end
   end
+end)
+check("under 60: Leveling tab first, time to 60, Raid Check and Bosses wait", function()
+  local f = _G.ForeverBiSFrame
+  if not f:IsShown() then ns.ToggleBrowser() end
+  local function tab(name)
+    for i = 1, 12 do local t = _G["ForeverBiSFrameTab" .. i]; if t and t:GetText() == name then return t end end
+    error("no tab " .. name)
+  end
+  -- level 60: no Leveling tab
+  ns.char.listMode = "ranked"; ns.RefreshBrowser()
+  if tab("Leveling"):IsShown() then error("Leveling tab shown at 60") end
+  local sL, sX, sM, sA, sR = UnitLevel, UnitXP, UnitXPMax, UnitIsAFK, GetXPExhaustion
+  local lvl, xp = 34, 30000
+  local ok, err = pcall(function()
+  UnitLevel = function() return lvl end
+  UnitXP = function() return xp end
+  UnitXPMax = function() return 62800 end
+  UnitIsAFK = function() return false end
+  GetXPExhaustion = function() return 5000 end
+  ns.char.leveling, ns.char.levelingSeen = nil, nil
+  ns.RefreshBrowser()
+  if ns.char.listMode ~= "leveling" then error("first open under 60 not on Leveling: " .. tostring(ns.char.listMode)) end
+  if not tab("Leveling"):IsShown() then error("Leveling tab hidden") end
+  if tab("Raid Check").styleEnabled ~= false then error("Raid Check not greyed") end
+  if tab("Bosses").styleEnabled ~= false then error("Bosses not greyed") end
+  if tab("Gear").styleEnabled ~= true then error("Gear greyed") end
+  local text = f.previewPane.text:GetText() or ""
+  for _, want in ipairs({ "Level 35", "Level 40", "Level 60", "Learning your pace", "Rested: 5000" }) do
+    if not text:find(want, 1, true) then error("page missing " .. want) end
+  end
+  -- typical pace from 34: the curve's 1-60 total is about 150 hours
+  local typ = ns.LevelingTimeTo(60, 1)
+  if typ < 80 * 3600 or typ > 130 * 3600 then error("typical 34-60 " .. typ / 3600) end
+  -- play 30 minutes at twice the typical rate, with a level-up in the middle
+  xp = 50000; ns.LevelingXPUpdate()
+  for i = 1, 180 do
+    xp = xp + ns.TypicalXPRate(lvl) * 2 * 10 / 3600
+    if xp >= 62800 then xp = xp - 62800; lvl = lvl + 1 end
+    ns.LevelingXPUpdate(); ns.LevelingTick(10)
+  end
+  if lvl ~= 35 then error("test should level up once: " .. lvl) end
+  local pace, measured = ns.LevelingPace()
+  if not measured or pace < 1.8 or pace > 2.2 then error("pace " .. tostring(pace)) end
+  -- time spent AFK doesn't count
+  UnitIsAFK = function() return true end
+  local before = ns.char.leveling.levelSec[35] or 0
+  ns.LevelingTick(10)
+  if (ns.char.leveling.levelSec[35] or 0) ~= before then error("AFK time counted") end
+  UnitIsAFK = function() return false end
+  ns.RefreshBrowser()
+  text = f.previewPane.text:GetText() or ""
+  if not text:find("faster than most", 1, true) then error("pace not shown: " .. text) end
+  if not (f.previewPane.lvlBar and f.previewPane.lvlBar.title:GetText():find("Level 35", 1, true)) then error("bar title") end
+  -- Raid Check sends you to Leveling under 60
+  ns.ToggleRaidCheck()
+  if ns.char.listMode ~= "leveling" then error("raid check opened under 60") end
+  -- at 60 the Leveling tab goes and the page moves on
+  UnitLevel = function() return 60 end
+  ns.RefreshBrowser()
+  if ns.char.listMode ~= "ranked" or tab("Leveling"):IsShown() then error("still leveling at 60") end
+  if tab("Raid Check").styleEnabled ~= true then error("Raid Check greyed at 60") end
+  end)
+  UnitLevel, UnitXP, UnitXPMax, UnitIsAFK, GetXPExhaustion = sL, sX, sM, sA, sR
+  if not ok then error(err, 0) end
 end)
 check("Bosses tab: raid list, boss card with model, back to text pages", function()
   ns.char.selectedClass, ns.char.selectedSpec, ns.char.listMode = "HUNTER", "Marksmanship", "bosses"
