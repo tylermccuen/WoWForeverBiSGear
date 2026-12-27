@@ -509,6 +509,8 @@ local function build()
   gear:SetSize(110, 22)
   gear:SetPoint("TOPLEFT", 14, -12)
   gear:SetText("< Gear (BiS)")
+  -- above the title-bar drag strip, which would otherwise take the click
+  gear:SetFrameLevel((f.dragBar and f.dragBar:GetFrameLevel() or f:GetFrameLevel()) + 5)
   gear:SetScript("OnClick", function()
     local left, top = f:GetLeft(), f:GetTop()
     f:Hide()

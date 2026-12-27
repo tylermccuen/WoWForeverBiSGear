@@ -1,6 +1,7 @@
 # Forever Best In Slot
 
 ## 1.13.1
+- **Fixed:** the "< Gear (BiS)" button in the profession guides window didn't respond to clicks; it takes you back to the gear window again.
 - **Mini window:** drag the window's corner to make it narrow and it turns into a mini window for browsing on the go: icon-only tabs, the class, spec and slot pickers, a single item column (hover an item for where it drops) and no footer. The Leveling page stacks its cards, Bosses drops the model, and the Tier List waits for the full window. Drag it wider and everything comes back; it opens at the size you left it. While you're running it fades to see-through and comes back when you stop or point at it (Settings: "Small window fades while you move").
 - **Leveling tab redesigned:** the time to 60 is now the headline, with your XP bar for this level (rested XP in blue, like the game's), a 1-to-60 bar, cards for your next level, riding at 40, level 50 and level 60, your pace, and bars for how long your recent levels took.
 - **When you'll ding:** the next level card (and any milestone under 8 hours away) shows the clock time you'd get there if you keep leveling, like "by 10:45 AM", in the game clock's 12 or 24 hour style.
