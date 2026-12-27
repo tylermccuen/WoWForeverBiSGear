@@ -971,10 +971,20 @@ check("under 60: Leveling tab first, time to 60, Raid Check and Bosses wait", fu
   if lvl ~= 35 then error("test should level up once: " .. lvl) end
   local pace, measured = ns.LevelingPace()
   if not measured or pace < 1.8 or pace > 2.2 then error("pace " .. tostring(pace)) end
-  -- half an hour in town or crafting (no XP) doesn't drag the pace down
+  -- half an hour in town (resting, no XP) doesn't drag the pace down
+  local sRest = IsResting
+  IsResting = function() return true end
   for i = 1, 180 do ns.LevelingTick(10) end
+  IsResting = sRest
   local pace2 = ns.LevelingPace()
-  if math.abs(pace2 - pace) > 0.05 then error("idle time lowered pace " .. pace .. " -> " .. pace2) end
+  if math.abs(pace2 - pace) > 0.05 then error("town time lowered pace " .. pace .. " -> " .. pace2) end
+  -- half an hour questing out in the world with no XP, then a bulk turn-in
+  -- worth an hour at twice the typical rate: the pace holds near 2, it doesn't spike
+  for i = 1, 180 do ns.LevelingTick(10) end
+  xp = xp + ns.TypicalXPRate(lvl) * 2 * 0.5
+  for i = 1, 30 do ns.LevelingTick(10) end
+  local pace3 = ns.LevelingPace()
+  if pace3 < 1.6 or pace3 > 2.4 then error("bulk turn-in pace " .. pace3) end
   -- time spent AFK doesn't count
   UnitIsAFK = function() return true end
   local before = ns.char.leveling.levelSec[35] or 0

@@ -91,6 +91,19 @@ end
 ----------------------------------------------------------------------
 -- Tracking
 ----------------------------------------------------------------------
+-- in town, at an inn, or busy with a profession, the auction house, mail or
+-- the bank: if a stretch is mostly this and earns no XP, it isn't leveling
+local BUSY_FRAMES = { "TradeSkillFrame", "ProfessionsFrame", "CraftFrame", "AuctionHouseFrame", "AuctionFrame",
+    "MailFrame", "BankFrame" }
+local function busyInTown()
+    if type(IsResting) == "function" and IsResting() == true then return true end
+    for _, name in ipairs(BUSY_FRAMES) do
+        local f = _G[name]
+        if type(f) == "table" and f.IsShown and f:IsShown() == true then return true end
+    end
+    return false
+end
+
 -- every 10 seconds of play (not AFK)
 function ns.LevelingTick(sec)
     local s = store()
@@ -109,9 +122,11 @@ function ns.LevelingTick(sec)
         if #s.cp == 0 then table.insert(s.cp, { sec = s.playSec, cum = cum, lvl = lvl }) end
     end
     st.sec = st.sec + sec
+    if busyInTown() then st.idle = (st.idle or 0) + sec end
     if st.sec >= STRETCH then
-        if cum > st.cum then
-            -- a stretch of leveling: it counts
+        -- a stretch counts if it earned XP, or if it was spent out in the
+        -- world: questing time often pays out later, all at once at turn-in
+        if cum > st.cum or (st.idle or 0) < st.sec / 2 then
             s.playSec = s.playSec + st.sec
             local last = s.cp[#s.cp]
             if not last or last.cum ~= st.cum then
@@ -131,8 +146,35 @@ function ns.LevelingXPUpdate() end
 ----------------------------------------------------------------------
 -- Estimate
 ----------------------------------------------------------------------
--- your pace against the typical curve (1 = typical, 2 = twice as fast),
--- whether it's measured yet, the leveling time it's from, and XP per hour
+-- pace from the levels you finished since the addon started timing them
+-- (the first one is skipped: it was only timed from part way through), and
+-- the level you're on so far
+local function historyPace(s)
+    local hx, he, first = 0, 0, nil
+    for l in pairs(s.levelSec) do if type(l) == "number" and (not first or l < first) then first = l end end
+    local lvl = ns.PlayerLevel()
+    for l, t in pairs(s.levelSec) do
+        if type(l) == "number" and l ~= first and l < lvl and type(t) == "number" and t >= 300 and XP_TO_LEVEL[l] then
+            hx = hx + XP_TO_LEVEL[l]
+            he = he + t * typicalRate(l) / 3600
+        end
+    end
+    local t = ns.TimeThisLevel and ns.TimeThisLevel()
+    local xpNow, maxNow = num(UnitXP, "player"), num(UnitXPMax, "player")
+    if hx > 0 and t and t >= 300 and xpNow and maxNow and maxNow > 0 and XP_TO_LEVEL[lvl] then
+        hx = hx + XP_TO_LEVEL[lvl] * math.min(1, xpNow / maxNow)
+        he = he + t * typicalRate(lvl) / 3600
+    end
+    if hx > 0 and he > 0 then return hx / he end
+    return nil
+end
+
+local PACE_MIN, PACE_MAX = 0.4, 3     -- a cushion: one wild session can't swing it far
+local BLEND_SEC = 2 * 3600            -- the live pace takes over fully after 2 hours
+
+-- your pace against the typical curve (1 = typical, 2 = twice as fast);
+-- how it's measured (true: live, "levels": recent levels, false: typical);
+-- the leveling time behind the live part; and the XP per hour it means now
 function ns.LevelingPace()
     local s = store()
     if not s then return 1, false, 0 end
@@ -147,36 +189,25 @@ function ns.LevelingPace()
             expect = expect + dt * typicalRate(a.lvl or 1) / 3600
         end
     end
-    if sec < MIN_SEC or xp <= 0 or expect <= 0 then
-        -- not enough live data yet: use the levels you finished since the
-        -- addon started timing them (the first one is skipped: it was only
-        -- timed from part way through)
-        local hx, he, hs, first = 0, 0, 0, nil
-        for l in pairs(s.levelSec) do if type(l) == "number" and (not first or l < first) then first = l end end
-        local lvl = ns.PlayerLevel()
-        for l, t in pairs(s.levelSec) do
-            if type(l) == "number" and l ~= first and l < lvl and type(t) == "number" and t >= 300 and XP_TO_LEVEL[l] then
-                hx, hs = hx + XP_TO_LEVEL[l], hs + t
-                he = he + t * typicalRate(l) / 3600
-            end
+    local hist = historyPace(s)
+    local pace, how
+    if sec >= MIN_SEC and xp > 0 and expect > 0 then
+        local live = xp / expect
+        if hist then
+            -- lean on your recent levels at first, more on the live pace as it builds up
+            local w = math.min(1, sec / BLEND_SEC)
+            pace = hist * (1 - w) + live * w
+        else
+            pace = live
         end
-        -- and the level you're on, so far (an unusually quick level doesn't
-        -- carry the estimate on its own)
-        local t, _ = ns.TimeThisLevel and ns.TimeThisLevel()
-        local xpNow, maxNow = num(UnitXP, "player"), num(UnitXPMax, "player")
-        if hx > 0 and t and t >= 300 and xpNow and maxNow and maxNow > 0 and XP_TO_LEVEL[lvl] then
-            local part = XP_TO_LEVEL[lvl] * math.min(1, xpNow / maxNow)
-            hx, hs = hx + part, hs + t
-            he = he + t * typicalRate(lvl) / 3600
-        end
-        if hx > 0 and he > 0 then
-            local pace = math.max(0.25, math.min(4, hx / he))
-            return pace, "levels", sec, hx / hs * 3600 * scaleNow()
-        end
-        return 1, false, sec
+        how = true
+    elseif hist then
+        pace, how = hist, "levels"
+    else
+        return 1, false, sec, typicalRate(ns.PlayerLevel()) * scaleNow()
     end
-    local pace = math.max(0.25, math.min(4, xp / expect))
-    return pace, true, sec, xp / sec * 3600 * scaleNow()
+    pace = math.max(PACE_MIN, math.min(PACE_MAX, pace))
+    return pace, how, sec, pace * typicalRate(ns.PlayerLevel()) * scaleNow()
 end
 
 -- seconds of leveling from now to the start of level `target`
@@ -507,7 +538,9 @@ function ns.ShowLevelingPage(pane)
         v.pace.vs:SetText(pct .. "% of typical")
         v.pace.vs:SetTextColor(c[1], c[2], c[3])
         if live then
-            v.pace.note:SetText("From your last " .. ns.FormatPlayTime(sec) .. " of leveling (town and crafting left out). Assumes XP/h rises as you level.")
+            v.pace.note:SetText("From your last " .. ns.FormatPlayTime(sec) .. " of leveling"
+                .. (sec < BLEND_SEC and ", blended with your recent levels" or "")
+                .. ". Questing counts even before turn-in; town and crafting don't.")
         else
             v.pace.note:SetText("From your recent levels for now; your live pace takes over after "
                 .. ns.FormatPlayTime(math.max(60, MIN_SEC - sec)) .. " more of leveling.")
