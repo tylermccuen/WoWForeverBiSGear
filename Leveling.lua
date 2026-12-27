@@ -315,8 +315,10 @@ local function bar(parent, h, c)
     b.fill = solid(b, "ARTWORK", c or XP_PURPLE)
     b.fill:SetPoint("TOPLEFT"); b.fill:SetPoint("BOTTOMLEFT")
     b.label = font(b, "GameFontHighlightSmall")
-    b.label:SetPoint("CENTER")
+    b.label:SetPoint("LEFT", 4, 0)
+    b.label:SetPoint("RIGHT", -4, 0)
     b.label:SetJustifyH("CENTER")
+    if b.label.SetWordWrap then b.label:SetWordWrap(false) end
     function b:Set(width, part, extraPart)
         part = math.max(0, math.min(1, part or 0))
         self.fill:SetWidth(math.max(1, width * part))
@@ -336,6 +338,7 @@ local function bar(parent, h, c)
     return b
 end
 
+local ALT_ROWS = 5
 local MILESTONES = 4
 local RECENT = 5
 local PACE_ROWS = 4
@@ -381,6 +384,8 @@ local function build(pane)
         c.value:SetPoint("TOPLEFT", c.title, "BOTTOMLEFT", 0, -3)
         c.sub = font(c, "GameFontDisableSmall")
         c.sub:SetPoint("BOTTOMLEFT", c, "BOTTOMLEFT", 8, 7)
+        c.sub:SetPoint("RIGHT", c, "RIGHT", -6, 0)   -- cut off at the card's edge, never into the next card
+        if c.sub.SetWordWrap then c.sub:SetWordWrap(false) end
         v.cards[i] = c
     end
 
@@ -428,8 +433,74 @@ local function build(pane)
     v.recent.empty:SetPoint("RIGHT", v.recent, "RIGHT", -10, 0)
     v.recent.empty:SetText("Your time at each level shows here as you level up.")
 
+    -- your characters: compare with your other characters at the same level
+    v.alts = card(v)
+    v.alts.title = font(v.alts, "GameFontNormalSmall", GOLD)
+    v.alts.title:SetPoint("TOPLEFT", 10, -9)
+    v.alts.title:SetText("YOUR CHARACTERS")
+    v.alts.compare = font(v.alts, "GameFontHighlightSmall", WHITE)
+    v.alts.compare:SetPoint("TOPLEFT", v.alts.title, "BOTTOMLEFT", 0, -6)
+    v.alts.compare:SetPoint("RIGHT", v.alts, "RIGHT", -10, 0)
+    v.alts.rows = {}
+    for i = 1, ALT_ROWS do
+        local r = font(v.alts, "GameFontHighlightSmall", GREY)
+        r:SetPoint("TOPLEFT", v.alts.compare, "BOTTOMLEFT", 0, -6 - (i - 1) * 16)
+        r:SetPoint("RIGHT", v.alts, "RIGHT", -10, 0)
+        if r.SetWordWrap then r:SetWordWrap(false) end
+        v.alts.rows[i] = r
+    end
+
     pane.lvl = v
     return v
+end
+
+local function classColor(class)
+    local c = class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
+    if type(c) == "table" and type(c.colorStr) == "string" then return "|c" .. c.colorStr end
+    return "|cffffffff"
+end
+
+-- fill the Your characters card; returns its height
+local function fillAlts(v, lvl)
+    local a = v.alts
+    local others = ns.OtherCharacters()
+    local me = ns.LevelingEntry and ns.LevelingEntry()
+    local myAt = me and me.reached[lvl]
+    -- fastest of your other characters to this level
+    local best
+    for _, e in ipairs(others) do
+        local t = type(e.reached) == "table" and e.reached[lvl]
+        if type(t) == "number" and (not best or t < best.t) then best = { e = e, t = t } end
+    end
+    if best then
+        local line = "Fastest to " .. lvl .. ": " .. classColor(best.e.class) .. best.e.name .. "|r at " .. formatDays(best.t) .. " played."
+        if myAt then
+            local d = myAt - best.t
+            line = line .. "  You got here at " .. formatDays(myAt)
+                .. (math.abs(d) < 600 and ", about the same." or (d < 0 and (", |cff33ff33" .. formatDays(-d) .. " faster|r.") or (", |cffffaa33" .. formatDays(d) .. " slower|r.")))
+        end
+        a.compare:SetText(line)
+    elseif #others > 0 then
+        a.compare:SetText("None of your other characters has a time for level " .. lvl .. " yet.")
+    else
+        a.compare:SetText("|cffaaaaaaLevel your other characters with the addon on and you can compare them here. Times are noted from now on.|r")
+    end
+    local shown = 0
+    for i, r in ipairs(a.rows) do
+        local e = others[i]
+        if e then
+            local bit = classColor(e.class) .. e.name .. "|r  level " .. (e.level or "?")
+            local at = type(e.reached) == "table" and e.reached[lvl]
+            if at then bit = bit .. "  ·  reached " .. lvl .. " at " .. formatDays(at)
+            elseif type(e.played) == "number" then bit = bit .. "  ·  " .. formatDays(e.played) .. " played" end
+            r:SetText(bit)
+            r:Show()
+            shown = shown + 1
+        else
+            r:Hide()
+        end
+    end
+    return 34 + (a.compare:GetStringHeight() or 14) + shown * 16 + 8
 end
 
 -- the other pages put the text back at the top
@@ -443,7 +514,7 @@ end
 
 function ns.ShowLevelingPage(pane)
     local w = math.max(280, (pane:GetWidth() or 640) - 60)
-    local small = w < 560   -- the mini window: two cards a row, cards stacked
+    local small = w < 560 or (ns.IsMiniWindow and ns.IsMiniWindow() == true)   -- two cards a row, cards stacked
     pane.child:SetWidth(w)
     pane.text:SetWidth(w)
     local v = build(pane)
@@ -460,6 +531,7 @@ function ns.ShowLevelingPage(pane)
     v.big:SetText(ns.FormatPlayTime(to60))
     v.bigSub:SetText("of leveling to 60 (estimate)")
     v.side:SetText("Level " .. lvl .. "\n" .. math.floor(ns.LevelingProgress() * 100) .. "% of the way")
+    v.side:SetShown(not small)   -- the bars below say the same, and it would sit on the headline
     v.days:SetText("About " .. math.max(1, math.ceil(to60 / 7200)) .. " sessions of 2 hours"
         .. (measured == true and ", at your pace." or measured and ", at the pace of your recent levels." or ", at a typical pace."))
 
@@ -467,8 +539,11 @@ function ns.ShowLevelingPage(pane)
     v.levelBar:SetWidth(w)
     if max and max > 0 then
         v.levelBar:Set(w, xp / max, rested / max)
-        local label = "Level " .. lvl .. ":  " .. commas(xp) .. " / " .. commas(max) .. " XP"
-        if rested > 0 then label = label .. "   |cff6fa8ffrested " .. commas(rested) .. "|r" end
+        local label = (small and "" or ("Level " .. lvl .. ":  ")) .. commas(xp) .. " / " .. commas(max) .. " XP"
+        if rested > 0 then
+            label = label .. (small and ("  |cff6fa8ff+" .. (rested >= 10000 and (math.floor(rested / 1000) .. "k") or commas(rested)) .. " rested|r")
+                or ("   |cff6fa8ffrested " .. commas(rested) .. "|r"))
+        end
         v.levelBar.label:SetText(label)
     else
         v.levelBar:Set(w, 0)
@@ -503,9 +578,14 @@ function ns.ShowLevelingPage(pane)
             -- the clock time you'd get there if you keep leveling, for the near ones
             local clock = t <= 8 * 3600 and ns.ClockIn(t)
             if i == 1 and max and max > 0 then
-                c.sub:SetText(commas(max - xp) .. " XP to go" .. (clock and ("  |cffffd100·  by " .. clock .. "|r") or ""))
+                if small and clock then
+                    -- the XP to go is on the bar above; the clock time is what fits
+                    c.sub:SetText("|cffffd100by " .. clock .. "|r")
+                else
+                    c.sub:SetText(commas(max - xp) .. " XP to go" .. (clock and ("  |cffffd100·  by " .. clock .. "|r") or ""))
+                end
             elseif clock then
-                c.sub:SetText("|cffffd100by " .. clock .. "|r  if you keep leveling")
+                c.sub:SetText("|cffffd100by " .. clock .. "|r" .. (small and "" or "  if you keep leveling"))
             else
                 local n = math.max(1, math.ceil(t / 7200))
                 c.sub:SetText(n .. (n == 1 and " session" or " sessions"))
@@ -602,10 +682,15 @@ function ns.ShowLevelingPage(pane)
         table.insert(foot, "|cffffd100Played so far:|r " .. formatDays(s.played) .. "  |cffaaaaaa(as of your last /played)|r")
     end
     table.insert(foot, "|cffaaaaaaRaid Check and Bosses open at 60. The Gear, Enchants and Consumables tabs are the level 60 lists, there to plan ahead.|r")
+    local altsH = fillAlts(v, lvl)
+    v.alts:ClearAllPoints()
+    v.alts:SetPoint("TOPLEFT", small and v.recent or v.pace, "BOTTOMLEFT", 0, -gap)
+    v.alts:SetWidth(w)
+    v.alts:SetHeight(altsH)
     pane.text:ClearAllPoints()
-    pane.text:SetPoint("TOPLEFT", small and v.recent or v.pace, "BOTTOMLEFT", 0, -12)
+    pane.text:SetPoint("TOPLEFT", v.alts, "BOTTOMLEFT", 0, -12)
     pane.text:SetText(table.concat(foot, "\n"))
-    local h = 110 + cardRows * (66 + gap) + CARD_H + (small and (CARD_H + gap) or 0)
+    local h = 110 + cardRows * (66 + gap) + CARD_H + (small and (CARD_H + gap) or 0) + gap + altsH
     v:SetHeight(h)
     pane.child:SetHeight(h + (pane.text:GetStringHeight() or 30) + 30)
 end
@@ -662,6 +747,70 @@ function ns.RequestPlayedQuietly()
 end
 
 ----------------------------------------------------------------------
+-- Your characters: how fast each one leveled (account-wide)
+----------------------------------------------------------------------
+local function charKey()
+    local name = type(UnitName) == "function" and UnitName("player") or nil
+    local realm = type(GetRealmName) == "function" and GetRealmName() or nil
+    if type(name) ~= "string" then return nil end
+    return name .. "-" .. (type(realm) == "string" and realm or "?"), name
+end
+
+local function history()
+    if not ns.db then return nil end
+    if type(ns.db.levelHistory) ~= "table" then ns.db.levelHistory = {} end
+    return ns.db.levelHistory
+end
+
+-- this character's entry, kept up to date
+local function myEntry()
+    local h = history()
+    local key, name = charKey()
+    if not (h and key) then return nil end
+    local e = h[key]
+    if type(e) ~= "table" then e = { reached = {} }; h[key] = e end
+    if type(e.reached) ~= "table" then e.reached = {} end
+    e.name = name
+    local _, class = type(UnitClass) == "function" and UnitClass("player")
+    if type(class) == "string" then e.class = class end
+    e.level = ns.PlayerLevel()
+    local s = store()
+    if s then e.levelSec = s.levelSec end
+    return e
+end
+ns.LevelingEntry = myEntry
+
+-- /played right now: the last reading plus the time since
+local function playedNow()
+    local s = store()
+    if not (s and type(s.played) == "number") then return nil end
+    if type(s.playedAt) == "number" and type(time) == "function" then return s.played + math.max(0, time() - s.playedAt) end
+    return s.played
+end
+ns.PlayedNow = playedNow
+
+-- note the /played you reached a level at
+local function noteReached(level, total)
+    local e = myEntry()
+    if not (e and type(level) == "number" and type(total) == "number") then return end
+    if not e.reached[level] or total < e.reached[level] then e.reached[level] = total end
+    e.played = total
+end
+ns.NoteReachedLevel = noteReached
+
+-- the others: { name, class, level, played, reached }, by level
+function ns.OtherCharacters()
+    local h = history()
+    local mine = charKey()
+    local out = {}
+    for key, e in pairs(h or {}) do
+        if key ~= mine and type(e) == "table" and type(e.name) == "string" then table.insert(out, e) end
+    end
+    table.sort(out, function(a, b) return (a.level or 0) > (b.level or 0) end)
+    return out
+end
+
+----------------------------------------------------------------------
 -- Events
 ----------------------------------------------------------------------
 local function refreshIfOpen()
@@ -687,7 +836,16 @@ ns.On("PLAYER_XP_UPDATE", function()
     if ns.char and ns.char.listMode == "leveling" then refreshIfOpen() end
 end)
 
-ns.On("PLAYER_LEVEL_UP", function()
+local pendingDing
+ns.On("PLAYER_LEVEL_UP", function(_, newLevel)
+    -- note the /played you dinged at: ask the game quietly, or work it out
+    -- from the last reading if it can't be asked without printing to chat
+    if type(newLevel) == "number" then
+        pendingDing = newLevel
+        local est = playedNow()
+        if est then noteReached(newLevel, est) end
+        if C_Timer and C_Timer.After then C_Timer.After(2, ns.RequestPlayedQuietly) end
+    end
     -- the tabs change at 60; the new level shows once the game has it
     if C_Timer and C_Timer.After then C_Timer.After(1, refreshIfOpen) end
     if ns.UpdateRaidCompanion and C_Timer and C_Timer.After then C_Timer.After(1, ns.UpdateRaidCompanion) end
@@ -697,6 +855,16 @@ ns.On("TIME_PLAYED_MSG", function(_, total, level)
     local s = store()
     if s and type(total) == "number" then s.played = total; s.playedAt = time and time() or nil end
     if type(level) == "number" then playedInfo = { level = level, lvl = ns.PlayerLevel(), t = now() } end
+    if type(total) == "number" then
+        if pendingDing and type(level) == "number" then
+            -- the reading right after a ding: the time at the new level is the time since it
+            noteReached(pendingDing, total - level)
+            pendingDing = nil
+        else
+            local e = myEntry()
+            if e then e.played = total end
+        end
+    end
     -- the chat windows get this same event right after us: keep them quiet
     -- only if we asked
     if quietUntil > now() then quietUntil = now() + 0.2 end

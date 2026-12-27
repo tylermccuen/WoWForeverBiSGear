@@ -1139,9 +1139,28 @@ local function createRow(i)
         GameTooltip:AddDoubleLine("In bags", s.bags, 1, 1, 1, 1, 1, 1)
         GameTooltip:AddDoubleLine("In bank", s.total - s.bags, 1, 1, 1, 1, 1, 1)
         GameTooltip:AddDoubleLine("Keep", s.target .. (s.custom and "" or " (recommended)"), 1, 1, 1, 1, 0.82, 0)
-        if s.total < s.target then
-            GameTooltip:AddLine("Buy or make " .. (s.target - s.total) .. " more", 1, 0.4, 0.4)
+        local short = math.max(0, s.target - s.total)
+        if short > 0 then
+            GameTooltip:AddLine("Buy or make " .. short .. " more", 1, 0.4, 0.4)
         end
+        -- what it's made from (the same list as the materials column, which
+        -- the mini window hides): per craft, and for the ones you're short
+        if row.craft and row.craft.mats and #row.craft.mats > 0 then
+            GameTooltip:AddLine(" ")
+            GameTooltip:AddLine(short > 0 and ("Materials for " .. short .. " more") or "Materials (each)")
+            local times = math.max(1, short)
+            for _, m in ipairs(row.craft.mats) do
+                local need = m[2] * times
+                local have = (C_Item and C_Item.GetItemCount and C_Item.GetItemCount(m[1], true)) or 0
+                local r, g, b = 1, 0.4, 0.4
+                if have >= need then r, g, b = 0.2, 1, 0.2 end
+                GameTooltip:AddDoubleLine(need .. "x " .. tostring(m[3]), "have " .. have, 1, 1, 1, r, g, b)
+            end
+            if row.craft.recipe then
+                GameTooltip:AddLine(row.craft.recipe .. (row.craft.from and (": " .. row.craft.from) or ""), 1, 0.82, 0, true)
+            end
+        end
+        GameTooltip:AddLine(" ")
         GameTooltip:AddLine("Click to change how many to keep", 0.2, 1, 0.2)
         GameTooltip:Show()
     end)
@@ -2040,6 +2059,7 @@ function ns.RefreshBrowser()
     local pp = frame.previewPane
     if pp and pp.bossView and ns.char.listMode ~= "bosses" then pp.bossView:Hide(); pp.scroll:Show() end
     ns.HideLevelingBar(pp)
+    if ns.char.listMode ~= "professions" and ns.Campfire and ns.Campfire.HideDocked then ns.Campfire.HideDocked() end
     -- under 60 the Leveling tab comes first (once), and Raid Check and Bosses
     -- wait for 60; at 60 the Leveling tab goes away
     if ns.IsLeveling() then
@@ -2081,6 +2101,18 @@ function ns.RefreshBrowser()
     end
     frame.previewPane:Hide()
     if frame.tierPane then frame.tierPane:Hide() end
+    -- Professions tab: the profession guides, inside this window
+    if ns.char.listMode == "professions" then
+        local cf = ns.Campfire
+        if cf and cf.ShowDocked then
+            ns.UpdateListTabs("professions", guide)
+            countText:SetText("")
+            cf.ShowDocked(frame)
+            if frame.grip then frame.grip:SetFrameLevel(frame:GetFrameLevel() + 40) end
+            return
+        end
+        ns.char.listMode = "ranked"
+    end
     -- Leveling tab (under 60): time to 60 at your pace
     if ns.char.listMode == "leveling" then
         ns.UpdateListTabs("leveling", guide)
@@ -2562,7 +2594,7 @@ local LIST_TABS = {
     { mode = "raid", icon = "Interface\\Icons\\INV_Misc_Spyglass_02",        text = "Raid Check",  tip = "Is your character ready to raid? Hit, defense, empty slots, enchants and your gear's stats against the BiS set.", max = true },
     { mode = "pet", icon = "Interface\\Icons\\Ability_Hunter_BeastCall",         text = "Pet",         tip = "Hunters: which pet to bring to raids for your spec, and whether your current pet is the one.", hunter = true },
     { mode = "bosses", icon = "Interface\\Icons\\INV_Misc_Bone_HumanSkull_01",      text = "Bosses",      tip = "Raid boss fights in a line or two each, to jog your memory before the pull.", max = true },
-    { mode = "professions", icon = "Interface\\Icons\\Trade_BlackSmithing", text = "Professions", tip = "Step-by-step leveling guides for every profession, with your skill, map pins and the camp.", action = true },
+    { mode = "professions", icon = "Interface\\Icons\\Trade_BlackSmithing", text = "Professions", tip = "Step-by-step leveling guides for every profession, with your skill, map pins and the camp." },
     { mode = "about", icon = "Interface\\Icons\\INV_Misc_Book_11",       text = "About",       tip = "Version, links and patch notes: what's new in each update." },
 }
 
@@ -3163,6 +3195,7 @@ local function createFrame()
 
     -- resize grip in the bottom-right corner
     local grip = CreateFrame("Button", nil, frame)
+    frame.grip = grip
     grip:SetSize(16, 16)
     grip:SetPoint("BOTTOMRIGHT", -4, 4)
     grip:SetFrameLevel(frame:GetFrameLevel() + 10)
@@ -4264,14 +4297,10 @@ function ns.OpenProfessions()
             or "Profession guides aren't loaded.")
         return
     end
-    local left, top = frame and frame:GetLeft(), frame and frame:GetTop()
-    if frame then frame:Hide() end
-    cf.ShowMain()
-    local cfFrame = _G.ForeverCampfireFrame
-    if cfFrame and left and top then
-        cfFrame:ClearAllPoints()
-        cfFrame:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
-    end
+    -- the guides open inside this window, on its Professions tab
+    if not frame then createFrame() end
+    ns.char.listMode = "professions"
+    if frame:IsShown() then ns.RefreshBrowser() else frame:Show(); frame:Raise() end
 end
 
 function ns.ToggleBrowser()

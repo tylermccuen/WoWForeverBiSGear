@@ -1,5 +1,11 @@
 # Forever Best In Slot
 
+## 1.13.2
+- **Profession guides are part of the window now:** the Professions tab opens the guides right inside the main window instead of swapping to a second window. The professions sit in a row of sub-tabs at the top of the page; the window's own tabs, close button, resizing and Esc all work as usual, and `/fc` opens the window on Professions. In the mini window the sub-tabs show icons, the steps sit above the step's details, and the footer tick boxes wait for the full window.
+- **Your characters on the Leveling tab:** the addon now notes the /played time each of your characters reaches every level, across your account. The Leveling tab shows your fastest character to your current level and how this one compares ("3h faster"), plus a list of your other characters. Times are noted from this update on.
+- **Materials on hover in Consumables:** hovering the on-hand count now lists what it's made from and how many you need for the ones you're short, with what you have. Handy in the mini window, where the materials column is hidden.
+- **Mini window fixes on the Leveling tab:** the XP bar text, the level and progress text and the next-level card no longer run into each other or off the edge.
+
 ## 1.13.1
 - **Fixed:** the "< Gear (BiS)" button in the profession guides window didn't respond to clicks; it takes you back to the gear window again.
 - **Mini window:** drag the window's corner to make it narrow and it turns into a mini window for browsing on the go: icon-only tabs, the class, spec and slot pickers, a single item column (hover an item for where it drops) and no footer. The Leveling page stacks its cards, Bosses drops the model, and the Tier List waits for the full window. Drag it wider and everything comes back; it opens at the size you left it. While you're running it fades to see-through and comes back when you stop or point at it (Settings: "Small window fades while you move").

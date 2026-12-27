@@ -18,6 +18,10 @@ local function mock(name)
     if k=="GetText" then return function(self) return self.__text or "" end end
     if k=="SetText" then return function(self,t) self.__text=t end end
     if k=="GetFrameLevel" then return function() return 1 end end
+    if k=="GetStringHeight" then return function() return 12 end end
+    if k=="GetStringWidth" then return function(self) return 6 * #(self.__text or "") end end
+    if k=="SetParent" then return function(self, p) self.__parent = p end end
+    if k=="GetParent" then return function(self) return self.__parent end end
     if k:match("^Create") then return function(self) return mock(k) end end
     if k:match("^Get") or k:match("^Is") then return function() return nil end end
     return function(self) return self end
@@ -1007,6 +1011,24 @@ check("under 60: Leveling tab first, time to 60, Raid Check and Bosses wait", fu
   local shownRows = 0
   for _, r in ipairs(v.recent.rows) do if r.name:IsShown() then shownRows = shownRows + 1 end end
   if shownRows ~= 1 then error("recent levels rows " .. shownRows) end
+  -- your other characters: the fastest one to this level, and how you compare
+  local sN, sR, sC = UnitName, GetRealmName, UnitClass
+  UnitName = function() return "Spunky" end
+  GetRealmName = function() return "Forever" end
+  UnitClass = function() return "Hunter", "HUNTER" end
+  ns.db.levelHistory = { ["Grumble-Forever"] = { name = "Grumble", class = "WARRIOR", level = 60, reached = { [35] = 160000, [60] = 600000 } },
+    ["Tiny-Forever"] = { name = "Tiny", class = "MAGE", level = 22, played = 90000, reached = {} } }
+  ns.FireEvent("PLAYER_LEVEL_UP", 35)
+  ns.FireEvent("TIME_PLAYED_MSG", 172800, 60)   -- 2 days played, 1 minute into 35
+  local me = ns.LevelingEntry()
+  if not (me and me.reached[35] == 172740) then error("ding /played not noted: " .. tostring(me and me.reached[35])) end
+  ns.RefreshBrowser()
+  local cmp = v.alts.compare:GetText()
+  if not (cmp:find("Grumble", 1, true) and cmp:find("slower", 1, true)) then error("compare line: " .. cmp) end
+  if not (v.alts.rows[1]:GetText():find("Grumble", 1, true) and v.alts.rows[2]:GetText():find("Tiny", 1, true)) then error("alt rows") end
+  if v.alts.rows[3]:IsShown() then error("extra alt row") end
+  UnitName, GetRealmName, UnitClass = sN, sR, sC
+  ns.db.levelHistory = nil
   -- another tab hides the dashboard
   ns.char.listMode = "about"; ns.RefreshBrowser()
   if v:IsShown() then error("dashboard left on the About page") end
@@ -1063,6 +1085,9 @@ check("mini window: drag it narrow, everything condenses, fades while moving; dr
     ns.char.listMode = "leveling"; ns.RefreshBrowser()
     local v = f.previewPane.lvl
     if not (v and v:IsShown()) then error("no leveling page in the mini window") end
+    if v.side:IsShown() then error("level / % text sits on the headline in the mini window") end
+    local sub = v.cards[1].sub:GetText() or ""
+    if sub:find("XP to go", 1, true) and sub:find("by ", 1, true) then error("next level card text too long for the mini window: " .. sub) end
   end)
   UnitLevel = sL
   if not ok then error(err, 0) end
@@ -1156,6 +1181,53 @@ check("Profession guides load inside Best In Slot without touching its names", f
     if ns[k] ~= v then error("Campfire changed Best In Slot's ns." .. k) end
   end
   if not ns.OpenProfessions then error("no Professions switch") end
+end)
+check("Professions tab: the guides open inside this window, not as a second one", function()
+  local cf = ns.Campfire
+  if cf.eventFrame and cf.eventFrame.__scripts and cf.eventFrame.__scripts.OnEvent and not (type(cf.db) == "table") then
+    cf.eventFrame.__scripts.OnEvent(cf.eventFrame, "ADDON_LOADED", "ForeverBestInSlot")
+  end
+  local f = _G.ForeverBiSFrame
+  if not f:IsShown() then ns.ToggleBrowser() end
+  ns.char.listMode = "ranked"; ns.RefreshBrowser()
+  local tab
+  for i = 1, 12 do local t = _G["ForeverBiSFrameTab" .. i]; if t and (t.__label or t:GetText()) == "Professions" then tab = t end end
+  if not tab then error("no Professions tab") end
+  tab.__scripts.OnClick(tab)
+  local pf = _G.ForeverCampfireFrame
+  if ns.char.listMode ~= "professions" then error("tab didn't switch: " .. tostring(ns.char.listMode)) end
+  if not f:IsShown() then error("the gear window closed") end
+  if not (pf and pf:GetParent() == f and pf:IsShown()) then error("guides not inside the window") end
+  if pf.gearButton:IsShown() or pf.closeButton:IsShown() or pf.titleText:IsShown() then error("second window's chrome still showing") end
+  -- another tab hides the guides again
+  ns.char.listMode = "ranked"; ns.RefreshBrowser()
+  if pf:IsShown() then error("guides left over on the Gear tab") end
+  -- /fc cooking opens this window on Professions
+  f:Hide()
+  cf.ShowMain("cooking")
+  if not (f:IsShown() and ns.char.listMode == "professions" and pf:IsShown()) then error("/fc didn't open the window on Professions") end
+  ns.char.listMode = "ranked"; ns.RefreshBrowser()
+end)
+check("consumables: hovering on-hand lists the materials too", function()
+  local f = _G.ForeverBiSFrame
+  if not f:IsShown() then ns.ToggleBrowser() end
+  ns.char.selectedClass, ns.char.selectedSpec, ns.char.listMode, ns.char.selectedPhase = "HUNTER", "Beast Mastery", "consumables", 2
+  ns.RefreshBrowser()
+  local lines = {}
+  local saveAdd, saveDbl = GameTooltip.AddLine, GameTooltip.AddDoubleLine
+  GameTooltip.AddLine = function(_, t) table.insert(lines, tostring(t)) end
+  GameTooltip.AddDoubleLine = function(_, a, b) table.insert(lines, tostring(a) .. " | " .. tostring(b)) end
+  local found
+  for _, r in ipairs(ALLFRAMES) do
+    if type(r.stock) == "table" and type(r.craft) == "table" and r.craft.mats and #r.craft.mats > 0 and r.haveHit then
+      r.haveHit.__scripts.OnEnter(r.haveHit); found = true; break
+    end
+  end
+  GameTooltip.AddLine, GameTooltip.AddDoubleLine = saveAdd, saveDbl
+  if not found then error("no consumable row with materials") end
+  local all = table.concat(lines, "\n")
+  if not (all:find("On hand", 1, true) and all:find("Materials", 1, true) and all:find("have ", 1, true)) then error(all) end
+  ns.char.listMode = "ranked"; ns.RefreshBrowser()
 end)
 check("open settings + link popup", function() ns.OpenOptions(); ns.ShowLinkPopupForItem(15411) end)
 check("gear tab: 1st / 2nd / 3rd place", function()

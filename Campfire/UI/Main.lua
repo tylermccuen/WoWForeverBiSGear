@@ -182,10 +182,25 @@ local function updateBars()
     end
   end
   local lastBar = g.skills[2] and bars[2] or bars[1]
+  local narrow = ns.MainNarrow()
   treePanel:ClearAllPoints()
   treePanel:SetPoint("TOPLEFT", lastBar, "BOTTOMLEFT", -26, -10)
-  treePanel:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 16, 44)
-  treePanel:SetWidth(math.floor((f:GetWidth() - 42) * 0.58))
+  detail:ClearAllPoints()
+  if narrow then
+    -- small window: the steps above, the step's details below
+    treePanel:SetPoint("RIGHT", f, "RIGHT", -16, 0)
+    local top = (f:GetHeight() or 500) - 44 - (g.skills[2] and 52 or 26) - 18
+    treePanel:SetHeight(math.max(120, math.floor(top * 0.45)))
+    detail:SetPoint("TOPLEFT", treePanel, "BOTTOMLEFT", 0, -8)
+    detail:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -16, 14)
+  else
+    treePanel:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 16, 44)
+    treePanel:SetWidth(math.floor((f:GetWidth() - 42) * 0.58))
+    detail:SetPoint("TOPLEFT", treePanel, "TOPRIGHT", 10, 0)
+    detail:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -16, 44)
+  end
+  for _, cb in ipairs(f.checks or {}) do cb:SetShown(not narrow); if cb.label then cb.label:SetShown(not narrow) end end
+  if f.source then f.source:SetShown(not narrow) end
 
   -- Route / Recipes switch for guides with a collection
   local col = (selected ~= "camp") and collectionFor(selected) or nil
@@ -355,6 +370,12 @@ function ns.LayoutTabs()
   for key, t in pairs(tabs) do if not shown[key] then t:Hide() end end
   local perRow = (#visible > 7) and math.ceil(#visible / 2) or math.max(#visible, 1)
   local gap = 3
+  if f.docked == true and bars then
+    -- a second row of sub-tabs pushes the skill bars down
+    local rows = math.ceil(math.max(#visible, 1) / perRow)
+    bars[1]:ClearAllPoints()
+    bars[1]:SetPoint("TOPLEFT", 42, -44 - (rows - 1) * 28); bars[1]:SetPoint("TOPRIGHT", -18, -44 - (rows - 1) * 28)
+  end
   local w = math.min(150, math.floor((f:GetWidth() - 24 - gap * (perRow - 1)) / perRow))
   for i, key in ipairs(visible) do
     local t = tabs[key]
@@ -363,7 +384,15 @@ function ns.LayoutTabs()
     t:SetWidth(w)
     local col, row = (i - 1) % perRow, math.floor((i - 1) / perRow)
     local gg = ns.guides[key]
-    if t.styled == true then
+    if f.docked == true then
+      -- inside the gear window: a row of sub-tabs along the top of the page
+      t:SetPoint("TOPLEFT", f, "TOPLEFT", 12 + col * (w + 2), -6 - row * 28)
+      t:SetHeight(26)
+      local small = w < 90
+      t.text:SetShown(not small)
+      t.icon:ClearAllPoints()
+      if small then t.icon:SetPoint("CENTER", 0, 0) else t.icon:SetPoint("RIGHT", t.text, "LEFT", -4, 0) end
+    elseif t.styled == true then
       t:SetPoint("TOPLEFT", f, "BOTTOMLEFT", 12 + col * (w + 2), 1 - row * 29)
       t:SetHeight(28)
       local sk = gg and ns.Skill(gg.skills[1]) or { known = true }
@@ -372,7 +401,13 @@ function ns.LayoutTabs()
     else
     t:SetPoint("TOPLEFT", f, "BOTTOMLEFT", 12 + col * (w + gap), 6 - row * 32)
     end
-    if t.styled == true then
+    if f.docked == true and t.styled == true then
+      root.Style.SetTab(t, key == selected, key == selected or (function()
+        local sk = gg and ns.Skill(gg.skills[1]) or { known = true }
+        return sk.known or (gg and #gg.skills > 1) or false
+      end)())
+      t:Enable()
+    elseif t.styled == true then
       -- (styled above)
     elseif key == selected then
       t:SetBackdropColor(0.25, 0.18, 0.02, 1); t:SetBackdropBorderColor(1, 0.82, 0, 1)
@@ -422,8 +457,23 @@ end
 ---------------------------------------------------------------------------
 -- Update
 ---------------------------------------------------------------------------
+-- inside the gear window's mini layout (dragged narrow)
+function ns.MainNarrow()
+  return f ~= nil and f.docked == true and (f:GetWidth() or 1000) < 560
+end
+
+-- shown, and (when it lives inside the gear window) that window is open too
+function ns.MainVisible()
+  if not (f and f:IsShown()) then return false end
+  if f.docked == true then
+    local p = f:GetParent()
+    return p ~= nil and p:IsShown() == true
+  end
+  return true
+end
+
 function ns.UpdateMain()
-  if not (f and f:IsShown()) then return end
+  if not ns.MainVisible() then return end
   local visible = tabKeys()
   local empty = (#visible == 0)
   if not empty then
@@ -503,6 +553,7 @@ local function build()
 
   local title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
   title:SetPoint("TOP", 0, -14)
+  f.titleText = title
 
   -- back to the gear guide (Best In Slot), in the same spot
   local gear = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
@@ -528,6 +579,7 @@ local function build()
     GameTooltip:Show()
   end)
   gear:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  f.gearButton = gear
   title:SetText("|TInterface\\Icons\\Spell_Fire_Fire:18|t Profession Guides")
 
   local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
@@ -535,6 +587,7 @@ local function build()
   -- The template's own click goes through Blizzard's panel manager, which is
   -- locked in combat. This window isn't protected, so just hide it.
   close:SetScript("OnClick", function() f:Hide() end)
+  f.closeButton = close
 
   local grip = CreateFrame("Button", nil, f)
   grip:SetSize(16, 16); grip:SetPoint("BOTTOMRIGHT", -6, 6)
@@ -543,6 +596,7 @@ local function build()
   grip:SetScript("OnMouseDown", function(_, button) if button == "LeftButton" then startSizing() end end)
   grip:SetScript("OnMouseUp", function() stopSizing() end)
   f:HookScript("OnHide", function() if f.sizing then stopSizing() end end)
+  f.grip = grip
 
   -- Tabs hang off the bottom edge, one per guide.
   tabs = {}
@@ -565,6 +619,12 @@ local function build()
     t:SetScript("OnClick", function() ns.selectedStep = nil; ns.detailInfo = nil; ns.ShowMain(key) end)
     t:SetScript("OnEnter", function(self) if key ~= selected then self:SetBackdropBorderColor(1, 0.82, 0, 0.9) end end)
     t:SetScript("OnLeave", function() ns.LayoutTabs() end)
+    -- icon-only in the small window: the name on hover
+    t:HookScript("OnEnter", function(self)
+      if self.text:IsShown() then return end
+      GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:AddLine(g.name); GameTooltip:Show()
+    end)
+    t:HookScript("OnLeave", function() GameTooltip:Hide() end)
     tabs[key] = t
   end
 
@@ -714,6 +774,13 @@ end
 
 function ns.ShowMain(key)
   if not f then build() end
+  -- the guides live inside the gear window: open that on its Professions tab
+  if root.OpenProfessions and not ns.showingDocked then
+    if key then selected = key; ns.char.activeGuide = key end
+    if key and key ~= "camp" and ns.guides[key] and not ns.GuideKnown(ns.guides[key]) and not ns.db.showAll then ns.db.showAll = true end
+    root.OpenProfessions()
+    return
+  end
   selected = key or selected or ns.char.activeGuide or ns.TrackedGuideKey()
   if selected ~= "camp" and not ns.guides[selected] then selected = ns.guideOrder[1] end
   -- asking for an untrained guide (e.g. /fc mining) shows it, so turn on all tabs
@@ -724,14 +791,62 @@ function ns.ShowMain(key)
 end
 
 function ns.ToggleMain()
-  if f and f:IsShown() then f:Hide() else ns.ShowMain() end
+  if ns.MainVisible() then
+    if f.docked == true then f:GetParent():Hide() else f:Hide() end
+  else
+    ns.ShowMain()
+  end
+end
+
+-- Put the guides inside the gear window: below its title bar, above its
+-- footer and tab row, with none of their own window chrome
+function ns.ShowDocked(parent)
+  if not f then build() end
+  if f.docked ~= true then
+    f.docked = true
+    f:SetParent(parent)
+    f:SetFrameStrata(parent:GetFrameStrata())
+    f:SetFrameLevel(parent:GetFrameLevel() + 30)
+    f:ClearAllPoints()
+    f:SetPoint("TOPLEFT", parent, "TOPLEFT", 1, -29)
+    f:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", -1, 1)
+    f:SetMovable(false)
+    for _, w in ipairs({ f.titleText, f.gearButton, f.closeButton, f.dragBar, f.grip, f.styleTitle }) do
+      if w then w:Hide() end
+    end
+    if f.SetBackdrop and f.GetBackdrop and f:GetBackdrop() then
+      f:SetBackdrop(nil)
+      local bg = f:CreateTexture(nil, "BACKGROUND", nil, -8)
+      bg:SetColorTexture(0.075, 0.075, 0.085, 1)
+      bg:SetAllPoints()
+    end
+    -- Esc closes the gear window, which takes the guides with it
+    for i = #UISpecialFrames, 1, -1 do
+      if UISpecialFrames[i] == "ForeverCampfireFrame" then table.remove(UISpecialFrames, i) end
+    end
+    bars[1]:ClearAllPoints()
+    bars[1]:SetPoint("TOPLEFT", 42, -44); bars[1]:SetPoint("TOPRIGHT", -18, -44)
+    welcome:ClearAllPoints()
+    welcome:SetPoint("TOPLEFT", 16, -40); welcome:SetPoint("BOTTOMRIGHT", -16, 44)
+  end
+  ns.showingDocked = true
+  selected = selected or ns.char.activeGuide or ns.TrackedGuideKey()
+  if selected ~= "camp" and not ns.guides[selected] then selected = ns.guideOrder[1] end
+  ns.char.activeGuide = selected
+  f:Show()
+  ns.showingDocked = false
+  ns.UpdateMain()
+end
+
+function ns.HideDocked()
+  if f and f.docked == true then f:Hide(); if shop then shop:Hide() end end
 end
 
 ---------------------------------------------------------------------------
 -- Controller and keyboard navigation (used by the key bindings in
 -- Bindings.xml, which players can put on gamepad buttons).
 ---------------------------------------------------------------------------
-local function isOpen() return f ~= nil and f:IsShown() end
+local function isOpen() return ns.MainVisible() end
 
 -- Next or previous tab (delta = 1 or -1). Opens the window if it's closed.
 function ns.NavTab(delta)
