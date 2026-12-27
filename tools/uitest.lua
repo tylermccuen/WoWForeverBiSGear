@@ -930,7 +930,7 @@ check("under 60: Leveling tab first, time to 60, Raid Check and Bosses wait", fu
   local ok, err = pcall(function()
   UnitLevel = function() return lvl end
   UnitXP = function() return xp end
-  UnitXPMax = function() return 62800 end
+  UnitXPMax = function() return ns.XP_TO_LEVEL[lvl] end
   UnitIsAFK = function() return false end
   GetXPExhaustion = function() return 5000 end
   ns.char.leveling, ns.char.levelingSeen = nil, nil
@@ -940,23 +940,30 @@ check("under 60: Leveling tab first, time to 60, Raid Check and Bosses wait", fu
   if tab("Raid Check").styleEnabled ~= false then error("Raid Check not greyed") end
   if tab("Bosses").styleEnabled ~= false then error("Bosses not greyed") end
   if tab("Gear").styleEnabled ~= true then error("Gear greyed") end
-  local text = f.previewPane.text:GetText() or ""
-  for _, want in ipairs({ "Level 35", "Level 40", "Level 60", "Learning your pace", "Rested: 5000" }) do
-    if not text:find(want, 1, true) then error("page missing " .. want) end
-  end
+  local v = f.previewPane.lvl
+  if not (v and v:IsShown()) then error("no leveling dashboard") end
+  local titles = {}
+  for _, c in ipairs(v.cards) do if c:IsShown() then table.insert(titles, c.title:GetText()) end end
+  if table.concat(titles, ",") ~= "Level 35,Riding at 40,Level 50,Level 60" then error("cards " .. table.concat(titles, ",")) end
+  if not v.levelBar.label:GetText():find("rested 5,000", 1, true) then error("rested not on the bar: " .. v.levelBar.label:GetText()) end
+  if v.pace.value:GetText() ~= "Learning your pace" then error("pace before data: " .. v.pace.value:GetText()) end
   -- typical pace from 34: the curve's 1-60 total is about 150 hours
   local typ = ns.LevelingTimeTo(60, 1)
   if typ < 80 * 3600 or typ > 130 * 3600 then error("typical 34-60 " .. typ / 3600) end
-  -- play 30 minutes at twice the typical rate, with a level-up in the middle
-  xp = 50000; ns.LevelingXPUpdate()
-  for i = 1, 180 do
+  -- 40 minutes at twice the typical rate, with a level-up in the middle
+  xp = 50000
+  for i = 1, 240 do
     xp = xp + ns.TypicalXPRate(lvl) * 2 * 10 / 3600
-    if xp >= 62800 then xp = xp - 62800; lvl = lvl + 1 end
-    ns.LevelingXPUpdate(); ns.LevelingTick(10)
+    if xp >= ns.XP_TO_LEVEL[lvl] then xp = xp - ns.XP_TO_LEVEL[lvl]; lvl = lvl + 1 end
+    ns.LevelingTick(10)
   end
   if lvl ~= 35 then error("test should level up once: " .. lvl) end
   local pace, measured = ns.LevelingPace()
   if not measured or pace < 1.8 or pace > 2.2 then error("pace " .. tostring(pace)) end
+  -- half an hour in town or crafting (no XP) doesn't drag the pace down
+  for i = 1, 180 do ns.LevelingTick(10) end
+  local pace2 = ns.LevelingPace()
+  if math.abs(pace2 - pace) > 0.05 then error("idle time lowered pace " .. pace .. " -> " .. pace2) end
   -- time spent AFK doesn't count
   UnitIsAFK = function() return true end
   local before = ns.char.leveling.levelSec[35] or 0
@@ -964,9 +971,14 @@ check("under 60: Leveling tab first, time to 60, Raid Check and Bosses wait", fu
   if (ns.char.leveling.levelSec[35] or 0) ~= before then error("AFK time counted") end
   UnitIsAFK = function() return false end
   ns.RefreshBrowser()
-  text = f.previewPane.text:GetText() or ""
-  if not text:find("faster than most", 1, true) then error("pace not shown: " .. text) end
-  if not (f.previewPane.lvlBar and f.previewPane.lvlBar.title:GetText():find("Level 35", 1, true)) then error("bar title") end
+  if not v.pace.vs:GetText():find("of a typical pace", 1, true) then error("pace not shown: " .. tostring(v.pace.vs:GetText())) end
+  if not v.side:GetText():find("Level 35", 1, true) then error("level not shown") end
+  local shownRows = 0
+  for _, r in ipairs(v.recent.rows) do if r.name:IsShown() then shownRows = shownRows + 1 end end
+  if shownRows ~= 1 then error("recent levels rows " .. shownRows) end
+  -- another tab hides the dashboard
+  ns.char.listMode = "about"; ns.RefreshBrowser()
+  if v:IsShown() then error("dashboard left on the About page") end
   -- Raid Check sends you to Leveling under 60
   ns.ToggleRaidCheck()
   if ns.char.listMode ~= "leveling" then error("raid check opened under 60") end

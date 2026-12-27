@@ -1,10 +1,12 @@
 --[[
     Leveling: how long until level 60.
 
-    While a character under 60 plays, this keeps a log of XP gained per few
-    minutes of play (time spent AFK doesn't count), saved per character. Your
-    pace is compared with a typical pace curve, and the curve, scaled to your
-    pace, gives the time left to the next level, to 40 and to 60.
+    Every 10 seconds of play the addon reads your level and XP bar and works
+    out your total XP since level 1, so no XP gain can be missed. Play is
+    counted in 5-minute stretches, and only stretches where you earned XP
+    count as leveling: time in town, crafting, at the auction house or AFK
+    doesn't drag your pace down. Your pace is compared with a typical pace
+    curve, and the curve, scaled to your pace, gives the time left.
 ]]
 local ADDON, ns = ...
 
@@ -22,17 +24,18 @@ local XP_TO_LEVEL = {
 }
 ns.XP_TO_LEVEL = XP_TO_LEVEL
 
--- Typical XP per hour of play at a level: about 150 hours (6 days /played)
--- from 1 to 60, faster per hour as you level.
+-- Typical XP per hour of leveling at a level: about 150 hours from 1 to 60,
+-- faster per hour as you level.
 local function typicalRate(level)
     return 172 * (math.max(1, level) + 9) ^ 1.3
 end
 ns.TypicalXPRate = typicalRate
 
-local TICK = 10              -- seconds between play-time samples
-local BUCKET_SEC = 300       -- one log entry per 5 minutes of play
-local KEEP_BUCKETS = 48      -- your pace is from the last 4 hours of play
-local MIN_SEC = 900          -- 15 minutes of play before we trust your pace
+local TICK = 10              -- seconds between samples
+local STRETCH = 300          -- play is judged in 5-minute stretches
+local WINDOW = 4 * 3600      -- your pace is from your last 4 hours of leveling
+local MIN_SEC = 900          -- 15 minutes of leveling before we trust your pace
+local KEEP = 80              -- checkpoints kept
 
 function ns.PlayerLevel()
     local f = UnitLevel
@@ -48,7 +51,7 @@ end
 local function num(f, ...)
     if type(f) ~= "function" then return nil end
     local ok, v = pcall(f, ...)
-    if ok and type(v) == "number" then return v end
+    if ok and type(v) == "number" and v == v then return v end
     return nil
 end
 
@@ -56,25 +59,26 @@ local function store()
     if not ns.char then return nil end
     local s = ns.char.leveling
     if type(s) ~= "table" then s = {}; ns.char.leveling = s end
-    if type(s.buckets) ~= "table" then s.buckets = {} end
+    if s.v ~= 2 then
+        -- 1.13.0 counted XP from events and missed some: start the pace fresh
+        s.v, s.buckets, s.cp, s.playSec, s.stretch = 2, nil, {}, 0, nil
+    end
+    if type(s.cp) ~= "table" then s.cp = {} end
     if type(s.levelSec) ~= "table" then s.levelSec = {} end
+    if type(s.playSec) ~= "number" then s.playSec = 0 end
     return s
 end
 
--- the open log entry for this level (a new one every 5 minutes of play)
-local function bucket(s, level)
-    local b = s.buckets[#s.buckets]
-    if type(b) ~= "table" or b.lvl ~= level or (b.sec or 0) >= BUCKET_SEC then
-        b = { lvl = level, xp = 0, sec = 0 }
-        table.insert(s.buckets, b)
-        while #s.buckets > KEEP_BUCKETS do table.remove(s.buckets, 1) end
+-- your total XP since level 1, in the table's units
+function ns.TotalXP()
+    local lvl = ns.PlayerLevel()
+    local cum = 0
+    for l = 1, math.min(lvl, ns.MAX_LEVEL) - 1 do cum = cum + XP_TO_LEVEL[l] end
+    if lvl < ns.MAX_LEVEL then
+        local xp, max = num(UnitXP, "player"), num(UnitXPMax, "player")
+        if xp and max and max > 0 then cum = cum + XP_TO_LEVEL[lvl] * math.min(1, xp / max) end
     end
-    return b
-end
-
--- how much XP a level takes, scaled to Forever's real figure when we know it
-local function need(level, scale)
-    return (XP_TO_LEVEL[level] or 0) * (scale or 1)
+    return cum
 end
 
 local function scaleNow()
@@ -87,43 +91,7 @@ end
 ----------------------------------------------------------------------
 -- Tracking
 ----------------------------------------------------------------------
-local last   -- { lvl, xp, max } at the last XP update
-
-local function resync()
-    local lvl = ns.PlayerLevel()
-    last = { lvl = lvl, xp = num(UnitXP, "player") or 0, max = num(UnitXPMax, "player") or need(lvl) }
-end
-
--- add the XP gained since the last update to the log
-function ns.LevelingXPUpdate()
-    local s = store()
-    if not s then return end
-    if not last then resync() return end
-    local lvl = ns.PlayerLevel()
-    local xp = num(UnitXP, "player") or 0
-    local max = num(UnitXPMax, "player") or need(lvl)
-    local gained, nextLvl, nextMax = 0, lvl, max
-    if lvl == last.lvl and xp >= last.xp then
-        gained = xp - last.xp
-    elseif lvl > last.lvl then
-        -- the rest of the old level, any whole levels in between, and this one so far
-        gained = math.max(0, last.max - last.xp) + xp
-        for l = last.lvl + 1, lvl - 1 do gained = gained + need(l, scaleNow()) end
-    elseif lvl == last.lvl then
-        -- XP went down without the level going up yet: a level-up whose new
-        -- level hasn't reached us. Count the wrap and expect the next level.
-        gained = math.max(0, last.max - last.xp) + xp
-        nextLvl = lvl + 1
-        nextMax = need(nextLvl, scaleNow())
-    end
-    if lvl < ns.MAX_LEVEL and gained > 0 and gained < 1e6 then
-        local b = bucket(s, math.min(last.lvl, lvl))
-        b.xp = b.xp + gained
-    end
-    last = { lvl = nextLvl, xp = xp, max = nextMax }
-end
-
--- every 10 seconds of play (not AFK) counts toward your pace
+-- every 10 seconds of play (not AFK)
 function ns.LevelingTick(sec)
     local s = store()
     if not s then return end
@@ -132,45 +100,69 @@ function ns.LevelingTick(sec)
     local afk = type(UnitIsAFK) == "function" and UnitIsAFK("player")
     if afk == true or afk == 1 then return end
     sec = sec or TICK
-    local b = bucket(s, lvl)
-    b.sec = b.sec + sec
     s.levelSec[lvl] = (s.levelSec[lvl] or 0) + sec
+    local cum = ns.TotalXP()
+    local st = s.stretch
+    if type(st) ~= "table" or type(st.cum) ~= "number" or cum < st.cum then
+        st = { sec = 0, cum = cum, lvl = lvl }
+        s.stretch = st
+        if #s.cp == 0 then table.insert(s.cp, { sec = s.playSec, cum = cum, lvl = lvl }) end
+    end
+    st.sec = st.sec + sec
+    if st.sec >= STRETCH then
+        if cum > st.cum then
+            -- a stretch of leveling: it counts
+            s.playSec = s.playSec + st.sec
+            local last = s.cp[#s.cp]
+            if not last or last.cum ~= st.cum then
+                -- XP while not counted (AFK) or a fresh start: restart the line here
+                table.insert(s.cp, { sec = s.playSec - st.sec, cum = st.cum, lvl = st.lvl, gap = true })
+            end
+            table.insert(s.cp, { sec = s.playSec, cum = cum, lvl = st.lvl })
+            while #s.cp > KEEP do table.remove(s.cp, 1) end
+        end
+        s.stretch = { sec = 0, cum = cum, lvl = lvl }
+    end
 end
+
+-- kept for callers from 1.13.0; the tick does the work now
+function ns.LevelingXPUpdate() end
 
 ----------------------------------------------------------------------
 -- Estimate
 ----------------------------------------------------------------------
--- your pace against the typical curve (1 = typical, 2 = twice as fast)
+-- your pace against the typical curve (1 = typical, 2 = twice as fast),
+-- whether it's measured yet, the leveling time it's from, and XP per hour
 function ns.LevelingPace()
     local s = store()
     if not s then return 1, false, 0 end
     local xp, expect, sec = 0, 0, 0
-    for _, b in ipairs(s.buckets) do
-        if type(b) == "table" and type(b.sec) == "number" and b.sec > 0 then
-            xp = xp + (b.xp or 0)
-            sec = sec + b.sec
-            expect = expect + b.sec * typicalRate(b.lvl or 1) / 3600
+    local cp = s.cp
+    for i = #cp, 2, -1 do
+        local b, a = cp[i], cp[i - 1]
+        if s.playSec - b.sec >= WINDOW then break end
+        local dt, dx = b.sec - a.sec, b.cum - a.cum
+        if dt > 0 and dx >= 0 and not b.gap then
+            xp, sec = xp + dx, sec + dt
+            expect = expect + dt * typicalRate(a.lvl or 1) / 3600
         end
     end
     if sec < MIN_SEC or xp <= 0 or expect <= 0 then return 1, false, sec end
-    local pace = xp / expect
-    pace = math.max(0.25, math.min(4, pace))
-    return pace, true, sec, xp / sec * 3600
+    local pace = math.max(0.25, math.min(4, xp / expect))
+    return pace, true, sec, xp / sec * 3600 * scaleNow()
 end
 
--- seconds of play from now to the start of level `target`
+-- seconds of leveling from now to the start of level `target`
 function ns.LevelingTimeTo(target, pace)
     local lvl = ns.PlayerLevel()
     if lvl >= target then return 0 end
     pace = pace or ns.LevelingPace()
-    local scale = scaleNow()
-    local xp = num(UnitXP, "player") or 0
     local secs = 0
     for l = lvl, target - 1 do
-        local left = need(l, scale)
+        local left = XP_TO_LEVEL[l] or 0
         if l == lvl then
-            local max = num(UnitXPMax, "player")
-            left = math.max(0, (max and max > 0 and max or left) - xp)
+            local xp, max = num(UnitXP, "player"), num(UnitXPMax, "player")
+            if xp and max and max > 0 then left = left * math.max(0, 1 - xp / max) end
         end
         secs = secs + left / (typicalRate(l) * pace) * 3600
     end
@@ -179,27 +171,19 @@ end
 
 -- share of all the XP from 1 to 60 you've earned
 function ns.LevelingProgress()
-    local lvl = ns.PlayerLevel()
-    if lvl >= ns.MAX_LEVEL then return 1 end
-    local total, done = 0, 0
-    for l = 1, ns.MAX_LEVEL - 1 do
-        total = total + XP_TO_LEVEL[l]
-        if l < lvl then done = done + XP_TO_LEVEL[l] end
-    end
-    local max = num(UnitXPMax, "player")
-    local xp = num(UnitXP, "player") or 0
-    if max and max > 0 then done = done + XP_TO_LEVEL[lvl] * math.min(1, xp / max) end
-    return done / total
+    if not ns.IsLeveling() then return 1 end
+    local total = 0
+    for l = 1, ns.MAX_LEVEL - 1 do total = total + XP_TO_LEVEL[l] end
+    return ns.TotalXP() / total
 end
 
 function ns.FormatPlayTime(sec)
     sec = math.floor((sec or 0) + 0.5)
-    if sec < 60 then return "under a minute" end
+    if sec < 60 then return "<1m" end
     local h = math.floor(sec / 3600)
     local m = math.floor((sec % 3600) / 60)
     if h == 0 then return m .. "m" end
-    if h >= 100 then return h .. "h" end
-    if m == 0 then return h .. "h" end
+    if h >= 20 or m == 0 then return h .. "h" end
     return h .. "h " .. m .. "m"
 end
 
@@ -210,128 +194,298 @@ local function formatDays(sec)
     return d .. "d " .. h .. "h"
 end
 
+local function commas(n)
+    local s = tostring(math.floor((n or 0) + 0.5))
+    local out = s:reverse():gsub("(%d%d%d)", "%1,"):reverse()
+    return (out:gsub("^,", ""))
+end
+ns.Commas = commas
+
 ----------------------------------------------------------------------
--- The Leveling tab
+-- The Leveling tab: a small dashboard
 ----------------------------------------------------------------------
-local function progressBar(pane)
-    if pane.lvlBar then return pane.lvlBar end
-    local bar = CreateFrame("Frame", nil, pane.child)
-    bar:SetHeight(20)
-    bar:SetPoint("TOPLEFT", pane.child, "TOPLEFT", 0, -26)
-    bar.bg = bar:CreateTexture(nil, "BACKGROUND")
-    bar.bg:SetAllPoints()
-    bar.bg:SetColorTexture(0.08, 0.08, 0.1, 0.9)
-    bar.fill = bar:CreateTexture(nil, "ARTWORK")
-    bar.fill:SetPoint("TOPLEFT")
-    bar.fill:SetPoint("BOTTOMLEFT")
-    bar.fill:SetColorTexture(0.58, 0.31, 0.86, 0.9)   -- the XP bar's purple
-    bar.label = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    bar.label:SetPoint("CENTER")
-    bar.title = pane.child:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-    bar.title:SetPoint("BOTTOMLEFT", bar, "TOPLEFT", 0, 6)
-    bar.title:SetJustifyH("LEFT")
-    pane.lvlBar = bar
-    return bar
+local GOLD, WHITE, GREY = { 1, 0.82, 0 }, { 1, 1, 1 }, { 0.62, 0.62, 0.66 }
+local XP_PURPLE, RESTED_BLUE = { 0.58, 0.31, 0.86, 0.95 }, { 0.25, 0.5, 1, 0.55 }
+local GREEN, ORANGE = { 0.2, 1, 0.2 }, { 1, 0.67, 0.2 }
+
+local function solid(parent, layer, c, sub)
+    local t = parent:CreateTexture(nil, layer, nil, sub or 0)
+    t:SetColorTexture(c[1], c[2], c[3], c[4] or 1)
+    return t
+end
+
+local function font(parent, template, c)
+    local fs = parent:CreateFontString(nil, "OVERLAY", template)
+    fs:SetJustifyH("LEFT")
+    if c then fs:SetTextColor(c[1], c[2], c[3]) end
+    return fs
+end
+
+local function card(parent)
+    local f = CreateFrame("Frame", nil, parent)
+    if ns.Style and ns.Style.Panel then ns.Style.Panel(f)
+    else f.bg = solid(f, "BACKGROUND", { 0.085, 0.085, 0.1, 0.92 }); f.bg:SetAllPoints() end
+    return f
+end
+
+-- a bar: a dark track, a fill and an optional second fill (rested XP)
+local function bar(parent, h, c)
+    local b = CreateFrame("Frame", nil, parent)
+    b:SetHeight(h)
+    b.bg = solid(b, "BACKGROUND", { 0.03, 0.03, 0.04, 0.95 })
+    b.bg:SetAllPoints()
+    b.extra = solid(b, "BORDER", RESTED_BLUE)
+    b.extra:SetPoint("TOP"); b.extra:SetPoint("BOTTOM")
+    b.extra:Hide()
+    b.fill = solid(b, "ARTWORK", c or XP_PURPLE)
+    b.fill:SetPoint("TOPLEFT"); b.fill:SetPoint("BOTTOMLEFT")
+    b.label = font(b, "GameFontHighlightSmall")
+    b.label:SetPoint("CENTER")
+    b.label:SetJustifyH("CENTER")
+    function b:Set(width, part, extraPart)
+        part = math.max(0, math.min(1, part or 0))
+        self.fill:SetWidth(math.max(1, width * part))
+        self.fill:SetShown(part > 0)
+        if extraPart and extraPart > 0 then
+            local from = width * part
+            local w = math.min(width - from, width * extraPart)
+            self.extra:ClearAllPoints()
+            self.extra:SetPoint("TOPLEFT", self, "TOPLEFT", from, 0)
+            self.extra:SetPoint("BOTTOMLEFT", self, "BOTTOMLEFT", from, 0)
+            self.extra:SetWidth(math.max(1, w))
+            self.extra:Show()
+        else
+            self.extra:Hide()
+        end
+    end
+    return b
+end
+
+local MILESTONES = 4
+local RECENT = 5
+
+local function build(pane)
+    if pane.lvl then return pane.lvl end
+    local v = CreateFrame("Frame", nil, pane.child)
+    v:SetPoint("TOPLEFT", pane.child, "TOPLEFT", 0, 0)
+    v:SetHeight(400)
+
+    -- headline: the big number
+    v.big = font(v, "GameFontNormalHuge", GOLD)
+    v.big:SetPoint("TOPLEFT", 0, -2)
+    v.bigSub = font(v, "GameFontHighlight", WHITE)
+    v.bigSub:SetPoint("BOTTOMLEFT", v.big, "BOTTOMRIGHT", 10, 2)
+    v.side = font(v, "GameFontHighlightSmall", GREY)
+    v.side:SetPoint("TOPRIGHT", v, "TOPRIGHT", 0, -6)
+    v.side:SetJustifyH("RIGHT")
+    v.days = font(v, "GameFontHighlightSmall", GREY)
+    v.days:SetPoint("TOPLEFT", v.big, "BOTTOMLEFT", 0, -4)
+
+    -- this level's XP bar (rested shown in blue, like the game's) and 1 to 60
+    v.levelBar = bar(v, 18)
+    v.levelBar:SetPoint("TOPLEFT", v.days, "BOTTOMLEFT", 0, -10)
+    v.totalBar = bar(v, 10, { 1, 0.78, 0.25, 0.85 })
+    v.totalBar:SetPoint("TOPLEFT", v.levelBar, "BOTTOMLEFT", 0, -6)
+    v.totalLabel = font(v, "GameFontDisableSmall")
+    v.totalLabel:SetPoint("TOPLEFT", v.totalBar, "BOTTOMLEFT", 0, -3)
+
+    -- milestone cards
+    v.cards = {}
+    for i = 1, MILESTONES do
+        local c = card(v)
+        c:SetHeight(66)
+        c.icon = c:CreateTexture(nil, "ARTWORK")
+        c.icon:SetSize(30, 30)
+        c.icon:SetPoint("TOPLEFT", 8, -8)
+        c.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+        c.title = font(c, "GameFontNormalSmall", GOLD)
+        c.title:SetPoint("TOPLEFT", c.icon, "TOPRIGHT", 8, 0)
+        c.value = font(c, "GameFontHighlightLarge", WHITE)
+        c.value:SetPoint("TOPLEFT", c.title, "BOTTOMLEFT", 0, -3)
+        c.sub = font(c, "GameFontDisableSmall")
+        c.sub:SetPoint("BOTTOMLEFT", c, "BOTTOMLEFT", 8, 7)
+        v.cards[i] = c
+    end
+
+    -- pace card and recent levels card
+    v.pace = card(v)
+    v.pace:SetHeight(122)
+    v.pace.title = font(v.pace, "GameFontNormalSmall", GOLD)
+    v.pace.title:SetPoint("TOPLEFT", 10, -9)
+    v.pace.title:SetText("YOUR PACE")
+    v.pace.value = font(v.pace, "GameFontHighlightLarge", WHITE)
+    v.pace.value:SetPoint("TOPLEFT", v.pace.title, "BOTTOMLEFT", 0, -6)
+    v.pace.vs = font(v.pace, "GameFontHighlight", GREEN)
+    v.pace.vs:SetPoint("TOPLEFT", v.pace.value, "BOTTOMLEFT", 0, -4)
+    v.pace.note = font(v.pace, "GameFontDisableSmall")
+    v.pace.note:SetPoint("TOPLEFT", v.pace.vs, "BOTTOMLEFT", 0, -6)
+    v.pace.note:SetPoint("RIGHT", v.pace, "RIGHT", -10, 0)
+    v.pace.note:SetJustifyV("TOP")
+
+    v.recent = card(v)
+    v.recent:SetHeight(122)
+    v.recent.title = font(v.recent, "GameFontNormalSmall", GOLD)
+    v.recent.title:SetPoint("TOPLEFT", 10, -9)
+    v.recent.title:SetText("RECENT LEVELS")
+    v.recent.rows = {}
+    for i = 1, RECENT do
+        local r = {}
+        r.name = font(v.recent, "GameFontHighlightSmall", WHITE)
+        r.name:SetPoint("TOPLEFT", v.recent, "TOPLEFT", 10, -12 - i * 18)
+        r.bar = bar(v.recent, 10, { 0.58, 0.31, 0.86, 0.8 })
+        r.bar:SetPoint("LEFT", r.name, "LEFT", 62, 0)
+        r.time = font(v.recent, "GameFontHighlightSmall", GREY)
+        r.time:SetPoint("LEFT", r.bar, "RIGHT", 8, 0)
+        v.recent.rows[i] = r
+    end
+    v.recent.empty = font(v.recent, "GameFontDisableSmall")
+    v.recent.empty:SetPoint("TOPLEFT", v.recent.title, "BOTTOMLEFT", 0, -8)
+    v.recent.empty:SetPoint("RIGHT", v.recent, "RIGHT", -10, 0)
+    v.recent.empty:SetText("Your time at each level shows here as you level up.")
+
+    pane.lvl = v
+    return v
 end
 
 -- the other pages put the text back at the top
 function ns.HideLevelingBar(pane)
-    if pane and pane.lvlBar then
-        pane.lvlBar:Hide()
-        pane.lvlBar.title:Hide()
+    if pane and pane.lvl then
+        pane.lvl:Hide()
         pane.text:ClearAllPoints()
         pane.text:SetPoint("TOPLEFT", 0, 0)
     end
 end
 
 function ns.ShowLevelingPage(pane)
-    local w = math.max(300, (pane:GetWidth() or 640) - 60)
+    local w = math.max(420, (pane:GetWidth() or 640) - 60)
     pane.child:SetWidth(w)
     pane.text:SetWidth(w)
-    local G, W, D, OK = "|cffffd100", "|cffffffff", "|cffaaaaaa", "|cff33ff33"
-    local lvl = ns.PlayerLevel()
-    local out = {}
-    local function add(s) table.insert(out, s) end
+    local v = build(pane)
+    v:SetWidth(w)
+    v:Show()
 
+    local lvl = ns.PlayerLevel()
     local pace, measured, sec, rate = ns.LevelingPace()
     local to60 = ns.LevelingTimeTo(ns.MAX_LEVEL, pace)
-    local progress = ns.LevelingProgress()
-
-    local bar = progressBar(pane)
-    bar:SetWidth(w)
-    bar:Show()
-    bar.title:Show()
-    bar.title:SetText("Level " .. lvl .. "  >  60:  about " .. ns.FormatPlayTime(to60) .. " of play")
-    bar.fill:SetWidth(math.max(1, w * progress))
-    bar.label:SetText(math.floor(progress * 100) .. "% of the XP from 1 to 60")
-    pane.text:ClearAllPoints()
-    pane.text:SetPoint("TOPLEFT", bar, "BOTTOMLEFT", 0, -14)
-
-    -- milestones
-    add(G .. "Time to go|r")
     local xp, max = num(UnitXP, "player") or 0, num(UnitXPMax, "player")
-    local nextLine = W .. "Level " .. (lvl + 1) .. "|r:  " .. ns.FormatPlayTime(ns.LevelingTimeTo(lvl + 1, pace))
+    local rested = num(GetXPExhaustion) or 0
+
+    -- headline
+    v.big:SetText("~" .. ns.FormatPlayTime(to60))
+    v.bigSub:SetText("of leveling to 60")
+    v.side:SetText("Level " .. lvl .. "\n" .. math.floor(ns.LevelingProgress() * 100) .. "% of the way")
+    v.days:SetText("About " .. math.max(1, math.ceil(to60 / 7200)) .. " sessions of 2 hours"
+        .. (measured and ", at your pace." or ", at a typical pace."))
+
+    -- bars
+    v.levelBar:SetWidth(w)
     if max and max > 0 then
-        nextLine = nextLine .. D .. "   (" .. (max - xp) .. " XP to go)|r"
-    end
-    add(nextLine)
-    if lvl < 40 then
-        add(W .. "Level 40|r:  " .. ns.FormatPlayTime(ns.LevelingTimeTo(40, pace)) .. D .. "   (riding)|r")
-    end
-    if lvl < 50 and lvl + 1 < 50 then
-        add(W .. "Level 50|r:  " .. ns.FormatPlayTime(ns.LevelingTimeTo(50, pace)))
-    end
-    add(W .. "Level 60|r:  " .. ns.FormatPlayTime(to60))
-    add(D .. "At 2 hours a day: about " .. math.max(1, math.ceil(to60 / 7200)) .. " days.  At 4 hours a day: about "
-        .. math.max(1, math.ceil(to60 / 14400)) .. " days.|r")
-    add(" ")
-
-    -- your pace
-    add(G .. "Your pace|r")
-    if measured then
-        add(W .. math.floor((rate or 0) / 100 + 0.5) * 100 .. " XP per hour|r" .. D .. " lately, from your last "
-            .. ns.FormatPlayTime(sec) .. " of play.|r")
-        local pct = math.floor(pace * 100 + 0.5)
-        if pct >= 110 then add(OK .. pct .. "% of a typical pace: faster than most.|r")
-        elseif pct <= 90 then add(W .. pct .. "% of a typical pace.|r")
-        else add(W .. "About a typical pace.|r") end
-        add(D .. "Times above are your pace carried forward. Higher levels give more XP per hour, and that's counted in.|r")
+        v.levelBar:Set(w, xp / max, rested / max)
+        local label = "Level " .. lvl .. ":  " .. commas(xp) .. " / " .. commas(max) .. " XP"
+        if rested > 0 then label = label .. "   |cff6fa8ffrested " .. commas(rested) .. "|r" end
+        v.levelBar.label:SetText(label)
     else
-        add(W .. "Learning your pace...|r" .. D .. " (" .. ns.FormatPlayTime(sec) .. " of play logged so far; it takes about 15 minutes).|r")
-        add(D .. "Until then the times above are for a typical pace: about 6 days of /played from 1 to 60.|r")
+        v.levelBar:Set(w, 0)
+        v.levelBar.label:SetText("Level " .. lvl)
     end
-    add(D .. "Time spent AFK isn't counted.|r")
-    local rested = num(GetXPExhaustion)
-    if rested and rested > 0 then
-        add(OK .. "Rested: " .. rested .. " XP.|r" .. D .. " Kills give double XP until it's used up, so the next stretch goes faster.|r")
-    end
-    add(" ")
+    v.totalBar:SetWidth(w)
+    v.totalBar:Set(w, ns.LevelingProgress())
+    v.totalBar.label:SetText("")
+    v.totalLabel:SetText("Level 1 to 60:  " .. math.floor(ns.LevelingProgress() * 1000) / 10 .. "% of the XP")
 
-    -- how long recent levels took
+    -- milestones: next level, riding at 40, 50, 60 (the ones still ahead)
+    local list = { { lvl + 1, "Level " .. (lvl + 1), "Interface\\Icons\\Spell_Holy_SurgeOfLight" } }
+    if lvl + 1 < 40 then table.insert(list, { 40, "Riding at 40", "Interface\\Icons\\Ability_Mount_RidingHorse" }) end
+    if lvl + 1 < 50 then table.insert(list, { 50, "Level 50", "Interface\\Icons\\Spell_Nature_TimeStop" }) end
+    if lvl + 1 < 60 then table.insert(list, { 60, "Level 60", "Interface\\Icons\\INV_Crown_01" }) end
+    local n = #list
+    local gap = 8
+    local cw = (w - gap * (n - 1)) / n
+    for i, c in ipairs(v.cards) do
+        local m = list[i]
+        c:ClearAllPoints()
+        if m then
+            c:SetPoint("TOPLEFT", v.totalLabel, "BOTTOMLEFT", (i - 1) * (cw + gap), -14)
+            c:SetWidth(cw)
+            c.icon:SetTexture(m[3])
+            c.title:SetText(m[2])
+            local t = ns.LevelingTimeTo(m[1], pace)
+            c.value:SetText(ns.FormatPlayTime(t))
+            if i == 1 and max and max > 0 then
+                c.sub:SetText(commas(max - xp) .. " XP to go")
+            else
+                c.sub:SetText("~" .. math.max(1, math.ceil(t / 7200)) .. " sessions")
+            end
+            c:Show()
+        else
+            c:Hide()
+        end
+    end
+
+    -- pace and recent levels side by side
+    local half = (w - gap) / 2
+    v.pace:ClearAllPoints()
+    v.pace:SetPoint("TOPLEFT", v.cards[1], "BOTTOMLEFT", 0, -10)
+    v.pace:SetWidth(half)
+    v.recent:ClearAllPoints()
+    v.recent:SetPoint("TOPLEFT", v.pace, "TOPRIGHT", gap, 0)
+    v.recent:SetWidth(half)
+    if measured then
+        v.pace.value:SetText(commas(math.floor((rate or 0) / 100 + 0.5) * 100) .. " XP / hour")
+        local pct = math.floor(pace * 100 + 0.5)
+        if pct >= 110 then
+            v.pace.vs:SetText(pct .. "% of a typical pace")
+            v.pace.vs:SetTextColor(GREEN[1], GREEN[2], GREEN[3])
+        elseif pct <= 90 then
+            v.pace.vs:SetText(pct .. "% of a typical pace")
+            v.pace.vs:SetTextColor(ORANGE[1], ORANGE[2], ORANGE[3])
+        else
+            v.pace.vs:SetText("About a typical pace")
+            v.pace.vs:SetTextColor(WHITE[1], WHITE[2], WHITE[3])
+        end
+        v.pace.note:SetText("From your last " .. ns.FormatPlayTime(sec) .. " of leveling. Time in town, crafting and AFK isn't counted.")
+    else
+        v.pace.value:SetText("Learning your pace")
+        v.pace.vs:SetText(ns.FormatPlayTime(sec) .. " of 15m so far")
+        v.pace.vs:SetTextColor(GREY[1], GREY[2], GREY[3])
+        v.pace.note:SetText("Until then, times are for a typical pace. Only time spent earning XP counts.")
+    end
+
     local s = store()
+    local rows, longest = {}, 0
     if s then
-        local rows = {}
-        for l = lvl - 1, math.max(1, lvl - 5), -1 do
+        for l = lvl - 1, math.max(1, lvl - RECENT), -1 do
             local t = s.levelSec[l]
             if type(t) == "number" and t >= 60 then
-                table.insert(rows, W .. "Level " .. l .. "|r:  " .. ns.FormatPlayTime(t))
+                table.insert(rows, { l, t })
+                longest = math.max(longest, t)
             end
         end
-        if #rows > 0 then
-            add(G .. "Recent levels|r" .. D .. "  (play time at each level)|r")
-            for _, r in ipairs(rows) do add(r) end
-            add(" ")
-        end
-        if type(s.played) == "number" and s.played > 0 then
-            add(G .. "Played so far|r")
-            add(W .. formatDays(s.played) .. "|r" .. D .. "  (as of your last /played; type /played to update)|r")
-            add(" ")
+    end
+    local barW = math.max(40, half - 62 - 20 - 60)
+    for i, r in ipairs(v.recent.rows) do
+        local row = rows[i]
+        r.name:SetShown(row ~= nil); r.bar:SetShown(row ~= nil); r.time:SetShown(row ~= nil)
+        if row then
+            r.name:SetText("Level " .. row[1])
+            r.bar:SetWidth(barW)
+            r.bar:Set(barW, row[2] / longest)
+            r.time:SetText(ns.FormatPlayTime(row[2]))
         end
     end
+    v.recent.empty:SetShown(#rows == 0)
 
-    add(D .. "Raid Check and Bosses open at level 60. Gear, enchants and consumables are the level 60 lists, there to plan ahead.|r")
-    pane.text:SetText(table.concat(out, "\n"))
-    pane.child:SetHeight((pane.text:GetStringHeight() or 400) + 80)
+    -- footer
+    local foot = {}
+    if s and type(s.played) == "number" and s.played > 0 then
+        table.insert(foot, "|cffffd100Played so far:|r " .. formatDays(s.played) .. "  |cffaaaaaa(as of your last /played)|r")
+    end
+    table.insert(foot, "|cffaaaaaaRaid Check and Bosses open at 60. The Gear, Enchants and Consumables tabs are the level 60 lists, there to plan ahead.|r")
+    pane.text:ClearAllPoints()
+    pane.text:SetPoint("TOPLEFT", v.pace, "BOTTOMLEFT", 0, -12)
+    pane.text:SetText(table.concat(foot, "\n"))
+    v:SetHeight(330)
+    pane.child:SetHeight(330 + (pane.text:GetStringHeight() or 30) + 30)
 end
 
 ----------------------------------------------------------------------
@@ -343,14 +497,16 @@ local function refreshIfOpen()
 end
 
 ns.On("PLAYER_ENTERING_WORLD", function()
-    resync()
+    if ns.char then
+        local s = store()
+        if s then s.stretch = nil end   -- a login or loading screen starts a new stretch
+    end
     if not ns.levelTicker and C_Timer and C_Timer.NewTicker then
         ns.levelTicker = C_Timer.NewTicker(TICK, function() ns.LevelingTick(TICK) end)
     end
 end)
 
 ns.On("PLAYER_XP_UPDATE", function()
-    ns.LevelingXPUpdate()
     if ns.char and ns.char.listMode == "leveling" then refreshIfOpen() end
 end)
 

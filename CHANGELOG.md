@@ -1,5 +1,9 @@
 # Forever Best In Slot
 
+## 1.13.1
+- **Leveling tab redesigned:** the time to 60 is now the headline, with your XP bar for this level (rested XP in blue, like the game's), a 1-to-60 bar, cards for your next level, riding at 40, level 50 and level 60, your pace, and bars for how long your recent levels took.
+- **Much more accurate time to 60:** the XP count could miss gains, and time spent in town, crafting or at the auction house counted as leveling, so the estimate could come out far too long. Your total XP is now read straight from your level and XP bar, and only stretches of play where you earned XP count toward your pace. Your pace starts fresh with this update and takes about 15 minutes of leveling to learn; the time at each level is kept.
+
 ## 1.13.0
 - **New Leveling tab (under 60):** shows how long until level 60 at your own pace, with the time to your next level, to 40 (riding) and to 50, your XP per hour and how long your last few levels took. It learns your pace as you play (time spent AFK isn't counted) and keeps it between sessions; until it has about 15 minutes of play it uses a typical pace. Rested XP and your /played time are shown too. The tab opens first on characters under 60 and goes away when you hit 60.
 - **Raid Check and Bosses wait for level 60:** under 60 those tabs are greyed out, the raid panel next to the character window stays hidden, and `/bis raid` opens the Leveling tab instead. The gear, enchant and consumable lists are still there to plan ahead.
