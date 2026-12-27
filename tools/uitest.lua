@@ -986,6 +986,9 @@ check("under 60: Leveling tab first, time to 60, Raid Check and Bosses wait", fu
   local kills = v.pace.rows[4].value:GetText()
   local want = math.ceil((ns.XP_TO_LEVEL[lvl] - xp) / 1167)
   if not kills:find(tostring(want), 1, true) then error("kills to level " .. kills .. " want " .. want) end
+  -- the next level shows the clock time you'd ding at
+  if not v.cards[1].sub:GetText():find("by %d+:%d%d") then error("no clock time: " .. v.cards[1].sub:GetText()) end
+  if not ns.ClockIn(3600):match("^%d+:%d%d") then error("clock " .. tostring(ns.ClockIn(3600))) end
   -- /played's level time feeds "This level"
   ns.FireEvent("TIME_PLAYED_MSG", 172827, 3600)
   local t, fromPlayed = ns.TimeThisLevel()

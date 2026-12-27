@@ -221,6 +221,23 @@ local function formatDays(sec)
     return d .. "d " .. h .. "h"
 end
 
+-- the clock time `sec` from now on your computer, in the game clock's
+-- 12 / 24 hour style ("10:45 AM", "22:45"), with "tomorrow" past midnight
+function ns.ClockIn(sec)
+    if type(date) ~= "function" or type(time) ~= "function" then return nil end
+    local now = time()
+    local at = now + math.floor(sec + 0.5)
+    local mil = type(GetCVarBool) == "function" and GetCVarBool("timeMgrUseMilitaryTime")
+    local s
+    if mil == true or mil == 1 then
+        s = date("%H:%M", at)
+    else
+        s = date("%I:%M %p", at):gsub("^0", "")
+    end
+    if date("%Y%j", at) ~= date("%Y%j", now) and at - now < 86400 then s = s .. " tomorrow" end
+    return s
+end
+
 local function commas(n)
     local s = tostring(math.floor((n or 0) + 0.5))
     local out = s:reverse():gsub("(%d%d%d)", "%1,"):reverse()
@@ -448,8 +465,12 @@ function ns.ShowLevelingPage(pane)
             c.title:SetText(m[2])
             local t = ns.LevelingTimeTo(m[1], pace)
             c.value:SetText(ns.FormatPlayTime(t))
+            -- the clock time you'd get there if you keep leveling, for the near ones
+            local clock = t <= 8 * 3600 and ns.ClockIn(t)
             if i == 1 and max and max > 0 then
-                c.sub:SetText(commas(max - xp) .. " XP to go")
+                c.sub:SetText(commas(max - xp) .. " XP to go" .. (clock and ("  |cffffd100·  by " .. clock .. "|r") or ""))
+            elseif clock then
+                c.sub:SetText("|cffffd100by " .. clock .. "|r  if you keep leveling")
             else
                 local n = math.max(1, math.ceil(t / 7200))
                 c.sub:SetText(n .. (n == 1 and " session" or " sessions"))
