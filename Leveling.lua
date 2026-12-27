@@ -281,6 +281,8 @@ end
 
 local MILESTONES = 4
 local RECENT = 5
+local PACE_ROWS = 4
+local CARD_H = 132
 
 local function build(pane)
     if pane.lvl then return pane.lvl end
@@ -327,21 +329,29 @@ local function build(pane)
 
     -- pace card and recent levels card
     v.pace = card(v)
-    v.pace:SetHeight(122)
+    v.pace:SetHeight(CARD_H)
     v.pace.title = font(v.pace, "GameFontNormalSmall", GOLD)
     v.pace.title:SetPoint("TOPLEFT", 10, -9)
     v.pace.title:SetText("YOUR PACE")
-    v.pace.value = font(v.pace, "GameFontHighlightLarge", WHITE)
-    v.pace.value:SetPoint("TOPLEFT", v.pace.title, "BOTTOMLEFT", 0, -6)
-    v.pace.vs = font(v.pace, "GameFontHighlight", GREEN)
-    v.pace.vs:SetPoint("TOPLEFT", v.pace.value, "BOTTOMLEFT", 0, -4)
+    -- label / value rows: pace for the estimate, this level, this session, kills
+    v.pace.rows = {}
+    for i = 1, PACE_ROWS do
+        local r = {}
+        r.label = font(v.pace, "GameFontHighlightSmall", GREY)
+        r.label:SetPoint("TOPLEFT", v.pace, "TOPLEFT", 10, -12 - i * 18)
+        r.value = font(v.pace, "GameFontHighlightSmall", WHITE)
+        r.value:SetPoint("LEFT", r.label, "LEFT", 96, 0)
+        v.pace.rows[i] = r
+    end
+    v.pace.value = v.pace.rows[1].value   -- the estimate's pace
+    v.pace.vs = font(v.pace, "GameFontHighlightSmall", GREEN)
+    v.pace.vs:SetPoint("LEFT", v.pace.rows[1].value, "RIGHT", 8, 0)
     v.pace.note = font(v.pace, "GameFontDisableSmall")
-    v.pace.note:SetPoint("TOPLEFT", v.pace.vs, "BOTTOMLEFT", 0, -6)
+    v.pace.note:SetPoint("BOTTOMLEFT", v.pace, "BOTTOMLEFT", 10, 8)
     v.pace.note:SetPoint("RIGHT", v.pace, "RIGHT", -10, 0)
-    v.pace.note:SetJustifyV("TOP")
 
     v.recent = card(v)
-    v.recent:SetHeight(122)
+    v.recent:SetHeight(CARD_H)
     v.recent.title = font(v.recent, "GameFontNormalSmall", GOLD)
     v.recent.title:SetPoint("TOPLEFT", 10, -9)
     v.recent.title:SetText("RECENT LEVELS")
@@ -449,31 +459,49 @@ function ns.ShowLevelingPage(pane)
     v.recent:ClearAllPoints()
     v.recent:SetPoint("TOPLEFT", v.pace, "TOPRIGHT", gap, 0)
     v.recent:SetWidth(half)
+    local function row(i, label, value)
+        local r = v.pace.rows[i]
+        r.label:SetText(label)
+        r.value:SetText(value)
+    end
     if measured then
         local live = measured == true
-        v.pace.value:SetText(commas(math.floor((rate or 0) / 100 + 0.5) * 100) .. " XP / hour")
+        row(1, "Estimate uses", commas(math.floor((rate or 0) / 100 + 0.5) * 100) .. " XP/h")
         local pct = math.floor(pace * 100 + 0.5)
-        if pct >= 110 then
-            v.pace.vs:SetText(pct .. "% of a typical pace")
-            v.pace.vs:SetTextColor(GREEN[1], GREEN[2], GREEN[3])
-        elseif pct <= 90 then
-            v.pace.vs:SetText(pct .. "% of a typical pace")
-            v.pace.vs:SetTextColor(ORANGE[1], ORANGE[2], ORANGE[3])
-        else
-            v.pace.vs:SetText("About a typical pace")
-            v.pace.vs:SetTextColor(WHITE[1], WHITE[2], WHITE[3])
-        end
+        local c = (pct >= 110 and GREEN) or (pct <= 90 and ORANGE) or WHITE
+        v.pace.vs:SetText(pct .. "% of typical")
+        v.pace.vs:SetTextColor(c[1], c[2], c[3])
         if live then
-            v.pace.note:SetText("From your last " .. ns.FormatPlayTime(sec) .. " of leveling. Time in town, crafting and AFK isn't counted.")
+            v.pace.note:SetText("Estimate: your last " .. ns.FormatPlayTime(sec) .. " of leveling. Town, crafting and AFK time left out; it assumes XP/h rises as you level.")
         else
-            v.pace.note:SetText("From how long your recent levels took. After " .. ns.FormatPlayTime(math.max(60, MIN_SEC - sec))
-                .. " more of leveling it switches to your live pace, which leaves out time in town and crafting.")
+            v.pace.note:SetText("Estimate: your recent levels, until " .. ns.FormatPlayTime(math.max(60, MIN_SEC - sec))
+                .. " more of leveling gives a live pace. It assumes XP/h rises as you level.")
         end
     else
-        v.pace.value:SetText("Learning your pace")
-        v.pace.vs:SetText(ns.FormatPlayTime(sec) .. " of 15m so far")
+        row(1, "Estimate uses", "a typical pace")
+        v.pace.vs:SetText("(learning yours: " .. ns.FormatPlayTime(sec) .. " of 15m)")
         v.pace.vs:SetTextColor(GREY[1], GREY[2], GREY[3])
-        v.pace.note:SetText("Until then, times are for a typical pace. Only time spent earning XP counts.")
+        v.pace.note:SetText("Only time spent earning XP counts toward your pace. It assumes XP/h rises as you level.")
+    end
+    -- this level: XP so far over time at this level (from /played when we have it)
+    local lvlTime, fromPlayed = ns.TimeThisLevel()
+    if lvlTime and lvlTime >= 60 and xp > 0 then
+        row(2, "This level", commas(xp / lvlTime * 3600) .. " XP/h   |cffaaaaaa" .. ns.FormatPlayTime(lvlTime)
+            .. (fromPlayed and " played" or "") .. "|r")
+    else
+        row(2, "This level", "|cffaaaaaa-|r")
+    end
+    local sGain, sTime = ns.SessionXP()
+    if sTime and sTime >= 60 and sGain > 0 then
+        row(3, "This session", commas(sGain / sTime * 3600) .. " XP/h   |cffaaaaaa" .. ns.FormatPlayTime(sTime) .. "|r")
+    else
+        row(3, "This session", "|cffaaaaaa" .. (sTime and ns.FormatPlayTime(sTime) or "-") .. ", no XP yet|r")
+    end
+    local kill = ns.lastKillXP
+    if kill and kill > 0 and max and max > 0 then
+        row(4, "Kills to level", math.ceil((max - xp) / kill) .. "   |cffaaaaaaat " .. commas(kill) .. " XP each|r")
+    else
+        row(4, "Kills to level", "|cffaaaaaakill something to see|r")
     end
 
     local s = store()
@@ -514,6 +542,57 @@ function ns.ShowLevelingPage(pane)
 end
 
 ----------------------------------------------------------------------
+-- This session, this level, kills
+----------------------------------------------------------------------
+local session        -- { t = GetTime() at login, cum = total XP then }
+local playedInfo     -- { level = seconds at this level, lvl, t = GetTime() then }
+
+local function now() return num(GetTime) or 0 end
+
+-- XP gained and seconds since you logged in (or reloaded)
+function ns.SessionXP()
+    if not session then return 0, nil end
+    return math.max(0, (ns.TotalXP() - session.cum) * scaleNow()), now() - session.t
+end
+
+-- seconds played at this level: from /played if it's been asked this
+-- session, else the addon's own timing (which leaves out AFK time)
+function ns.TimeThisLevel()
+    local lvl = ns.PlayerLevel()
+    if playedInfo and playedInfo.lvl == lvl then return playedInfo.level + (now() - playedInfo.t), true end
+    local s = store()
+    local t = s and s.levelSec[lvl]
+    if type(t) == "number" then return t, false end
+    return nil
+end
+
+-- /played, asked once at login without printing to chat (the reply only
+-- feeds this page; typing /played yourself still prints as normal)
+local quietUntil = 0
+local hooked
+local function hookChat()
+    if hooked ~= nil then return hooked end
+    hooked = false
+    local function wrap(tbl, key)
+        local orig = type(tbl) == "table" and tbl[key]
+        if type(orig) ~= "function" then return false end
+        tbl[key] = function(...)
+            if now() < quietUntil then return end
+            return orig(...)
+        end
+        return true
+    end
+    hooked = wrap(_G, "ChatFrame_DisplayTimePlayed") or wrap(_G.ChatFrameUtil, "DisplayTimePlayed") or false
+    return hooked
+end
+
+function ns.RequestPlayedQuietly()
+    if type(RequestTimePlayed) ~= "function" or not hookChat() then return end
+    quietUntil = now() + 5
+    pcall(RequestTimePlayed)
+end
+
+----------------------------------------------------------------------
 -- Events
 ----------------------------------------------------------------------
 local function refreshIfOpen()
@@ -521,7 +600,11 @@ local function refreshIfOpen()
     if f and f:IsShown() and ns.RefreshBrowser then ns.RefreshBrowser() end
 end
 
-ns.On("PLAYER_ENTERING_WORLD", function()
+ns.On("PLAYER_ENTERING_WORLD", function(_, isLogin, isReload)
+    if not session then
+        session = { t = now(), cum = ns.TotalXP() }
+        if ns.IsLeveling() and C_Timer and C_Timer.After then C_Timer.After(4, ns.RequestPlayedQuietly) end
+    end
     if ns.char then
         local s = store()
         if s then s.stretch = nil end   -- a login or loading screen starts a new stretch
@@ -541,7 +624,22 @@ ns.On("PLAYER_LEVEL_UP", function()
     if ns.UpdateRaidCompanion and C_Timer and C_Timer.After then C_Timer.After(1, ns.UpdateRaidCompanion) end
 end)
 
-ns.On("TIME_PLAYED_MSG", function(_, total)
+ns.On("TIME_PLAYED_MSG", function(_, total, level)
     local s = store()
     if s and type(total) == "number" then s.played = total; s.playedAt = time and time() or nil end
+    if type(level) == "number" then playedInfo = { level = level, lvl = ns.PlayerLevel(), t = now() } end
+    -- the chat windows get this same event right after us: keep them quiet
+    -- only if we asked
+    if quietUntil > now() then quietUntil = now() + 0.2 end
+end)
+
+-- kill XP: "Highland Strider dies, you gain 167 experience." (the first number)
+ns.On("CHAT_MSG_COMBAT_XP_GAIN", function(_, msg)
+    if type(msg) ~= "string" then return end
+    local digits = msg:match("(%d[%d,%.]*)")
+    if not digits then return end
+    local n = tonumber((digits:gsub("[,%.]", "")))
+    -- a kill names a mob; quest and discovery XP lines don't say "dies"
+    -- in English, so in other languages any XP line counts
+    if n and n > 0 and (not msg:find("xperience", 1, true) or msg:find("dies", 1, true)) then ns.lastKillXP = n end
 end)

@@ -2,6 +2,7 @@
 
 ## 1.13.1
 - **Leveling tab redesigned:** the time to 60 is now the headline, with your XP bar for this level (rested XP in blue, like the game's), a 1-to-60 bar, cards for your next level, riding at 40, level 50 and level 60, your pace, and bars for how long your recent levels took.
+- **More numbers on the pace card:** XP per hour this level and this session, kills to level (at your last kill's XP) and your time at this level. The time at this level comes from /played, which the addon asks for once when you log in without printing it in chat.
 - **Much more accurate time to 60:** the XP count could miss gains, and time spent in town, crafting or at the auction house counted as leveling, so the estimate could come out far too long. Your total XP is now read straight from your level and XP bar, and only stretches of play where you earned XP count toward your pace. Until it has 15 minutes of leveling to go on, it uses how long your recent levels took instead of a typical pace. The typical pace (for a character with no history yet) is now about 110 hours of leveling from 1 to 60, since time in town no longer counts.
 
 ## 1.13.0

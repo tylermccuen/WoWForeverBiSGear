@@ -946,7 +946,11 @@ check("under 60: Leveling tab first, time to 60, Raid Check and Bosses wait", fu
   for _, c in ipairs(v.cards) do if c:IsShown() then table.insert(titles, c.title:GetText()) end end
   if table.concat(titles, ",") ~= "Level 35,Riding at 40,Level 50,Level 60" then error("cards " .. table.concat(titles, ",")) end
   if not v.levelBar.label:GetText():find("rested 5,000", 1, true) then error("rested not on the bar: " .. v.levelBar.label:GetText()) end
-  if v.pace.value:GetText() ~= "Learning your pace" then error("pace before data: " .. v.pace.value:GetText()) end
+  if v.pace.value:GetText() ~= "a typical pace" then error("pace before data: " .. v.pace.value:GetText()) end
+  -- kill XP from the combat XP line; exploration XP isn't a kill
+  ns.FireEvent("CHAT_MSG_COMBAT_XP_GAIN", "Highland Strider dies, you gain 1,167 experience. (+83 exp Rested bonus)")
+  ns.FireEvent("CHAT_MSG_COMBAT_XP_GAIN", "Discovered Hammerfall: 450 experience gained")
+  if ns.lastKillXP ~= 1167 then error("kill XP " .. tostring(ns.lastKillXP)) end
   -- typical pace from 34: the curve's 1-60 total is about 150 hours
   local typ = ns.LevelingTimeTo(60, 1)
   if typ < 60 * 3600 or typ > 95 * 3600 then error("typical 34-60 " .. typ / 3600) end
@@ -978,7 +982,14 @@ check("under 60: Leveling tab first, time to 60, Raid Check and Bosses wait", fu
   if (ns.char.leveling.levelSec[35] or 0) ~= before then error("AFK time counted") end
   UnitIsAFK = function() return false end
   ns.RefreshBrowser()
-  if not v.pace.vs:GetText():find("of a typical pace", 1, true) then error("pace not shown: " .. tostring(v.pace.vs:GetText())) end
+  if not v.pace.vs:GetText():find("of typical", 1, true) then error("pace not shown: " .. tostring(v.pace.vs:GetText())) end
+  local kills = v.pace.rows[4].value:GetText()
+  local want = math.ceil((ns.XP_TO_LEVEL[lvl] - xp) / 1167)
+  if not kills:find(tostring(want), 1, true) then error("kills to level " .. kills .. " want " .. want) end
+  -- /played's level time feeds "This level"
+  ns.FireEvent("TIME_PLAYED_MSG", 172827, 3600)
+  local t, fromPlayed = ns.TimeThisLevel()
+  if not fromPlayed or t < 3600 then error("time this level " .. tostring(t)) end
   if not v.side:GetText():find("Level 35", 1, true) then error("level not shown") end
   local shownRows = 0
   for _, r in ipairs(v.recent.rows) do if r.name:IsShown() then shownRows = shownRows + 1 end end
