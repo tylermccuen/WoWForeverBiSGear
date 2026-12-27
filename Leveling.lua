@@ -160,6 +160,15 @@ function ns.LevelingPace()
                 he = he + t * typicalRate(l) / 3600
             end
         end
+        -- and the level you're on, so far (an unusually quick level doesn't
+        -- carry the estimate on its own)
+        local t, _ = ns.TimeThisLevel and ns.TimeThisLevel()
+        local xpNow, maxNow = num(UnitXP, "player"), num(UnitXPMax, "player")
+        if hx > 0 and t and t >= 300 and xpNow and maxNow and maxNow > 0 and XP_TO_LEVEL[lvl] then
+            local part = XP_TO_LEVEL[lvl] * math.min(1, xpNow / maxNow)
+            hx, hs = hx + part, hs + t
+            he = he + t * typicalRate(lvl) / 3600
+        end
         if hx > 0 and he > 0 then
             local pace = math.max(0.25, math.min(4, hx / he))
             return pace, "levels", sec, hx / hs * 3600 * scaleNow()
@@ -472,16 +481,16 @@ function ns.ShowLevelingPage(pane)
         v.pace.vs:SetText(pct .. "% of typical")
         v.pace.vs:SetTextColor(c[1], c[2], c[3])
         if live then
-            v.pace.note:SetText("Estimate: your last " .. ns.FormatPlayTime(sec) .. " of leveling. Town, crafting and AFK time left out; it assumes XP/h rises as you level.")
+            v.pace.note:SetText("From your last " .. ns.FormatPlayTime(sec) .. " of leveling (town and crafting left out). Assumes XP/h rises as you level.")
         else
-            v.pace.note:SetText("Estimate: your recent levels, until " .. ns.FormatPlayTime(math.max(60, MIN_SEC - sec))
-                .. " more of leveling gives a live pace. It assumes XP/h rises as you level.")
+            v.pace.note:SetText("From your recent levels for now; your live pace takes over after "
+                .. ns.FormatPlayTime(math.max(60, MIN_SEC - sec)) .. " more of leveling.")
         end
     else
         row(1, "Estimate uses", "a typical pace")
         v.pace.vs:SetText("(learning yours: " .. ns.FormatPlayTime(sec) .. " of 15m)")
         v.pace.vs:SetTextColor(GREY[1], GREY[2], GREY[3])
-        v.pace.note:SetText("Only time spent earning XP counts toward your pace. It assumes XP/h rises as you level.")
+        v.pace.note:SetText("Only time spent earning XP counts. Assumes XP/h rises as you level.")
     end
     -- this level: XP so far over time at this level (from /played when we have it)
     local lvlTime, fromPlayed = ns.TimeThisLevel()
