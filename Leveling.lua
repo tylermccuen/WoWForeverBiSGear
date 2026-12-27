@@ -24,10 +24,10 @@ local XP_TO_LEVEL = {
 }
 ns.XP_TO_LEVEL = XP_TO_LEVEL
 
--- Typical XP per hour of leveling at a level: about 150 hours from 1 to 60,
--- faster per hour as you level.
+-- Typical XP per hour of leveling (time spent earning XP, not time in town)
+-- at a level: about 110 hours from 1 to 60, faster per hour as you level.
 local function typicalRate(level)
-    return 172 * (math.max(1, level) + 9) ^ 1.3
+    return 234.5 * (math.max(1, level) + 9) ^ 1.3
 end
 ns.TypicalXPRate = typicalRate
 
@@ -147,7 +147,25 @@ function ns.LevelingPace()
             expect = expect + dt * typicalRate(a.lvl or 1) / 3600
         end
     end
-    if sec < MIN_SEC or xp <= 0 or expect <= 0 then return 1, false, sec end
+    if sec < MIN_SEC or xp <= 0 or expect <= 0 then
+        -- not enough live data yet: use the levels you finished since the
+        -- addon started timing them (the first one is skipped: it was only
+        -- timed from part way through)
+        local hx, he, hs, first = 0, 0, 0, nil
+        for l in pairs(s.levelSec) do if type(l) == "number" and (not first or l < first) then first = l end end
+        local lvl = ns.PlayerLevel()
+        for l, t in pairs(s.levelSec) do
+            if type(l) == "number" and l ~= first and l < lvl and type(t) == "number" and t >= 300 and XP_TO_LEVEL[l] then
+                hx, hs = hx + XP_TO_LEVEL[l], hs + t
+                he = he + t * typicalRate(l) / 3600
+            end
+        end
+        if hx > 0 and he > 0 then
+            local pace = math.max(0.25, math.min(4, hx / he))
+            return pace, "levels", sec, hx / hs * 3600 * scaleNow()
+        end
+        return 1, false, sec
+    end
     local pace = math.max(0.25, math.min(4, xp / expect))
     return pace, true, sec, xp / sec * 3600 * scaleNow()
 end
@@ -371,11 +389,11 @@ function ns.ShowLevelingPage(pane)
     local rested = num(GetXPExhaustion) or 0
 
     -- headline
-    v.big:SetText("~" .. ns.FormatPlayTime(to60))
-    v.bigSub:SetText("of leveling to 60")
+    v.big:SetText(ns.FormatPlayTime(to60))
+    v.bigSub:SetText("of leveling to 60 (estimate)")
     v.side:SetText("Level " .. lvl .. "\n" .. math.floor(ns.LevelingProgress() * 100) .. "% of the way")
     v.days:SetText("About " .. math.max(1, math.ceil(to60 / 7200)) .. " sessions of 2 hours"
-        .. (measured and ", at your pace." or ", at a typical pace."))
+        .. (measured == true and ", at your pace." or measured and ", at the pace of your recent levels." or ", at a typical pace."))
 
     -- bars
     v.levelBar:SetWidth(w)
@@ -414,7 +432,8 @@ function ns.ShowLevelingPage(pane)
             if i == 1 and max and max > 0 then
                 c.sub:SetText(commas(max - xp) .. " XP to go")
             else
-                c.sub:SetText("~" .. math.max(1, math.ceil(t / 7200)) .. " sessions")
+                local n = math.max(1, math.ceil(t / 7200))
+                c.sub:SetText(n .. (n == 1 and " session" or " sessions"))
             end
             c:Show()
         else
@@ -431,6 +450,7 @@ function ns.ShowLevelingPage(pane)
     v.recent:SetPoint("TOPLEFT", v.pace, "TOPRIGHT", gap, 0)
     v.recent:SetWidth(half)
     if measured then
+        local live = measured == true
         v.pace.value:SetText(commas(math.floor((rate or 0) / 100 + 0.5) * 100) .. " XP / hour")
         local pct = math.floor(pace * 100 + 0.5)
         if pct >= 110 then
@@ -443,7 +463,12 @@ function ns.ShowLevelingPage(pane)
             v.pace.vs:SetText("About a typical pace")
             v.pace.vs:SetTextColor(WHITE[1], WHITE[2], WHITE[3])
         end
-        v.pace.note:SetText("From your last " .. ns.FormatPlayTime(sec) .. " of leveling. Time in town, crafting and AFK isn't counted.")
+        if live then
+            v.pace.note:SetText("From your last " .. ns.FormatPlayTime(sec) .. " of leveling. Time in town, crafting and AFK isn't counted.")
+        else
+            v.pace.note:SetText("From how long your recent levels took. After " .. ns.FormatPlayTime(math.max(60, MIN_SEC - sec))
+                .. " more of leveling it switches to your live pace, which leaves out time in town and crafting.")
+        end
     else
         v.pace.value:SetText("Learning your pace")
         v.pace.vs:SetText(ns.FormatPlayTime(sec) .. " of 15m so far")

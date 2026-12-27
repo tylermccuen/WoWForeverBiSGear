@@ -949,7 +949,14 @@ check("under 60: Leveling tab first, time to 60, Raid Check and Bosses wait", fu
   if v.pace.value:GetText() ~= "Learning your pace" then error("pace before data: " .. v.pace.value:GetText()) end
   -- typical pace from 34: the curve's 1-60 total is about 150 hours
   local typ = ns.LevelingTimeTo(60, 1)
-  if typ < 80 * 3600 or typ > 130 * 3600 then error("typical 34-60 " .. typ / 3600) end
+  if typ < 60 * 3600 or typ > 95 * 3600 then error("typical 34-60 " .. typ / 3600) end
+  -- before live data: the pace comes from finished levels (the first timed one is skipped)
+  ns.char.leveling.levelSec = { [31] = 600, [32] = ns.XP_TO_LEVEL[32] / (ns.TypicalXPRate(32) * 1.5) * 3600, [33] = ns.XP_TO_LEVEL[33] / (ns.TypicalXPRate(33) * 1.5) * 3600 }
+  local hp, hm = ns.LevelingPace()
+  if hm ~= "levels" or math.abs(hp - 1.5) > 0.05 then error("pace from levels " .. tostring(hp) .. " " .. tostring(hm)) end
+  ns.RefreshBrowser()
+  if not v.days:GetText():find("recent levels", 1, true) then error("days line: " .. v.days:GetText()) end
+  ns.char.leveling.levelSec = {}
   -- 40 minutes at twice the typical rate, with a level-up in the middle
   xp = 50000
   for i = 1, 240 do
