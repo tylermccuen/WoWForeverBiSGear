@@ -80,11 +80,15 @@ local function buildPanel()
         "On: a flat dark window with a thin gold border and flat buttons. Off: the game's stone frame and red buttons.",
         function() return ns.db.windowStyle ~= "classic" end,
         function(v) ns.db.windowStyle = v and "sleek" or "classic" end, c5b)
+    local c5d = checkbox(panel, "Small window fades while you move",
+        "Drag the browser's corner to make it narrow and it becomes a mini window, for browsing on the go. With this on, it goes see-through while you're running and comes back when you stop or point at it.",
+        function() return ns.db.miniFade ~= false end,
+        function(v) ns.db.miniFade = v; if ns.UpdateMiniFade then ns.UpdateMiniFade() end end, c5c)
 
     -- Holiday theme
     local HOLIDAY_LABELS = { auto = "Auto (day before Thanksgiving - Jan 2)", on = "Always on", off = "Off" }
     local holidayHeader = panel:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    holidayHeader:SetPoint("TOPLEFT", c5c, "BOTTOMLEFT", 0, -18)
+    holidayHeader:SetPoint("TOPLEFT", c5d, "BOTTOMLEFT", 0, -18)
     holidayHeader:SetText("Holiday theme (Christmas lights, trees, snowman and gingerbread places)")
     local holidayButton = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
     holidayButton:SetSize(260, 24)

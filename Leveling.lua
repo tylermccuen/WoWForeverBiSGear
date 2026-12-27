@@ -411,7 +411,8 @@ function ns.HideLevelingBar(pane)
 end
 
 function ns.ShowLevelingPage(pane)
-    local w = math.max(420, (pane:GetWidth() or 640) - 60)
+    local w = math.max(280, (pane:GetWidth() or 640) - 60)
+    local small = w < 560   -- the mini window: two cards a row, cards stacked
     pane.child:SetWidth(w)
     pane.text:SetWidth(w)
     local v = build(pane)
@@ -454,12 +455,15 @@ function ns.ShowLevelingPage(pane)
     if lvl + 1 < 60 then table.insert(list, { 60, "Level 60", "Interface\\Icons\\INV_Crown_01" }) end
     local n = #list
     local gap = 8
-    local cw = (w - gap * (n - 1)) / n
+    local cols = small and math.min(2, n) or n
+    local cw = (w - gap * (cols - 1)) / cols
+    local cardRows = math.ceil(n / cols)
     for i, c in ipairs(v.cards) do
         local m = list[i]
         c:ClearAllPoints()
         if m then
-            c:SetPoint("TOPLEFT", v.totalLabel, "BOTTOMLEFT", (i - 1) * (cw + gap), -14)
+            local col, rowN = (i - 1) % cols, math.floor((i - 1) / cols)
+            c:SetPoint("TOPLEFT", v.totalLabel, "BOTTOMLEFT", col * (cw + gap), -14 - rowN * (66 + gap))
             c:SetWidth(cw)
             c.icon:SetTexture(m[3])
             c.title:SetText(m[2])
@@ -482,12 +486,13 @@ function ns.ShowLevelingPage(pane)
     end
 
     -- pace and recent levels side by side
-    local half = (w - gap) / 2
+    local half = small and w or (w - gap) / 2
     v.pace:ClearAllPoints()
-    v.pace:SetPoint("TOPLEFT", v.cards[1], "BOTTOMLEFT", 0, -10)
+    v.pace:SetPoint("TOPLEFT", v.totalLabel, "BOTTOMLEFT", 0, -14 - cardRows * (66 + gap) - 2)
     v.pace:SetWidth(half)
     v.recent:ClearAllPoints()
-    v.recent:SetPoint("TOPLEFT", v.pace, "TOPRIGHT", gap, 0)
+    if small then v.recent:SetPoint("TOPLEFT", v.pace, "BOTTOMLEFT", 0, -gap)
+    else v.recent:SetPoint("TOPLEFT", v.pace, "TOPRIGHT", gap, 0) end
     v.recent:SetWidth(half)
     local function row(i, label, value)
         local r = v.pace.rows[i]
@@ -565,10 +570,11 @@ function ns.ShowLevelingPage(pane)
     end
     table.insert(foot, "|cffaaaaaaRaid Check and Bosses open at 60. The Gear, Enchants and Consumables tabs are the level 60 lists, there to plan ahead.|r")
     pane.text:ClearAllPoints()
-    pane.text:SetPoint("TOPLEFT", v.pace, "BOTTOMLEFT", 0, -12)
+    pane.text:SetPoint("TOPLEFT", small and v.recent or v.pace, "BOTTOMLEFT", 0, -12)
     pane.text:SetText(table.concat(foot, "\n"))
-    v:SetHeight(330)
-    pane.child:SetHeight(330 + (pane.text:GetStringHeight() or 30) + 30)
+    local h = 110 + cardRows * (66 + gap) + CARD_H + (small and (CARD_H + gap) or 0)
+    v:SetHeight(h)
+    pane.child:SetHeight(h + (pane.text:GetStringHeight() or 30) + 30)
 end
 
 ----------------------------------------------------------------------

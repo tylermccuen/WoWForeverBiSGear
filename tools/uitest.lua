@@ -1012,6 +1012,64 @@ check("under 60: Leveling tab first, time to 60, Raid Check and Bosses wait", fu
   UnitLevel, UnitXP, UnitXPMax, UnitIsAFK, GetXPExhaustion = sL, sX, sM, sA, sR
   if not ok then error(err, 0) end
 end)
+check("mini window: drag it narrow, everything condenses, fades while moving; drag back", function()
+  local f = _G.ForeverBiSFrame
+  if not f:IsShown() then ns.ToggleBrowser() end
+  local function tab(name)
+    for i = 1, 12 do local t = _G["ForeverBiSFrameTab" .. i]; if t and t.__label == name then return t end end
+  end
+  -- remember each tab's name (the mini window blanks the labels)
+  for i = 1, 12 do local t = _G["ForeverBiSFrameTab" .. i]; if t then t.__label = t:GetText() end end
+  ns.char.selectedClass, ns.char.selectedSpec, ns.char.listMode = "HUNTER", "Marksmanship", "tiers"
+  f:SetSize(400, 520)
+  if not ns.IsMiniWindow() then error("400 wide is not the mini window") end
+  if ns.char.listMode ~= "ranked" then error("Tier List stayed open in the mini window: " .. tostring(ns.char.listMode)) end
+  if tab("Tier List"):IsShown() then error("Tier List tab shown in the mini window") end
+  if tab("Gear"):GetText() ~= "" then error("tab labels not icon-only: " .. tostring(tab("Gear"):GetText())) end
+  if f.titleText:GetText() ~= "Forever BiS" then error("title " .. tostring(f.titleText:GetText())) end
+  for _, b in ipairs(f.footerBits) do if b:IsShown() then error("footer button shown in the mini window") end end
+  -- gear rows: name and buttons, no source column
+  ns.RefreshBrowser()
+  local shown = 0
+  for _, r in ipairs(ALLFRAMES) do
+    if r.__shown and type(r.source) == "table" and type(r.done) == "table" and r.source.__shown ~= nil then
+      shown = shown + 1
+      if r.source.__shown then error("source column in the mini window") end
+    end
+  end
+  if shown == 0 then error("no gear rows found") end
+  -- fades while moving, back when you stop
+  local alpha = 1
+  rawset(f, "SetAlpha", function(self, a) alpha = a end)
+  rawset(f, "GetAlpha", function() return alpha end)
+  ns.FireEvent("PLAYER_STARTED_MOVING")
+  if alpha > 0.5 then error("didn't fade while moving: " .. alpha) end
+  ns.FireEvent("PLAYER_STOPPED_MOVING")
+  if alpha ~= 1 then error("didn't come back: " .. alpha) end
+  -- the leveling page stacks its cards
+  local sL = UnitLevel
+  UnitLevel = function() return 34 end
+  local ok, err = pcall(function()
+    ns.char.listMode = "leveling"; ns.RefreshBrowser()
+    local v = f.previewPane.lvl
+    if not (v and v:IsShown()) then error("no leveling page in the mini window") end
+  end)
+  UnitLevel = sL
+  if not ok then error(err, 0) end
+  -- bosses: no model in the mini window
+  ns.char.listMode = "bosses"; ns.RefreshBrowser()
+  if f.previewPane.bossView.stage:IsShown() then error("boss model shown in the mini window") end
+  -- drag it wide again: the full window is back
+  f:SetSize(1040, 540)
+  if ns.IsMiniWindow() then error("still mini at 1040") end
+  if tab("Gear"):GetText() ~= "Gear" then error("labels not back") end
+  if f.titleText:GetText():find("Forever BiS", 1, true) then error("short title stayed") end
+  for _, b in ipairs(f.footerBits) do if not b:IsShown() then error("footer button still hidden") end end
+  ns.RefreshBrowser()
+  if not f.previewPane.bossView.stage:IsShown() then error("boss model not back") end
+  rawset(f, "SetAlpha", nil); rawset(f, "GetAlpha", nil)
+  ns.char.listMode = "ranked"; ns.RefreshBrowser()
+end)
 check("Bosses tab: raid list, boss card with model, back to text pages", function()
   ns.char.selectedClass, ns.char.selectedSpec, ns.char.listMode = "HUNTER", "Marksmanship", "bosses"
   ns.char.bossSel = nil

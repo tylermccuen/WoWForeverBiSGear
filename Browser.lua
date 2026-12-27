@@ -7,7 +7,7 @@ local YELLOW_CHECK = "|TInterface\\RaidFrame\\ReadyCheck-Ready:16:16:0:0:64:64:0
 local GREEN_CHECK = "|TInterface\\RaidFrame\\ReadyCheck-Ready:16:16|t"
 local lastRaidSpec
 local WIDTH, HEIGHT = 1040, 540          -- default size
-local MIN_W, MIN_H, MAX_W, MAX_H = 920, 320, 1500, 1100
+local MIN_W, MIN_H, MAX_W, MAX_H = 360, 320, 1500, 1100   -- drag it narrow for the mini window
 local headerSource, headerAvoid        -- "WHERE TO GET IT" / "ENCHANT" headers
 
 -- the most the window can be and still fit on screen (in the window's own scale)
@@ -31,6 +31,17 @@ end
 
 -- Column positions follow the window width
 local COMPACT_W = 660   -- width beside the character window
+-- The layout follows the width you drag the window to: narrower than FULL_W
+-- the columns condense (like beside the character window); narrower than
+-- MINI_W it's the mini window, for browsing while you walk somewhere.
+local FULL_W, MINI_W = 900, 620
+local function isNarrow()
+    return frame and (frame.compact or (frame:GetWidth() or FULL_W) < FULL_W) and true or false
+end
+local function isMini()
+    return frame and not frame.compact and (frame:GetWidth() or FULL_W) < MINI_W and true or false
+end
+ns.IsMiniWindow = isMini
 
 -- Column positions. Gear tabs: item | dungeon | boss / source | drop | enchant.
 -- Consumables / Enchants: item | recipe | materials. Compact: item | source | drop.
@@ -38,7 +49,16 @@ local function columnLayout(contentWidth)
     local L = { dungeonW = 0, dropW = 0 }
     local gear = frame and (frame.layoutMode == nil or frame.layoutMode == "bis" or frame.layoutMode == "realistic"
         or frame.layoutMode == "ranked")
-    if frame and frame.compact then
+    if frame and isMini() then
+        -- item name and the owned / done / link buttons; where it drops is in the tooltip
+        L.nameW = math.max(140, contentWidth - 50 - 120)
+        L.sourceX, L.sourceW = L.nameW + 50, 0
+        L.dungeonX, L.dungeonW = L.sourceX, 0
+        L.dropX, L.dropW = L.sourceX, 0
+        L.avoidX, L.avoidW = L.sourceX, 0
+        return L
+    end
+    if frame and isNarrow() then
         L.nameW = 180
         L.sourceX = L.nameW + 50
         L.dropW = gear and 40 or 0
@@ -200,9 +220,9 @@ function ns.LayoutHeaders()
     place(H.item, 4, "ITEM", true)
     place(H.dungeon, L.dungeonX, crafting and "SKILL" or "DUNGEON", (gear or crafting) and L.dungeonW > 0)
     place(H.source, L.sourceX, crafting and "WHERE TO GET IT"
-        or (frame.compact and "WHERE TO GET IT" or "BOSS / SOURCE"), true)
+        or (isNarrow() and "WHERE TO GET IT" or "BOSS / SOURCE"), L.sourceW > 0)
     place(H.drop, L.dropX, "DROP", gear and L.dropW > 0)
-    place(H.avoid, L.avoidX, crafting and "MATERIALS" or "ENCHANT", not frame.compact and L.avoidW > 0)
+    place(H.avoid, L.avoidX, crafting and "MATERIALS" or "ENCHANT", not isNarrow() and L.avoidW > 0)
     -- sorting: gear tabs (all columns), Enchants / Consumables (item, skill, where)
     for _, h in pairs(H) do
         if h.sortKey then h:EnableMouse(gear or (crafting and h.sortKey ~= "drop")) end
@@ -225,7 +245,8 @@ local function layoutRow(row)
     row.dungeon:SetShown(L.dungeonW > 0)
     row.source:ClearAllPoints()
     row.source:SetPoint("LEFT", L.sourceX, 0)
-    row.source:SetWidth(L.sourceW)
+    row.source:SetWidth(math.max(1, L.sourceW))
+    row.source:SetShown(L.sourceW > 0)
     row.drop:ClearAllPoints()
     row.drop:SetPoint("LEFT", L.dropX, 0)
     row.drop:SetWidth(math.max(1, L.dropW))
@@ -233,7 +254,7 @@ local function layoutRow(row)
     row.avoid:ClearAllPoints()
     row.avoid:SetPoint("LEFT", L.avoidX, 0)
     row.avoid:SetWidth(math.max(1, L.avoidW))
-    row.avoid:SetShown(not frame.compact and L.avoidW > 0)
+    row.avoid:SetShown(not isNarrow() and L.avoidW > 0)
 end
 
 local classButton, specButton, phaseButton, listTabs, slotButton, missingCheck, altCheck, altLabel, doneCheck, doneLabel, countText, viewButton
@@ -1246,7 +1267,7 @@ local function fillRow(row, data)
         end
     end
     -- gear tabs: dungeon in its own column, boss / source in this one
-    local splitCols = not data.craft and not frame.compact
+    local splitCols = not data.craft and not isNarrow()
         and (frame.layoutMode == nil or frame.layoutMode == "bis" or frame.layoutMode == "realistic"
              or frame.layoutMode == "ranked")
     local dungeon, bossText = ns.SplitSource(data.source)
@@ -1255,7 +1276,7 @@ local function fillRow(row, data)
         if frame.layoutMode == "ranked" then row.dungeon:SetTextColor(0.8, 0.76, 0.66)
         else row.dungeon:SetTextColor(1, 0.82, 0) end
         src = bossText
-    elseif data.craftTab and not frame.compact then
+    elseif data.craftTab and not isNarrow() then
         -- Enchants / Consumables: skill in its own column, recipe source here
         local c = data.craft
         if c and c.prof then
@@ -1282,7 +1303,7 @@ local function fillRow(row, data)
     -- (stat notes like "1% hit" or "Agility +8" are dropped there)
     local note = data.note
     if note and not data.craftTab then note = ns.NoteWithoutStats(note) end
-    local tallCell = data.craftTab and not frame.compact
+    local tallCell = data.craftTab and not isNarrow()
     if tallCell then
         -- Enchants / Consumables: one fact per line, like the materials
         -- ("Vendor: Beneris / Alynsia" / "120 Merchant's Favor" / "Agility +5")
@@ -1319,9 +1340,9 @@ local function fillRow(row, data)
         end
     end
     row.haveHit:SetShown(row.stock ~= nil)
-    if frame.compact and not row.stock then ownedText = ownedText:match("^(|T.-|t)") or ownedText end   -- icon only
+    if isNarrow() and not row.stock then ownedText = ownedText:match("^(|T.-|t)") or ownedText end   -- icon only
     row.doneBy = nil
-    if ownedText == "" and data.isDone and data.doneBy and not frame.compact then
+    if ownedText == "" and data.isDone and data.doneBy and not isNarrow() then
         -- done through another item: say which list and where it is
         local e = data.doneBy
         local where = ({ equipped = "equipped", bag = "in bags", bank = "in bank" })[ns.Owned[e.id]] or "owned"
@@ -1330,7 +1351,7 @@ local function fillRow(row, data)
     end
     if ownedText == "" and data.isDone then ownedText = "|cff33ff33Done|r" end
     -- Tier 0.5 piece you don't have yet, but you own the Tier 0 piece its quest needs
-    if ownedText == "" and not data.isPre and data.preID and ns.Owned[data.preID] and not frame.compact then
+    if ownedText == "" and not data.isPre and data.preID and ns.Owned[data.preID] and not isNarrow() then
         ownedText = "|cffffd100Tier 0 ready|r"
     end
     row.owned:SetText(ownedText)
@@ -2082,7 +2103,8 @@ function ns.RefreshBrowser()
         frame.previewPane:Show()
         return
     end
-    -- Tier List tab: strongest specs by role, with the list's date
+    -- Tier List tab: strongest specs by role, with the list's date (not in the mini window)
+    if ns.char.listMode == "tiers" and isMini() then ns.char.listMode = "ranked" end
     if ns.char.listMode == "tiers" then
         ns.UpdateListTabs("tiers", guide)
         frame.listScroll:Hide()
@@ -2146,7 +2168,7 @@ function ns.RefreshBrowser()
     elseif ns.char.listMode == "consumables" and guide.consumables then mode = "consumables" end
     local gearList = mode == "bis" or mode == "realistic" or mode == "ranked"
     frame.podiumOn = mode == "ranked" and ns.char.gearView == "podium"
-    viewButton:SetShown(mode == "ranked" and not frame.compact)
+    viewButton:SetShown(mode == "ranked" and not isNarrow())
     viewButton:SetText(frame.podiumOn and "View: Podium" or "View: List")
     local realistic = mode == "realistic"
     ns.UpdateListTabs(mode, guide)
@@ -2166,7 +2188,7 @@ function ns.RefreshBrowser()
     doneCheck:SetChecked(ns.char.hideDone)
     -- podium cards always show every place, so "2nd & 3rd" hides there and
     -- "Hide finished" moves up next to "Missing only"
-    if not frame.compact then
+    if not isNarrow() then
         altCheck:SetShown(not frame.podiumOn)
         altLabel:SetShown(not frame.podiumOn)
         doneCheck:ClearAllPoints()
@@ -2385,7 +2407,7 @@ function ns.RefreshBrowser()
     else
         hidePodium()
         -- Enchants / Consumables (full width): taller rows, one material per line
-        local tall = (mode == "enchants" or mode == "consumables") and not frame.compact
+        local tall = (mode == "enchants" or mode == "consumables") and not isNarrow()
         local y = 0
         for i, data in ipairs(list) do
             local row = rows[i] or createRow(i)
@@ -2534,7 +2556,7 @@ end
 local LIST_TABS = {
     { mode = "leveling", icon = "Interface\\Icons\\INV_Misc_PocketWatch_01", text = "Leveling", tip = "How long until level 60 at your pace: the next level, 40 and 60, your XP per hour and how long recent levels took. Shown until you reach 60.", leveling = true },
     { mode = "ranked", icon = "Interface\\Icons\\INV_Helmet_03",      text = "Gear",        tip = "1st, 2nd and 3rd place for each slot. 1st place is the best pre-raid item; 2nd and 3rd are good picks that are often easier to get." },
-    { mode = "tiers", icon = "Interface\\Icons\\INV_Misc_Note_02",       text = "Tier List",   tip = "Which specs are strongest right now, for DPS, tanks and healers, with the date the list is from. Click a spec to see its gear." },
+    { mode = "tiers", icon = "Interface\\Icons\\INV_Misc_Note_02",       text = "Tier List",   tip = "Which specs are strongest right now, for DPS, tanks and healers, with the date the list is from. Click a spec to see its gear.", notMini = true },
     { mode = "enchants", icon = "Interface\\Icons\\INV_Enchant_EssenceMagicLarge",    text = "Enchants",    tip = "The enchant, arcanum or armor kit for each slot." },
     { mode = "consumables", icon = "Interface\\Icons\\INV_Potion_54", text = "Consumables", tip = "Raid shopping list: flask, elixirs, food, weapon oil or stone and potions." },
     { mode = "raid", icon = "Interface\\Icons\\INV_Misc_Spyglass_02",        text = "Raid Check",  tip = "Is your character ready to raid? Hit, defense, empty slots, enchants and your gear's stats against the BiS set.", max = true },
@@ -2599,6 +2621,65 @@ local function createListTabs()
     frame.Tabs = listTabs
 end
 
+-- Tab labels: names in the full window, icons only in the mini window
+-- (the classic look has no tab icons, so it gets short names)
+local SHORT_TAB = { Leveling = "Lvl", Gear = "Gear", Enchants = "Ench", Consumables = "Cons", ["Raid Check"] = "Raid",
+    Pet = "Pet", Bosses = "Boss", Professions = "Prof", About = "?", ["Tier List"] = "Tier" }
+local function setTabLabels(mini)
+    if not listTabs then return end
+    for i, info in ipairs(LIST_TABS) do
+        local tab = listTabs[i]
+        if tab.styled == true then
+            if mini then
+                tab:SetText("")
+                tab:SetSize(34, 26)
+                if type(tab.styleIcon) == "table" then tab.styleIcon:ClearAllPoints(); tab.styleIcon:SetPoint("CENTER", 0, 0) end
+            else
+                tab:SetText(info.text)
+                local fs = tab:GetFontString()
+                local tw = (fs and fs.GetStringWidth and fs:GetStringWidth()) or 60
+                if type(tw) ~= "number" or tw <= 0 then tw = 60 end
+                tab:SetSize(math.floor(tw + 40), 26)
+                ns.Style.TabIcon(tab, info.icon)
+            end
+        else
+            tab:SetText(mini and (SHORT_TAB[info.text] or info.text) or info.text)
+            if PanelTemplates_TabResize then pcall(PanelTemplates_TabResize, tab, 0) end
+        end
+    end
+end
+
+-- Switch the window between full, condensed and mini as its width changes
+function ns.ApplyWindowMode()
+    if not frame or not phaseButton then return end
+    local narrow, mini = isNarrow(), isMini()
+    if frame.narrowOn == narrow and frame.miniOn == mini then return end
+    local changed = frame.miniOn ~= nil
+    frame.narrowOn, frame.miniOn = narrow, mini
+    for _, w in ipairs(frame.wideOnly or {}) do w:SetShown(not narrow) end
+    -- mini: no phase button (the Phase menu is in the full window), smaller pickers,
+    -- a short title on the left, no footer buttons, icon tabs
+    phaseButton:SetShown(not mini)
+    classButton:ClearAllPoints()
+    if mini then classButton:SetPoint("TOPLEFT", 14, -32) else classButton:SetPoint("LEFT", phaseButton, "RIGHT", 6, 0) end
+    classButton:SetWidth(mini and 96 or 110)
+    specButton:SetWidth(mini and 104 or 115)
+    slotButton:SetWidth(mini and 84 or 95)
+    for _, b in ipairs(frame.footerBits or {}) do b:SetShown(not mini) end
+    local title = frame.titleText
+    if title then
+        title:ClearAllPoints()
+        if mini then
+            title:SetPoint("TOPLEFT", 12, -5); title:SetText("Forever BiS")
+        else
+            title:SetPoint("TOP", 0, -5); title:SetText(ns.title .. "  -  WoW Forever")
+        end
+    end
+    setTabLabels(mini)
+    if not mini then frame:SetAlpha(1) end
+    if changed then ns.RefreshBrowser() end
+end
+
 -- Highlight the tab for the list on screen; grey out lists this spec lacks
 function ns.UpdateListTabs(mode, guide)
     if not listTabs then return end
@@ -2613,6 +2694,7 @@ function ns.UpdateListTabs(mode, guide)
         -- the Pet tab is only there for hunters; the shown tabs close up
         if info.hunter then tab:SetShown(select(2, UnitClass("player")) == "HUNTER") end
         if info.leveling then tab:SetShown(leveling) end
+        if info.notMini then tab:SetShown(not isMini()) end
         if i > 1 then
             local prev
             for j = i - 1, 1, -1 do if listTabs[j]:IsShown() then prev = listTabs[j] break end end
@@ -2781,7 +2863,7 @@ function ns.UpdateHolidayDecor()
             t:ClearAllPoints()
             t:SetPoint("TOPLEFT", frame, "TOPLEFT", x, -2)
             t:SetWidth(math.max(1, tw))
-            t:SetShown(tw >= LIGHT_TILE_W / 2)
+            t:SetShown(tw >= LIGHT_TILE_W / 2 and not isMini())
             t:SetTexCoord(0, math.max(0.5, tw / LIGHT_TILE_W), 0, 1)
         end
         for _, g in ipairs(d.blinks) do
@@ -2795,7 +2877,7 @@ function ns.UpdateHolidayDecor()
         local frac = math.min(1, math.max(0.1, (w - 8 - FOOTER_RIGHT) / SCENE_FULL_W))
         local l, r = 0.5 - frac / 2, 0.5 + frac / 2
         d.scene:SetTexCoord(l, r, 0, 1)
-        d.scene:SetShown(on and not frame.compact)
+        d.scene:SetShown(on and not isNarrow())
         if on and not d.santaScheduled then
             d.santaScheduled = true
             scheduleSanta(d, true)
@@ -2806,7 +2888,7 @@ function ns.UpdateHolidayDecor()
         end
         for _, t in ipairs(d.sceneLights) do
             t:SetTexCoord(l, r, 0, 1)
-            t:SetShown(on and not frame.compact)
+            t:SetShown(on and not isNarrow())
         end
     end
 end
@@ -2975,7 +3057,7 @@ local function createFrame()
     holidayButton:SetScript("OnShow", holidayLook)
     holidayLook()
     frame.holidayButton = holidayButton
-    frame.wideOnly = { missingCheck, mcLabel, altCheck, altLabel, doneCheck, doneLabel }   -- "where to get it" stays
+    frame.wideOnly = { missingCheck, mcLabel, altCheck, altLabel, doneCheck, doneLabel, holidayButton }   -- "where to get it" stays
 
     countText = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     countText:SetPoint("TOPRIGHT", -40, -62)
@@ -3161,6 +3243,7 @@ local function createFrame()
             if drag.lastLayout and now - drag.lastLayout < 0.05 then return end
             drag.lastLayout = now
         end
+        ns.ApplyWindowMode()
         if frame.raidPane then frame.raidPane.view.setWidth(math.max(300, w - 60)) end
         if self.sourceText then self.sourceText:SetWidth(w - 240) end
         ns.UpdateHolidayDecor()
@@ -3238,6 +3321,7 @@ local function createFrame()
     settings:SetPoint("RIGHT", guideLink, "LEFT", -6, 0)
     settings:SetText("Settings")
     settings:SetScript("OnClick", function() ns.OpenOptions() end)
+    frame.footerBits = { guideLink, settings, stampHit }
 
     if frame.sleek then
         title:SetFontObject("GameFontNormal")
@@ -3476,6 +3560,17 @@ function ns.ShowBossPage(pane, guide)
     v.pane, v.guide = pane, guide or false
     if pane.scroll then pane.scroll:Hide() end
     v:Show()
+    -- mini window: a narrower list, and the card without the model
+    local mini = isMini()
+    v.list:SetWidth(mini and 130 or BOSS_LIST_W)
+    v.stage:SetShown(not mini)
+    v.raid:ClearAllPoints()
+    if mini then v.raid:SetPoint("TOPLEFT", v.card, "TOPLEFT", 12, -14)
+    else v.raid:SetPoint("TOPLEFT", v.stage, "TOPRIGHT", 16, -2) end
+    v.raid:SetPoint("RIGHT", v.card, "RIGHT", -14, 0)
+    v.tipsHead:ClearAllPoints()
+    if mini then v.tipsHead:SetPoint("TOPLEFT", v.info, "BOTTOMLEFT", 0, -14)
+    else v.tipsHead:SetPoint("TOPLEFT", v.stage, "BOTTOMLEFT", 0, -14) end
     local drops = bossDrops(guide)
 
     -- what's selected: a raid (index 0) or one of its bosses
@@ -3788,7 +3883,7 @@ function ns.ShowTierPage(pane, guide)
     local t = ns.TierList
     if not (pane and t) then return end
     local child = pane.child
-    local w = math.max(400, (pane.scroll:GetWidth() or 700) - 4)
+    local w = math.max(300, (pane.scroll:GetWidth() or 700) - 4)
     child:SetWidth(w)
     pane.head:SetText("|cffffd100PvE tier list|r  |cffaaaaaa" .. t.source .. "|r   |cffffffffLast updated: " .. t.updated .. "|r")
     pane.note:SetText("|cffaaaaaa" .. t.note .. " Places follow the list's order within each tier. Every spec can clear the content; the tiers are about small differences at the top.|r")
@@ -4112,6 +4207,43 @@ function ns.ShowPetPage(pane, spec)
     pane.child:SetHeight((pane.text:GetStringHeight() or 400) + 20)
 end
 
+-- The mini window goes see-through while you move (unless you point at it)
+local FADE_ALPHA = 0.3
+local moving = false
+local fader
+function ns.UpdateMiniFade()
+    if not frame then return end
+    local want = 1
+    if moving and isMini() and ns.db.miniFade ~= false and frame:IsShown()
+        and not (frame.IsMouseOver and frame:IsMouseOver() == true) then
+        want = FADE_ALPHA
+    end
+    if frame:GetAlpha() ~= want then frame:SetAlpha(want) end
+end
+local function startFader()
+    if not fader then
+        fader = CreateFrame("Frame")
+        local acc = 0
+        fader:SetScript("OnUpdate", function(_, el)
+            acc = acc + (el or 0)
+            if acc < 0.1 then return end
+            acc = 0
+            ns.UpdateMiniFade()
+        end)
+    end
+    fader:Show()
+end
+ns.On("PLAYER_STARTED_MOVING", function()
+    moving = true
+    if frame and isMini() and ns.db.miniFade ~= false then startFader() end
+    ns.UpdateMiniFade()
+end)
+ns.On("PLAYER_STOPPED_MOVING", function()
+    moving = false
+    if fader then fader:Hide() end
+    ns.UpdateMiniFade()
+end)
+
 -- Default size, centred: right-click the resize corner or /bis reset
 function ns.ResetWindow()
     ns.db.windowWidth, ns.db.windowHeight = nil, nil
@@ -4162,12 +4294,10 @@ local function setCompact(on)
         frame.savedWidth = frame:GetWidth()
         frame.compact = true
         if frame.SetResizeBounds then frame:SetResizeBounds(COMPACT_W - 60, MIN_H, MAX_W, MAX_H) end
-        for _, w in ipairs(frame.wideOnly or {}) do w:Hide() end
         frame:SetWidth(COMPACT_W)
     else
         frame.compact = false
         if frame.SetResizeBounds then frame:SetResizeBounds(MIN_W, MIN_H, MAX_W, MAX_H) end
-        for _, w in ipairs(frame.wideOnly or {}) do w:Show() end
         frame:ClearAllPoints()
         for _, p in ipairs(frame.savedPoints or {}) do frame:SetPoint(unpack(p)) end
         if not frame.savedPoints or #frame.savedPoints == 0 then frame:SetPoint("CENTER") end
