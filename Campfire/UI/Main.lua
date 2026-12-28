@@ -344,23 +344,92 @@ end
 ---------------------------------------------------------------------------
 -- Shopping list
 ---------------------------------------------------------------------------
+local function planLines(g)
+  local plan = ns.SessionPlan(g, { toEnd = ns.db.planToEnd == true, buyParts = ns.db.planBuyParts == true })
+  local L = {}
+  local function add(t) table.insert(L, t) end
+  local function item(name, need, have)
+    local col = (have >= need) and C.green or C.white
+    return ns.IconText(name) .. " " .. ns.ItemName(name) .. "  " .. col .. "x" .. need .. C.r
+      .. (have > 0 and (C.grey .. "  (have " .. have .. ")" .. C.r) or "")
+  end
+  if #plan.crafts == 0 and #plan.trainNow == 0 then
+    add(C.grey .. "Nothing left to craft on this stretch." .. C.r)
+    return L
+  end
+  local endName = plan.endTrain and plan.endTrain.title:gsub("^Train ", "") or nil
+  add(C.white .. "Skill " .. plan.rank .. "  >  " .. plan.untilSkill .. C.r
+    .. (endName and (C.grey .. "   (then " .. endName .. ")" .. C.r) or ""))
+  add(" ")
+
+  -- 1. trainer
+  add(C.gold .. "1.  TRAIN" .. C.r)
+  for _, st in ipairs(plan.trainNow) do
+    add("  " .. C.yellow .. st.title .. C.r .. (st.requires and st.requires.skill and (C.grey .. "  (at " .. st.requires.skill .. ")" .. C.r) or ""))
+  end
+  local any = #plan.trainNow > 0
+  for _, v in ipairs(plan.visits) do
+    local names = {}
+    for _, r in ipairs(v.recipes) do
+      if r:find("^|rank|") then names[#names + 1] = C.yellow .. r:gsub("^|rank|", "") .. C.r else names[#names + 1] = r end
+    end
+    add("  " .. (v.at == 0 and (C.green .. "Now: " .. C.r) or (C.orange .. "At " .. v.at .. ": " .. C.r)) .. table.concat(names, ", "))
+    any = true
+  end
+  for _, p in ipairs(plan.patterns) do
+    add("  " .. (p.have and C.green or C.orange) .. p.item .. C.r .. (p.at and (C.grey .. "  (usable at " .. p.at .. ")" .. C.r) or "")
+      .. (p.have and (C.grey .. "  in your bags" .. C.r) or (C.grey .. "  not from a trainer" .. C.r)))
+    any = true
+  end
+  if not any then add("  " .. C.grey .. "Nothing to learn: you know every recipe here." .. C.r) end
+  add(" ")
+
+  -- 2. shopping
+  add(C.gold .. "2.  BUY" .. C.r .. C.grey .. "  (what you have is taken off)" .. C.r)
+  local buyAny = false
+  if #plan.ah > 0 then
+    add("  " .. C.white .. "Auction House" .. C.r)
+    for _, e in ipairs(plan.ah) do if e.buy > 0 then add("    " .. item(e.name, e.buy, e.have)); buyAny = true end end
+  end
+  if #plan.vendor > 0 then
+    add("  " .. C.white .. "Trade supplies vendor" .. C.r)
+    for _, e in ipairs(plan.vendor) do if e.buy > 0 then add("    " .. item(e.name, e.buy, e.have)); buyAny = true end end
+  end
+  if not buyAny then add("  " .. C.green .. "You have everything for this stretch." .. C.r) end
+  for _, p in ipairs(plan.parts) do
+    local from = {}
+    for _, m in ipairs(p.from) do from[#from + 1] = m.n .. " " .. ns.ItemName(m.name) end
+    add("  " .. C.grey .. "Make " .. p.make .. " more " .. ns.ItemName(p.name) .. " (from " .. table.concat(from, ", ") .. ", counted above)." .. C.r)
+  end
+  add(" ")
+
+  -- 3. crafting order
+  add(C.gold .. "3.  CRAFT" .. C.r .. C.grey .. "  in this order" .. C.r)
+  for _, c in ipairs(plan.crafts) do
+    add("  " .. C.grey .. c.from .. "-" .. c.to .. C.r .. "  " .. ns.IconText(c.recipe) .. " " .. c.recipe .. "  " .. C.white .. "x" .. c.count .. C.r)
+  end
+  add(" ")
+  add(C.grey .. "Uses the recipe picked in each step. Crafts can go grey early, so a few extra materials help." .. C.r)
+  return L
+end
+
 local function updateShop()
   if not (shop and shop:IsShown()) then return end
   local g = ns.guides[selected]
-  if not g then shop:Hide(); return end
-  local lines = { C.gold .. "Rest of the route:" .. C.r, "" }
-  local list = ns.ShoppingList(g)
-  for _, it in ipairs(list) do
-    local col = (it.have >= it.need) and C.green or C.red
-    table.insert(lines, ns.IconText(it.id) .. "  " .. ns.ItemName(it.id) .. "  " .. col .. it.have .. "/" .. it.need .. C.r
-      .. (it.vendor and (C.grey .. "  (vendor)" .. C.r) or ""))
-  end
-  if #list == 0 then table.insert(lines, C.grey .. "Nothing to buy: this route uses what you gather." .. C.r) end
-  table.insert(lines, "")
-  table.insert(lines, C.grey .. "Counts use the option chosen in each step." .. C.r)
-  shop.text:SetWidth(shop:GetWidth() - 20)
-  shop.text:SetText(table.concat(lines, "\n"))
+  if not g or selected == "camp" then shop:Hide(); return end
+  shop.head:SetText("AUCTION HOUSE PLAN  " .. C.grey .. g.name .. C.r)
+  -- the range you're on is the greyed-out (pressed) button
+  shop.rangeNext:SetEnabled(ns.db.planToEnd == true)
+  shop.rangeEnd:SetEnabled(ns.db.planToEnd ~= true)
+  shop.parts:SetChecked(ns.db.planBuyParts == true)
+  local w = math.max(200, (shop:GetWidth() or 340) - 46)
+  shop.child:SetWidth(w)
+  shop.text:SetWidth(w)
+  shop.text:SetText(table.concat(planLines(g), "\n"))
+  shop.child:SetHeight((shop.text:GetStringHeight() or 400) + 20)
 end
+ns.UpdatePlan = updateShop
+ns.PlanLines = planLines
 
 function ns.LayoutTabs()
   if not tabs then return end
@@ -699,7 +768,7 @@ local function build()
   d.mapBtn = button(d, "Show on map", 110)
   d.mapBtn:SetScript("OnClick", function(self) if self.step then ns.ShowStepOnMap(self.step) end end)
   tip(d.mapBtn, "Show on map", "Opens the world map with this step's spots, trainers and vendors. Click a pin to set a waypoint.")
-  d.shopBtn = button(d, "Shopping list", 110)
+  d.shopBtn = button(d, "AH plan", 90)
   d.shopBtn:SetScript("OnClick", function() ns.ToggleShop() end)
   d.backBtn = button(d, "Back to now", 100)
   d.backBtn:SetScript("OnClick", function() ns.SelectStep(nil) end)
@@ -721,21 +790,50 @@ local function build()
   cbW:SetPoint("LEFT", cbP.label, "RIGHT", 10, -1)
   tip(cbW, "Craft panel", "A mini guide beside the profession window: your current step, what to craft and the materials you have.")
   local cbA = checkbox(f, "All tabs", "showAll")
-  f.checks = { cbT, cbB, cbP, cbW, cbA }
   cbA:SetPoint("LEFT", cbW.label, "RIGHT", 10, -1)
   tip(cbA, "Show all tabs", "Also show guides for professions you haven't learned, to plan ahead.")
+  local cbH = checkbox(f, "AH list", "ahList", function() if not ns.db.ahList and ForeverCampfireAHList then ForeverCampfireAHList:Hide() end end)
+  cbH:SetPoint("LEFT", cbA.label, "RIGHT", 10, -1)
+  tip(cbH, "Shopping list at the auction house", "When you open the auction house, show what to buy for your profession's next stretch beside it. Click an item to search for it.")
+  f.checks = { cbT, cbB, cbP, cbW, cbA, cbH }
 
   local src = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
   src:SetPoint("BOTTOMRIGHT", -30, 18)
   f.source = src
 
+  -- the auction house plan: train, buy, craft for a stretch of the route
   shop = CreateFrame("Frame", nil, f, "BackdropTemplate")
   shop:SetBackdrop(BACKDROP)
-  shop:SetBackdropColor(0.05, 0.05, 0.08, 0.95)
+  shop:SetBackdropColor(0.05, 0.05, 0.08, 0.97)
   shop:SetPoint("TOPLEFT", f, "TOPRIGHT", -4, -40)
-  shop:SetSize(320, 460)
-  shop.text = shop:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-  shop.text:SetPoint("TOPLEFT", 10, -10); shop.text:SetJustifyH("LEFT"); shop.text:SetSpacing(6)
+  shop:SetSize(340, 480)
+  shop.head = shop:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+  shop.head:SetPoint("TOPLEFT", 12, -10)
+  shop.head:SetText("AUCTION HOUSE PLAN")
+  shop.closeBtn = CreateFrame("Button", nil, shop, "UIPanelCloseButton")
+  shop.closeBtn:SetPoint("TOPRIGHT", -2, -2)
+  shop.closeBtn:SetScript("OnClick", function() shop:Hide() end)
+  shop.rangeNext = button(shop, "Until next rank", 120)
+  shop.rangeNext:SetPoint("TOPLEFT", 10, -32)
+  shop.rangeNext:SetScript("OnClick", function() ns.db.planToEnd = false; updateShop() end)
+  shop.rangeEnd = button(shop, "All the way", 100)
+  shop.rangeEnd:SetPoint("LEFT", shop.rangeNext, "RIGHT", 6, 0)
+  shop.rangeEnd:SetScript("OnClick", function() ns.db.planToEnd = true; updateShop() end)
+  shop.parts = CreateFrame("CheckButton", nil, shop, "UICheckButtonTemplate")
+  shop.parts:SetSize(22, 22)
+  shop.parts:SetPoint("TOPLEFT", shop.rangeNext, "BOTTOMLEFT", -2, -4)
+  shop.parts:SetScript("OnClick", function(self) ns.db.planBuyParts = self:GetChecked() and true or false; updateShop() end)
+  shop.partsLabel = shop:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  shop.partsLabel:SetPoint("LEFT", shop.parts, "RIGHT", 2, 1)
+  shop.partsLabel:SetText("Buy bolts, bars and other parts ready-made")
+  shop.scroll = CreateFrame("ScrollFrame", nil, shop, "UIPanelScrollFrameTemplate")
+  shop.scroll:SetPoint("TOPLEFT", 10, -86)
+  shop.scroll:SetPoint("BOTTOMRIGHT", -28, 10)
+  shop.child = CreateFrame("Frame", nil, shop.scroll)
+  shop.child:SetSize(300, 400)
+  shop.scroll:SetScrollChild(shop.child)
+  shop.text = shop.child:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+  shop.text:SetPoint("TOPLEFT", 2, -2); shop.text:SetJustifyH("LEFT"); shop.text:SetSpacing(4)
   shop:SetScript("OnShow", updateShop)
   shop:Hide()
 
@@ -755,7 +853,8 @@ local function build()
     St.Close(close)
     close:ClearAllPoints(); close:SetPoint("TOPRIGHT", -6, -7)
     St.Button(gear)
-    for _, b in ipairs({ viewBar.route, viewBar.recipes, d.mapBtn, d.shopBtn, d.backBtn, d.autoBtn }) do St.Button(b) end
+    for _, b in ipairs({ viewBar.route, viewBar.recipes, d.mapBtn, d.shopBtn, d.backBtn, d.autoBtn, shop.rangeNext, shop.rangeEnd }) do St.Button(b) end
+    if St.Check then St.Check(shop.parts) end
     St.Panel(treePanel)
     St.Panel(detail, St.C.panelHi)
     local accent = St.Solid(detail, "BORDER", St.C.accent)
@@ -826,6 +925,10 @@ function ns.ShowDocked(parent)
     end
     bars[1]:ClearAllPoints()
     bars[1]:SetPoint("TOPLEFT", 42, -44); bars[1]:SetPoint("TOPRIGHT", -18, -44)
+    shop:ClearAllPoints()
+    shop:SetPoint("TOPLEFT", detail, "TOPLEFT", 0, 0)
+    shop:SetPoint("BOTTOMRIGHT", detail, "BOTTOMRIGHT", 0, 0)
+    shop:SetFrameLevel(detail:GetFrameLevel() + 10)
     welcome:ClearAllPoints()
     welcome:SetPoint("TOPLEFT", 16, -40); welcome:SetPoint("BOTTOMRIGHT", -16, 44)
   end

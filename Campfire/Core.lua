@@ -54,6 +54,7 @@ local DEFAULTS = {
   trackerScale = 1,
   minimap = { hide = true, angle = 200 },   -- Best In Slot's minimap button opens both
   professionPanel = true, -- mini guide beside the profession window
+  ahList = true,          -- the plan's shopping list beside the auction house
 }
 
 local CHAR_DEFAULTS = {

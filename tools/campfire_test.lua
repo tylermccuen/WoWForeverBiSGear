@@ -267,6 +267,54 @@ for _, k in ipairs({ "alchemy", "blacksmithing", "enchanting", "engineering", "l
   end
   check(okAll, k .. ": every step renders")
 end
+-- Auction house plan: tailoring at 87, nothing in the bags
+S.profs = { tailoring = { 87, 150 } }; S.bags = {}; refresh()
+do
+  local plan = ns.SessionPlan(ns.guides.tailoring, {})
+  local names = {}
+  for _, c in ipairs(plan.crafts) do names[#names + 1] = c.recipe .. "x" .. c.count end
+  print("     plan crafts: " .. table.concat(names, ", "))
+  check(plan.crafts[1].recipe == "Woolen Cape" and plan.crafts[1].from == 87, "plan starts at your skill with the current craft")
+  check(plan.endTrain and plan.endTrain.id == "exp" and plan.untilSkill == 140, "plan stops at the next rank-up (Expert), crafting to 140")
+  local ah, vendor = {}, {}
+  for _, e in ipairs(plan.ah) do ah[e.name] = e.buy end
+  for _, e in ipairs(plan.vendor) do vendor[e.name] = e.buy end
+  check((ah["Silk Cloth"] or 0) >= 216, "silk cloth for the bolts is on the AH list (" .. tostring(ah["Silk Cloth"]) .. ")")
+  check(vendor["Fine Thread"] and vendor["Fine Thread"] > 0 and not ah["Fine Thread"], "thread goes on the vendor list")
+  check(ah["Bolt of Silk Cloth"] == nil, "bolts are made, not bought, by default")
+  local learn = {}
+  for _, v in ipairs(plan.visits) do for _, r in ipairs(v.recipes) do learn[#learn + 1] = v.at .. ":" .. r end end
+  print("     plan training: " .. table.concat(learn, ", "))
+  check(#plan.visits > 0, "plan lists what to learn and when")
+  -- ready-made parts: bolts go on the AH list instead of their cloth
+  local bp = ns.SessionPlan(ns.guides.tailoring, { buyParts = true })
+  local ah2 = {}
+  for _, e in ipairs(bp.ah) do ah2[e.name] = e.buy end
+  check((ah2["Bolt of Silk Cloth"] or 0) == 0 or #bp.parts == 0, "buying parts: no 'make more' lines")
+  -- all the way: goes past the rank-up
+  local all = ns.SessionPlan(ns.guides.tailoring, { toEnd = true })
+  check(all.endTrain == nil and all.untilSkill == 300 and #all.crafts > #plan.crafts, "all the way plans to 300")
+  -- at the auction house: the shopping list beside it, click to search
+  ns.char.activeGuide = "tailoring"
+  local searched
+  AuctionHouseFrame = { SearchBar = { SetSearchText = function(_, t) searched = t end, StartSearch = function() end } }
+  ns.ahListEvents.scripts.OnEvent(ns.ahListEvents, "AUCTION_HOUSE_SHOW")
+  local p = ns.ahPanel
+  check(p and p.shown, "AH list opens with the auction house")
+  local first = p and p.rows[1]
+  check(first and first.shown and first.name and tostring(first.text.text):find("x%d+"), "AH list rows show what to buy (" .. tostring(first and first.text.text) .. ")")
+  first.scripts.OnClick(first)
+  check(searched == first.name, "clicking a row searches the auction house for it")
+  ns.ahListEvents.scripts.OnEvent(ns.ahListEvents, "AUCTION_HOUSE_CLOSED")
+  check(not p.shown, "AH list closes with the auction house")
+  ns.db.ahList = false
+  ns.ahListEvents.scripts.OnEvent(ns.ahListEvents, "AUCTION_HOUSE_SHOW")
+  check(not p.shown, "AH list stays off when turned off")
+  ns.db.ahList = true
+  AuctionHouseFrame = nil
+  local lines = table.concat(ns.PlanLines(ns.guides.tailoring), "\n")
+  check(lines:find("TRAIN", 1, true) and lines:find("BUY", 1, true) and lines:find("CRAFT", 1, true), "plan panel text has train, buy and craft")
+end
 ns.db.showAll = true; ns.ShowMain("tailoring"); ns.db.showAll = false
 check(true, "13 tabs in two rows build without errors")
 S.profs = { cooking = { 290, 300 }, fishing = { 260, 300 } }; S.level = 60; S.quests = {}; refresh()
