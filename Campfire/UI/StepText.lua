@@ -42,7 +42,9 @@ function ns.StepBody(step)
   local state = ns.StepState(step)
 
   for _, b in ipairs(ns.StepBlockers(step)) do add(C.red .. b .. C.r) end
-  if state ~= "done" then local un = ns.UnlearnedText and ns.UnlearnedText(step); if un then add(C.orange .. un .. C.r) end end
+  -- (a recipe you haven't learned is in the alerts above the body, not repeated here)
+  local current = state == "current"
+  local unlearned = current and ns.UnlearnedText and ns.UnlearnedText(step)
   do -- a path option: the parts in order, with the one you're on marked
     local lines = ns.PathLines and ns.PathLines(step, ns.ChosenOption(step))
     if lines then add(C.gold .. "The path, in this order:" .. C.r); for _, l in ipairs(lines) do add("   " .. l) end end
@@ -51,11 +53,14 @@ function ns.StepBody(step)
   local opt = ns.ChosenOption(step)
   if opt then
     local kind = opt.verb and (opt.verb .. ": ") or (opt.product and "Recipe: " or "Route: ")
-    local hdr = C.gold .. kind .. C.r .. C.white .. (opt.product and opt.recipe or (opt.name or opt.recipe)) .. C.r
-    if opt.count and opt.count > 1 then hdr = hdr .. C.grey .. "  (about " .. opt.count .. " crafts in all)" .. C.r end
-    add(hdr)
+    -- the step you're on: the line above already says what to make and how many
+    if not (current and opt.product) then
+      local hdr = C.gold .. kind .. C.r .. C.white .. (opt.product and opt.recipe or (opt.name or opt.recipe)) .. C.r
+      if opt.count and opt.count > 1 then hdr = hdr .. C.grey .. "  (about " .. opt.count .. " crafts in all)" .. C.r end
+      add(hdr)
+    end
     if opt.recipeFrom then addList(add, "Recipe from", ns.FText(opt.recipeFrom))
-    elseif opt.product then add(ns.LearnLine(step.skill, opt.recipe)) end
+    elseif opt.product and not unlearned then add(ns.LearnLine(step.skill, opt.recipe)) end
     if opt.mats and state == "done" then
       -- finished steps still list what the recipe takes, so you can plan ahead
       add(C.gold .. "Materials per craft:" .. C.r)
@@ -66,6 +71,7 @@ function ns.StepBody(step)
       end
     elseif opt.mats then
       local needs = ns.OptionNeeds(step, opt)
+      if opt.count then add(C.gold .. "Materials:" .. C.r) end
       for k, n in ipairs(needs) do
         if not opt.count and k > 1 then
           add("   " .. ns.IconText(n.id) .. "  " .. ns.ItemName(n.id) .. ": " .. C.white .. ns.Count(n.id) .. C.r .. " in bags (one per craft)")
@@ -77,10 +83,7 @@ function ns.StepBody(step)
           add("   " .. ns.IconText(n.id) .. "  " .. ns.ItemName(n.id) .. ": " .. C.white .. ns.Count(n.id) .. C.r .. " in bags. Cook them all.")
         end
       end
-      if step.kind == "level" and state == "current" and opt.count then
-        local left = ns.CraftsLeft(step, opt)
-        if opt.count > 1 then add(C.yellow .. "About " .. left .. (left == 1 and " craft" or " crafts") .. " left" .. C.r) end
-      end
+      -- (the crafts left are in the line above the body)
     end
     if opt.buy and state ~= "done" then
       add(C.gold .. (opt.buyLabel or step.guide.buyLabel or "Buy on the Auction House:") .. C.r)

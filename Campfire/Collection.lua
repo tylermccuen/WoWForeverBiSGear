@@ -183,13 +183,30 @@ function ns.UnlearnedText(step)
   if ns.KnowsRecipe(step.skill, opt.recipe) ~= false then return nil end
   local list = ns.RecipeSources and ns.RecipeSources[step.skill]
   local src = list and list[opt.recipe]
-  local head = "You haven't learned " .. opt.recipe .. " yet. "
+  -- the step's title already names the recipe, so this doesn't
+  local head = "You haven't learned this recipe yet. "
+  -- the step lists where its recipe comes from (vendors, drops): point there
+  if opt.recipeFrom then return head .. "Where to get it is below." end
   if src and src[1] == "trainer" then
     return head .. "Learn it from " .. trainerText(step.skill, src.who) .. (src[2] and (" (needs " .. src[2] .. ")") or "") .. "."
   elseif src and src[1] ~= "start" then
     local book, at = src[1], src[2]
-    if ns.Count(book) > 0 then return head .. "Read " .. book .. " in your bags" .. (at and (" (needs " .. at .. ")") or "") .. "." end
-    return head .. "You need " .. book .. (at and (" (usable at " .. at .. ")") or "") .. ". Trainers don't teach it."
+    if ns.Count(book) > 0 then return head .. "It's in your bags: read " .. book .. (at and (" (needs " .. at .. ")") or "") .. "." end
+    -- the step's notes say where to get it: point there instead of saying it twice
+    local where
+    -- a note that says where: names the recipe item (or the recipe) and a place or way to get it
+    local WHERE = { " from ", "Sold by", "sold by", "Auction House", "drop", "quest", "vendor", "sells" }
+    local function says(t)
+      if not t then return false end
+      if t:find("^Sold by ") then return true end
+      if not (t:find(book, 1, true) or t:find(opt.recipe, 1, true)) then return false end
+      for _, w in ipairs(WHERE) do if t:find(w, 1, true) then return true end end
+      return false
+    end
+    for _, n in ipairs(opt.notes or {}) do if says(ns.FText(n)) then where = true end end
+    for _, n in ipairs(step.notes or {}) do if says(ns.FText(n)) then where = true end end
+    return head .. "You need " .. book .. (at and (" (usable at " .. at .. ")") or "") .. ", which trainers don't teach"
+      .. (where and ". Where to get it is below." or ".")
   end
   return head .. "Learn it from " .. trainerText(step.skill) .. "."
 end

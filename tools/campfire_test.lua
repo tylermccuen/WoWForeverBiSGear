@@ -602,6 +602,26 @@ do -- profession mini guide beside the profession window
   ns.Refresh()
 end
 
+do -- a recipe from a vendor: one warning pointing at the step's note, the recipe named once in it
+  local savedProfs, savedKnown, savedFac = S.profs, ns.char.known, ns.faction
+  S.profs = { alchemy = { 195, 225 } }
+  ns.faction = "Horde"
+  ns.char.known = { alchemy = {} }
+  ns.Refresh()
+  local g = ns.guides.alchemy
+  local step = ns.CurrentStep(g)
+  check(step and step.id == "b10", "Alchemy at 195: the Nature Protection Potion step")
+  local alerts = ns.Alerts(g)
+  local warns = 0
+  for _, al in ipairs(alerts) do if al.text:find("haven't learned", 1, true) then warns = warns + 1 end end
+  check(warns == 1 and alerts[1].text:find("Where to get it is below", 1, true), "one unlearned warning, pointing at the note")
+  local body = ns.StepBody(step)
+  local _, n = body:gsub("Nature Protection Potion", "")
+  check(n == 0 and body:find("Camp Mojache", 1, true), "step text: vendors with their towns, recipe name not repeated (" .. n .. ")")
+  S.profs, ns.char.known, ns.faction = savedProfs, savedKnown, savedFac
+  ns.Refresh()
+end
+
 do -- a step's recipe you haven't learned: the guide says where to learn it
   local savedProfs, savedKnown, savedFac = S.profs, ns.char.known, ns.faction
   S.profs = { firstaid = { 245, 300 } }
@@ -612,9 +632,11 @@ do -- a step's recipe you haven't learned: the guide says where to learn it
   local step = ns.CurrentStep(g)
   check(step and ns.ChosenOption(step).recipe == "Heavy Mageweave Bandage", "First Aid at 245: the Heavy Mageweave step")
   local a = ns.Alerts(g)[1]
-  check(a and a.text:find("haven't learned Heavy Mageweave Bandage", 1, true) and a.text:find("Hammerfall", 1, true),
+  check(a and a.text:find("haven't learned this recipe", 1, true) and a.text:find("Hammerfall", 1, true),
     "unlearned recipe: first alert names the Horde doctor in Hammerfall")
-  check(ns.StepBody(step):find("Gregory Victor", 1, true), "the step text says where to learn it too")
+  local body = ns.StepBody(step)
+  check(not body:find("haven't learned", 1, true) and not body:find("Learn:", 1, true), "the step text doesn't repeat the alert")
+  check(not body:find("crafts left", 1, true) and not body:find("crafts in all", 1, true), "the step text doesn't repeat the craft count")
   ns.faction = "Alliance"
   check(ns.Alerts(g)[1].text:find("Theramore", 1, true), "Alliance players are sent to Theramore")
   ns.MarkRecipeLearned("Heavy Mageweave Bandage")

@@ -363,7 +363,8 @@ function ns.Alerts(guide)
 
   local gsk = ns.Skill(guide.skills[1])
   if guide.tool and gsk.known and ns.Count(guide.tool) == 0 then
-    add("warn", "No " .. ns.IconText(guide.tool) .. "  " .. ns.ItemName(guide.tool) .. " in your bags. You can't gather without it.")
+    add("warn", "No " .. ns.IconText(guide.tool) .. "  " .. ns.ItemName(guide.tool) .. " in your bags. You can't "
+      .. (guide.verb and "craft" or "gather") .. " without it.")
   end
   if guide.tracking and gsk.known and ns.TrackingActive(guide.tracking) == false then
     add("info", "Turn on " .. guide.tracking .. " (Professions window) to see nodes on the minimap.")
