@@ -11,13 +11,13 @@ ns.DataInfo = {
     -- the game state the lists describe
     gameState = "Phase 1: Onyxia's Lair, Barrow Deeps and Hyjal Summit (open since Dec 9, 2026). The Pre-raid lists are still in the Phase menu",
     -- what the latest re-check covered (the hotfixes it includes)
-    covers    = "Phase 1 lists checked Dec 17, 2026, after wowtbc.gg updated them for the latest item buffs and the new Barrow Deeps loot.",
+    covers    = "Pre-raid and Phase 1 lists re-checked Dec 29, 2026 against wowtbc.gg's current lists, after the Dec 14 raid gear buffs and the full Barrow Deeps loot.",
     lists = {
-        { what = "Phase 1 lists (1st place)",    source = "wowtbc.gg T1 lists",            date = "Dec 17, 2026",
+        { what = "Phase 1 lists (1st place)",    source = "wowtbc.gg T1 lists",            date = "Dec 29, 2026",
           note = "1st place per slot" },
         { what = "Phase 1 2nd / 3rd place",      source = "Icy Veins raid lists",          date = "Dec 22, 2026",
           note = "Icy Veins' raid pick where it differs, then its other options; Protection Warrior has none yet" },
-        { what = "Pre-raid lists (1st place)",   source = "wowtbc.gg",                     date = "Nov 23, 2026" },
+        { what = "Pre-raid lists (1st place)",   source = "wowtbc.gg",                     date = "Dec 29, 2026" },
         { what = "Pre-raid 2nd / 3rd and Realistic", source = "Icy Veins gear guides",     date = "Dec 3, 2026",
           note = "guides last updated Nov 24, 2026" },
         { what = "Tier list",                     source = "Icy Veins PvE tier lists",     date = "Nov 15, 2026" },
@@ -28,7 +28,7 @@ ns.DataInfo = {
           note = "after the Dec 10 raid tuning; 9 bosses (Umbrinoth included) still waiting on a guide" },
     },
     -- the short line under the Gear list
-    stamp = "Updated Dec 22, 2026 · Phase 1 raid lists",
+    stamp = "Updated Dec 29, 2026 · Pre-raid and Phase 1 lists",
 }
 
 -- PvE tier lists by role (Icy Veins, "Pre-Raid Update", last updated Nov 15, 2026).
