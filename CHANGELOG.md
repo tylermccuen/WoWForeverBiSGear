@@ -1,5 +1,8 @@
 # Forever Best In Slot
 
+## 1.14.0
+- **Seasonal themes:** the window now dresses for the time of year and switches on its own. Christmas stays from the day before Thanksgiving to Jan 2; then winter (snowflakes, a snowy forest with a snowman and a fox, a snowy owl now and then) until Mar 19, spring (blossoms, a flower meadow with a bunny, butterflies) until Jun 20, summer (bunting, a beach with palms and a sandcastle, seagulls) until Sep 21, and fall (autumn leaves, pumpkins and hay bales, geese flying south) until Christmas. Each season has its own 1st, 2nd and 3rd place icons and its own falling bits when you finish a slot. The button next to View turns themes off and on; Settings can keep one season on all year, and `/bis holiday` steps through them.
+
 ## 1.13.2
 - **Fixed:** an error in dungeons ("attempt to compare ... a secret boolean value") from the Leveling tab's timer. Inside instances the game hides some values from addons; the leveling timer and the craft timers now leave those alone.
 - **Cleaner profession steps:** the step you're on no longer repeats itself. The "you haven't learned this recipe" warning shows once (not three times), without naming the recipe again, and points to the step's note when that says where to get it. The craft count is said once, in the line at the top, and the materials get their own heading. Checked on every crafting step in every profession, for both factions.

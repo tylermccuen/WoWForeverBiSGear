@@ -86,10 +86,11 @@ local function buildPanel()
         function(v) ns.db.miniFade = v; if ns.UpdateMiniFade then ns.UpdateMiniFade() end end, c5c)
 
     -- Holiday theme
-    local HOLIDAY_LABELS = { auto = "Auto (day before Thanksgiving - Jan 2)", on = "Always on", off = "Off" }
+    local HOLIDAY_LABELS = { auto = "Seasons (changes by date)", christmas = "Christmas", winter = "Winter",
+        spring = "Spring", summer = "Summer", fall = "Fall", on = "Christmas", off = "Off" }
     local holidayHeader = panel:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     holidayHeader:SetPoint("TOPLEFT", c5d, "BOTTOMLEFT", 0, -18)
-    holidayHeader:SetText("Holiday theme (Christmas lights, trees, snowman and gingerbread places)")
+    holidayHeader:SetText("Theme (Christmas, winter, spring, summer and fall decorations)")
     local holidayButton = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
     holidayButton:SetSize(260, 24)
     holidayButton:SetPoint("TOPLEFT", holidayHeader, "BOTTOMLEFT", 0, -8)
@@ -98,7 +99,7 @@ local function buildPanel()
     end
     holidayButton:SetScript("OnClick", function(self)
         MenuUtil.CreateContextMenu(self, function(_, root)
-            for _, k in ipairs({ "auto", "on", "off" }) do
+            for _, k in ipairs({ "auto", "christmas", "winter", "spring", "summer", "fall", "off" }) do
                 root:CreateRadio(HOLIDAY_LABELS[k],
                     function() return (ns.db.holidayTheme or "auto") == k end,
                     function()

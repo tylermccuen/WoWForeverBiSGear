@@ -818,15 +818,17 @@ function ns.Celebrate(anchor)
     local fl, fb = fx:GetLeft(), fx:GetBottom()
     if not (left and top and w and fl and fb) then return end
     local x0, y0 = left - fl, top - fb
-    local snow = ns.HolidayOn()
+    local th = ns.Theme()
+    local snow = th ~= nil
     for _ = 1, (snow and 26 or 22) do
         local p = table.remove(fxPool)
         if not p then
             p = { tex = fx:CreateTexture(nil, "OVERLAY") }
             p.tex:SetTexture(ns.TEXTURES .. "sparkle")
         end
-        p.tex:SetBlendMode(snow and "BLEND" or "ADD")
-        if snow then p.tex:SetVertexColor(0.92, 0.96, 1) else p.tex:SetVertexColor(1, 0.82, 0.25) end
+        -- the season's falling bits: snow, petals, sunshine, leaves
+        p.tex:SetBlendMode(snow and th.particle[4] or "ADD")
+        if snow then p.tex:SetVertexColor(th.particle[1], th.particle[2], th.particle[3]) else p.tex:SetVertexColor(1, 0.82, 0.25) end
         local size = snow and math.random(5, 10) or math.random(6, 13)
         p.tex:SetSize(size, size)
         p.x = x0 + math.random() * math.min(w, 420)
@@ -2773,12 +2775,28 @@ local SCENE_FULL_W, SCENE_H, FOOTER_RIGHT = 1280, 40, 228
 -- a string of lights hung inside the title bar, on both sides of the title:
 -- the wire, and two sets of bulbs that blink in turn. side is "left" / "right";
 -- UpdateHolidayDecor places and sizes each piece around the title text.
-local function lightLayer(d, file, level, side)
+local function lightLayer(d, part, level, side)
     local t = d:CreateTexture(nil, "OVERLAY", nil, level)
-    t:SetTexture(ns.TEXTURES .. file, "REPEAT", "CLAMP")
     t:SetHeight(LIGHT_H)
-    t.side = side
+    t.side, t.part = side, part   -- part: "wire", "a" or "b" (the theme says which file)
     return t
+end
+
+-- put a theme's art on the decorations (when the season changes, or it's picked)
+local function applyTheme(d, key)
+    local th = ns.THEMES[key]
+    if not th or d.key == key then return end
+    d.key = key
+    for _, t in ipairs(d.lights) do t:SetTexture(ns.TEXTURES .. th[t.part], "REPEAT", "CLAMP") end
+    d.holly:SetTexture(ns.TEXTURES .. th.icon)
+    d.scene:SetTexture(ns.TEXTURES .. th.scene)
+    for i, t in ipairs(d.sceneLights) do
+        local file = th.sceneLights and th.sceneLights[i]
+        if file then t:SetTexture(ns.TEXTURES .. file) end
+        t.unused = file == nil
+    end
+    d.santa:SetTexture(ns.TEXTURES .. th.flyer)
+    for _, a in ipairs(d.blinkAnims or {}) do a:SetDuration(th.blink or 0.8) end
 end
 
 -- a small, faraway sleigh: drawn behind the trees and the moose, high in the sky
@@ -2819,11 +2837,11 @@ local function createHolidayDecor()
     local d = CreateFrame("Frame", nil, frame)
     d:SetAllPoints()
     d:SetFrameLevel(frame:GetFrameLevel() + 20)
-    d.lights, d.blinks = {}, {}
+    d.lights, d.blinks, d.blinkAnims = {}, {}, {}
     for _, side in ipairs({ "left", "right" }) do
-        table.insert(d.lights, lightLayer(d, "lights_wire", 1, side))
-        for i, file in ipairs({ "lights_a", "lights_b" }) do
-            local t = lightLayer(d, file, 2, side)
+        table.insert(d.lights, lightLayer(d, "wire", 1, side))
+        for i, part in ipairs({ "a", "b" }) do
+            local t = lightLayer(d, part, 2, side)
             table.insert(d.lights, t)
             local g = t:CreateAnimationGroup()
             g:SetLooping("BOUNCE")
@@ -2831,23 +2849,21 @@ local function createHolidayDecor()
             if i == 1 then blink:SetFromAlpha(1); blink:SetToAlpha(0.25)
             else blink:SetFromAlpha(0.25); blink:SetToAlpha(1) end
             blink:SetDuration(0.8)
+            table.insert(d.blinkAnims, blink)
             table.insert(d.blinks, g)
         end
     end
     d.holly = d:CreateTexture(nil, "OVERLAY")
-    d.holly:SetTexture(ns.TEXTURES .. "holly")
     d.holly:SetSize(18, 18)
     if frame.titleText then d.holly:SetPoint("RIGHT", frame.titleText, "LEFT", -4, 0) end
     d.scene = d:CreateTexture(nil, "ARTWORK")
-    d.scene:SetTexture(ns.TEXTURES .. "scene")
     d.scene:SetHeight(SCENE_H)
     d.scene:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 8, 6)
     d.scene:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -FOOTER_RIGHT, 6)
     -- the lights in the moose's antlers blink in two sets, like the top string
     d.sceneLights = {}
-    for i, file in ipairs({ "scene_a", "scene_b" }) do
+    for i = 1, 2 do
         local t = d:CreateTexture(nil, "OVERLAY")
-        t:SetTexture(ns.TEXTURES .. file)
         t:SetAllPoints(d.scene)
         local g = t:CreateAnimationGroup()
         g:SetLooping("BOUNCE")
@@ -2860,7 +2876,6 @@ local function createHolidayDecor()
     end
     -- Santa's sleigh flies across the footer sky now and then
     local santa = d:CreateTexture(nil, "ARTWORK", nil, -2)   -- under the scene (ARTWORK 0)
-    santa:SetTexture(ns.TEXTURES .. "santa")
     santa:SetSize(SANTA_W, SANTA_W / 4)
     santa:Hide()
     d.santa = santa
@@ -2875,14 +2890,17 @@ local function createHolidayDecor()
     d.santaFly = fly
     return d
 end
+ns._applyTheme = applyTheme   -- (tools/uitest.lua)
 
 function ns.UpdateHolidayDecor()
     if not frame then return end
-    local on = ns.HolidayOn and ns.HolidayOn() or false
+    local key = ns.ThemeKey and ns.ThemeKey() or nil
+    local on = key ~= nil
     if on and not frame.holiday then frame.holiday = createHolidayDecor() end
     local w = frame:GetWidth() or 0
     local d = frame.holiday
     if d then
+        if on then applyTheme(d, key) end
         d:SetShown(on)
         -- fill the title bar on both sides of the title (and its holly)
         local titleW = (frame.titleText and frame.titleText:GetStringWidth()) or 200
@@ -2920,7 +2938,7 @@ function ns.UpdateHolidayDecor()
         end
         for _, t in ipairs(d.sceneLights) do
             t:SetTexCoord(l, r, 0, 1)
-            t:SetShown(on and not isNarrow())
+            t:SetShown(on and not isNarrow() and not t.unused)
         end
     end
 end
@@ -3065,13 +3083,15 @@ local function createFrame()
     holidayButton.icon:SetSize(18, 18)
     holidayButton.icon:SetPoint("CENTER")
     local function holidayLook()
-        local on = ns.HolidayOn()
-        holidayButton.icon:SetDesaturated(not on)
-        holidayButton.icon:SetAlpha(on and 1 or 0.5)
+        local th = ns.Theme()
+        local season = th or ns.THEMES[ns.SeasonFor(date("*t"))] or ns.THEMES.christmas
+        holidayButton.icon:SetTexture(ns.TEXTURES .. season.icon)
+        holidayButton.icon:SetDesaturated(th == nil)
+        holidayButton.icon:SetAlpha(th and 1 or 0.5)
     end
     holidayButton:SetScript("OnClick", function(self, button)
         if button == "RightButton" then ns.db.holidayTheme = "auto"
-        else ns.db.holidayTheme = ns.HolidayOn() and "off" or "on" end
+        else ns.db.holidayTheme = ns.HolidayOn() and "off" or "auto" end
         holidayLook()
         ns.RefreshBrowser()
         if GameTooltip:IsOwned(self) then self:GetScript("OnEnter")(self) end
@@ -3079,10 +3099,14 @@ local function createFrame()
     holidayButton:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
         local mode = ns.db.holidayTheme or "auto"
-        GameTooltip:AddLine("Holiday theme: " .. (mode == "auto" and "automatic" or mode))
-        GameTooltip:AddLine("Christmas lights, snow, a tree, snowman and gingerbread trophies, and Santa now and then.", 1, 1, 1, true)
-        GameTooltip:AddLine("Click: turn it " .. (ns.HolidayOn() and "off" or "on"), 0.2, 1, 0.2)
-        GameTooltip:AddLine("Right-click: automatic (on from the day before Thanksgiving to Jan 2)", 0.2, 1, 0.2)
+        local th = ns.Theme()
+        GameTooltip:AddLine("Theme: " .. (th and th.name or "off") .. (th and (mode == "auto" and "  (changes with the seasons)" or "  (stays on)") or ""))
+        if th then
+            GameTooltip:AddLine(th.desc, 1, 1, 1, true)
+            if mode == "auto" then GameTooltip:AddLine(th.name .. " runs " .. th.when .. ".", 0.7, 0.7, 0.7, true) end
+        end
+        GameTooltip:AddLine("Click: turn themes " .. (th and "off" or "on"), 0.2, 1, 0.2)
+        GameTooltip:AddLine("Right-click: follow the seasons (or pick one in Settings)", 0.2, 1, 0.2)
         GameTooltip:Show()
     end)
     holidayButton:SetScript("OnLeave", function() GameTooltip:Hide() end)

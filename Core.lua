@@ -165,9 +165,15 @@ SlashCmdList["FOREVERBIS"] = function(msg)
     elseif cmd == "spec" then
         ns.DebugSpec()
     elseif cmd == "holiday" then
-        local nextMode = { auto = "on", on = "off", off = "auto" }
-        ns.db.holidayTheme = nextMode[ns.db.holidayTheme or "auto"] or "auto"
-        ns.Print("Holiday theme: " .. ns.db.holidayTheme)
+        -- /bis holiday: seasons, then each theme in turn, then off
+        local order = { "auto", "christmas", "winter", "spring", "summer", "fall", "off" }
+        local cur = ns.db.holidayTheme or "auto"
+        if cur == "on" then cur = "christmas" end
+        local nextMode = "auto"
+        for i, k in ipairs(order) do if k == cur then nextMode = order[i % #order + 1] end end
+        ns.db.holidayTheme = nextMode
+        local th = ns.Theme()
+        ns.Print("Theme: " .. (nextMode == "auto" and ("seasons (now " .. (th and th.name or "none") .. ")") or (th and th.name or "off")))
         if ns.RefreshBrowser then ns.RefreshBrowser() end
     elseif cmd == "santa" then
         -- send Santa across the footer now (holiday theme on, window open)

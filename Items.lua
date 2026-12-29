@@ -550,8 +550,10 @@ function ns.GetRankedRows(guide)
     return out
 end
 
--- Holiday theme: on from the day before (US) Thanksgiving to Jan 2 when set
--- to "auto", or always / never with "on" / "off"
+-- Seasonal themes. "auto" follows the calendar: Christmas from the day before
+-- (US) Thanksgiving to Jan 2, then winter, spring, summer and fall. A season
+-- can also be picked to stay on, or "off" for none. ("on", from before the
+-- seasons, means Christmas.)
 -- day of November the holiday season starts: the Wednesday before the 4th Thursday
 function ns.HolidayStartDay(year)
     local ok, first = pcall(function() return date("*t", time({ year = year, month = 11, day = 1, hour = 12 })) end)
@@ -559,22 +561,63 @@ function ns.HolidayStartDay(year)
     local firstThursday = 1 + (5 - first.wday) % 7   -- wday: 1 = Sunday, 5 = Thursday
     return firstThursday + 21 - 1
 end
-function ns.HolidayOn()
-    local mode = ns.db and ns.db.holidayTheme or "auto"
-    if mode == "on" then return true end
-    if mode == "off" then return false end
-    local ok, t = pcall(date, "*t")
-    if not ok or type(t) ~= "table" then return false end
-    return t.month == 12 or (t.month == 1 and t.day <= 2)
-        or (t.month == 11 and t.day >= ns.HolidayStartDay(t.year))
+
+-- each theme's art (files in Textures), the colour of its falling bits, and its dates
+ns.THEMES = {
+    christmas = { name = "Christmas", icon = "holly", wire = "lights_wire", a = "lights_a", b = "lights_b",
+        scene = "scene", sceneLights = { "scene_a", "scene_b" }, flyer = "santa", places = "holiday",
+        particle = { 0.92, 0.96, 1, "BLEND" }, blink = 0.8, when = "the day before Thanksgiving to Jan 2",
+        desc = "Christmas lights, snow, a tree, snowman and gingerbread places, and Santa now and then." },
+    winter = { name = "Winter", icon = "winter_icon", wire = "winter_wire", a = "winter_a", b = "winter_b",
+        scene = "winter_scene", flyer = "winter_flyer", places = "winter",
+        particle = { 0.92, 0.96, 1, "BLEND" }, blink = 1.6, when = "Jan 3 to Mar 19",
+        desc = "Snowflakes, a snowy forest with a snowman and a fox, snowflake, mitten and cocoa places, and a snowy owl now and then." },
+    spring = { name = "Spring", icon = "spring_icon", wire = "spring_wire", a = "spring_a", b = "spring_b",
+        scene = "spring_scene", flyer = "spring_flyer", places = "spring",
+        particle = { 1, 0.72, 0.86, "BLEND" }, blink = 1.6, when = "Mar 20 to Jun 20",
+        desc = "Blossoms, a flower meadow with a bunny, tulip, daisy and butterfly places, and butterflies now and then." },
+    summer = { name = "Summer", icon = "summer_icon", wire = "summer_wire", a = "summer_a", b = "summer_b",
+        scene = "summer_scene", flyer = "summer_flyer", places = "summer",
+        particle = { 1, 0.85, 0.3, "ADD" }, blink = 1.6, when = "Jun 21 to Sep 21",
+        desc = "Bunting, a beach with palms, a sandcastle and a crab, sun, ice cream and seashell places, and seagulls now and then." },
+    fall = { name = "Fall", icon = "fall_icon", wire = "fall_wire", a = "fall_a", b = "fall_b",
+        scene = "fall_scene", flyer = "fall_flyer", places = "fall",
+        particle = { 0.95, 0.55, 0.18, "BLEND" }, blink = 1.6, when = "Sep 22 until Christmas",
+        desc = "Autumn leaves, pumpkins and hay bales, maple leaf, pumpkin and acorn places, and geese flying south now and then." },
+}
+ns.THEME_ORDER = { "christmas", "winter", "spring", "summer", "fall" }
+
+-- the season for a date ({ year, month, day })
+function ns.SeasonFor(t)
+    local m, d = t.month, t.day
+    if m == 12 or (m == 1 and d <= 2) or (m == 11 and d >= ns.HolidayStartDay(t.year)) then return "christmas" end
+    if m < 3 or (m == 3 and d < 20) then return "winter" end
+    if m < 6 or (m == 6 and d < 21) then return "spring" end
+    if m < 9 or (m == 9 and d < 22) then return "summer" end
+    return "fall"
 end
+
+-- the theme on now: its key, or nil when themes are off
+function ns.ThemeKey()
+    local mode = ns.db and ns.db.holidayTheme or "auto"
+    if mode == "off" then return nil end
+    if mode == "on" then return "christmas" end
+    if ns.THEMES[mode] then return mode end
+    local ok, t = pcall(date, "*t")
+    if not ok or type(t) ~= "table" then return nil end
+    return ns.SeasonFor(t)
+end
+function ns.Theme() local k = ns.ThemeKey(); return k and ns.THEMES[k] or nil end
+-- any theme on (the decorations, the places' icons, the falling bits)
+function ns.HolidayOn() return ns.ThemeKey() ~= nil end
 
 ns.TEXTURES = "Interface\\AddOns\\" .. ns.name .. "\\Textures\\"
 
 -- Trophy (or holiday) icon for a place
 function ns.PlaceIcon(place)
     if not place or place < 1 or place > 3 then return nil end
-    return ns.TEXTURES .. (ns.HolidayOn() and "holiday" or "place") .. place
+    local th = ns.Theme()
+    return ns.TEXTURES .. (th and th.places or "place") .. place
 end
 
 -- Asynchronous item data load. cb(itemMixin or nil)

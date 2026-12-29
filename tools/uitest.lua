@@ -1285,6 +1285,42 @@ check("gear tab: 1st / 2nd / 3rd place", function()
   print("   gear rows closed / one open / all:", closed, opened, all)
   ns.char.selectedPhase = nil
 end)
+check("seasonal themes: dates, art files, and the decorations follow the season", function()
+  local function on(m, d) return ns.SeasonFor({ year = 2027, month = m, day = d }) end
+  local want = { { 1, 2, "christmas" }, { 1, 3, "winter" }, { 3, 19, "winter" }, { 3, 20, "spring" }, { 6, 20, "spring" },
+    { 6, 21, "summer" }, { 9, 21, "summer" }, { 9, 22, "fall" }, { 11, 23, "fall" }, { 11, 24, "christmas" }, { 12, 31, "christmas" } }
+  for _, w in ipairs(want) do
+    if on(w[1], w[2]) ~= w[3] then error(w[1] .. "/" .. w[2] .. " is " .. tostring(on(w[1], w[2])) .. ", want " .. w[3]) end
+  end
+  -- every theme's art is in Textures
+  for key, th in pairs(ns.THEMES) do
+    local files = { th.icon, th.wire, th.a, th.b, th.scene, th.flyer, th.places .. "1", th.places .. "2", th.places .. "3" }
+    for _, f in ipairs(th.sceneLights or {}) do files[#files + 1] = f end
+    for _, f in ipairs(files) do
+      local h = io.open("Textures/" .. f .. ".tga", "rb")
+      if not h then error(key .. ": missing Textures/" .. f .. ".tga") end
+      h:close()
+    end
+  end
+  -- picking a season: its places and decorations
+  local f = _G.ForeverBiSFrame
+  if not f:IsShown() then ns.ToggleBrowser() end
+  ns.db.holidayTheme = "summer"
+  if ns.ThemeKey() ~= "summer" or not ns.PlaceIcon(1):find("summer1") then error("summer places") end
+  ns.RefreshBrowser()
+  if not (f.holiday and f.holiday.key == "summer") then error("decorations not summer: " .. tostring(f.holiday and f.holiday.key)) end
+  for _, t in ipairs(f.holiday.sceneLights) do if not t.unused then error("summer has no blinking scene lights") end end
+  ns.db.holidayTheme = "fall"; ns.RefreshBrowser()
+  if f.holiday.key ~= "fall" then error("decorations didn't change to fall") end
+  ns.db.holidayTheme = "christmas"; ns.RefreshBrowser()
+  if f.holiday.key ~= "christmas" or f.holiday.sceneLights[1].unused then error("christmas scene lights") end
+  -- the header button: click turns themes off, click again follows the seasons
+  f.holidayButton:GetScript("OnClick")(f.holidayButton, "LeftButton")
+  if ns.db.holidayTheme ~= "off" or ns.HolidayOn() then error("click didn't turn themes off") end
+  f.holidayButton:GetScript("OnClick")(f.holidayButton, "LeftButton")
+  if ns.db.holidayTheme ~= "auto" or not ns.HolidayOn() then error("click didn't turn the seasons on") end
+  ns.db.holidayTheme = "auto"; ns.RefreshBrowser()
+end)
 check("holiday theme on / off", function()
   ns.db.holidayTheme = "on"
   if not ns.HolidayOn() then error("holiday should be on") end
