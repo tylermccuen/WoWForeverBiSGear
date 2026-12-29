@@ -733,13 +733,19 @@ check("hunters: a Two Hand group next to one-handers (and the reverse)", functio
   UnitFactionGroup = function() return "Alliance" end
   local g = ns.GetGuide("HUNTER", "Marksmanship", 1)
   local rows = ns.GetRankedRows(g)
-  local th
-  for _, r in ipairs(rows) do if r.slot == "Two Hand" and r.place == 1 then th = r end end
-  if not th or th.id ~= 250619 or not th.weaponChoice or th.isAlt then error("no Two Hand group for Marksmanship") end
-  -- it sits with the other weapons, before Ranged
+  local th, mh
+  for _, r in ipairs(rows) do
+    if r.slot == "Two Hand" and not r.isAlt and not th then th = r end
+    if r.slot == "Main Hand" and r.place == 1 then mh = r end
+  end
+  if not th or th.id ~= 279910 or th.weaponChoice then error("Marksmanship two-hander is not the main pick") end
+  if not mh or mh.id ~= 280021 or not mh.weaponChoice or mh.isAlt then error("no one-hand group for Marksmanship") end
+  -- the groups sit with the other weapons, before Ranged
   local posTH, posR
   for i, r in ipairs(rows) do if r == th then posTH = i end if r.slot == "Ranged" and not posR then posR = i end end
   if not (posR and posTH < posR) then error("Two Hand group not before Ranged") end
+  local posMH; for i, r in ipairs(rows) do if r == mh then posMH = i end end
+  if not (posMH < posR) then error("one-hand group not before Ranged") end
   local mage = ns.GetRankedRows(ns.GetGuide("MAGE", "Fire", 1))
   for _, r in ipairs(mage) do if r.weaponChoice then error("non-hunters get weapon groups") end end
 end)

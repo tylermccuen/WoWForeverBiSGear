@@ -83,19 +83,37 @@ Sonya Darkhallow|Corrupted Leggings of the Warden|279037
 Sonya Darkhallow|Corrupted Leggings of the Sentinel|279038
 Sonya Darkhallow|Corrupted Leggings of the Harbinger|279039
 Sonya Darkhallow|Sonya's Darkened Glaive|269027
+Sonya Darkhallow|Quel'Shalla, the Perfect Darkness|276786
+Sonya Darkhallow|Buriza-Do Kyanon|278957
+Umbrinoth|Armplates of Dominion|278685
+Umbrinoth|Demonhide Harness|278608
 Umbrinoth|Pit Lord Pauldrons|278613
 Umbrinoth|Felclaw Gauntlets|278655
 Umbrinoth|Umbrinoth's Heart|278913
+Umbrinoth|Pauldrons of Shattered Summits|278915
+Umbrinoth|Drape of the Black March|278917
+Umbrinoth|Legion Commander Mantle|278922
+Umbrinoth|Grips of Tortured Worlds|278923
 Umbrinoth|Mooncrusher Handguards|278924
 Umbrinoth|Skullforged Pauldrons|278925
+Umbrinoth|Fallen World Girdle|278926
 Umbrinoth|Deepburn Mantle|278946
+Umbrinoth|Destructive Bindings|278948
 Umbrinoth|Darklash Girdle|278951
 Umbrinoth|Doomseer Breastplate|278956
 Umbrinoth|Legwraps of Gathering Flame|278970
+Umbrinoth|Hood of Fractured Halls|278972
+Umbrinoth|Warhide Vest|278973
+Umbrinoth|Dreadbound Sabatons|278974
+Umbrinoth|Defiance Waistcord|278986
+Umbrinoth|Doomwarden Spaulders|278987
 Umbrinoth|Legionmaster's Handgrips|278988
+Umbrinoth|Worldbreaker Belt|278989
+Umbrinoth|Left Tusk of Umbrinoth|278990
+Umbrinoth|Right Tusk of Umbrinoth|280573
 Umbrinoth|Drazhuul, Harvester of Empires|278678
 Umbrinoth|Felbrand|278985
-Unknown|Buriza-Do Kyanon|278957
 Trash|Barrow Bastion|278992
 Trash|Rootsilk Cuffs|279511
 Trash|Ring of Feral Hunger|279512
+Trash|Ancient Verdict|278991

@@ -1,0 +1,34 @@
+P|head|226981
+P|neck|18317
+P|shoulder|18720
+P|back|18510
+P|chest|250601
+P|wrist|226977
+P|hands|273363
+P|waist|18405
+P|legs|250600
+P|feet|226983
+P|finger 1|22326
+P|finger 2|18103
+P|trinket 1|11832
+P|trinket 2|272439
+P|weapon|22315
+P|off hand|13205
+P|ranged|272436
+T|head|278247
+T|neck|278913
+T|shoulder|278263
+T|back|278917
+T|chest|278422
+T|wrist|278321
+T|hands|278923
+T|waist|278392
+T|legs|278408
+T|feet|280932
+T|finger 1|278498
+T|finger 2|18403
+T|trinket 1|11832
+T|trinket 2|272439
+T|weapon|278985
+T|off hand|279262
+T|ranged|272436

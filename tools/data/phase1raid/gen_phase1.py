@@ -2,7 +2,7 @@
 """Build the Phase 1 raid lists (Data/Phase2.lua `guides`) from wowtbc.gg's T1 lists.
 
 Inputs (this folder):
-  picks.tsv        CLASS|Spec|slot|item name|source as wowtbc.gg shows it (T1 list, checked 2026-12-17)
+  picks.tsv        CLASS|Spec|slot|item name|source (wowtbc.gg T1 lists, checked 2026-12-29)
   loot_hyjal.txt   boss|item|id  (wowtbc.gg Hyjal Summit loot table page data)
   loot_barrow.txt  boss|item|id  (wowtbc.gg Barrow Deeps loot table page data)
   ids.json         item name -> Forever item ID (loot tables, tools/data/namemap.json,
@@ -26,6 +26,8 @@ for fname, raid in (("loot_hyjal.txt", "Hyjal Summit"), ("loot_barrow.txt", "Bar
 TWO_HAND = {
     "Temerabor, Greatsword of Reckoning", "Blackmaw Chopper", "Strataspike", "Wyr'raendor, the Rotcleaver",
     "Soulrip Staff", "Sorlandris, Branch of a Thousand Shapes", "Halberd of Regret", "Taldramir, the Whispering Wood",
+    "Key to the Kingdom", "Hexcalibur", "Gallowsbough", "Parallax", "Worldspine Maul",
+    "Abysswalker Greathammer", "Drazhuul, Harvester of Empires", "Dreampiercer", "Ancient Verdict",
 }
 SLOT = {
     "head": "Head", "neck": "Neck", "shoulder": "Shoulder", "back": "Back", "chest": "Chest",
@@ -73,7 +75,7 @@ PRE = {
 }
 ROYAL_SEAL = {"WARRIOR": (18466, "Quest: Codex of Defense (Dire Maul West)"),
               "WARLOCK": (18467, "Quest: Harnessing Shadows (Dire Maul West)")}
-ONYXIA = {"Deathbringer", "Matron's Call", "Bracers of Royal Authority", "Black Court Bindings"}
+ONYXIA = {"Deathbringer", "Matron's Call", "Bracers of Royal Authority", "Black Court Bindings", "Regent's Veil", "Key to the Kingdom"}
 TOKEN_BOSS = {"Head": "Onyxia", "Shoulder": "Kathris the Haunted", "Chest": "The Wild King",
               "Hands": "Ravus and Darlissa", "Legs": "Sonya Darkhallow", "Feet": "Tracker Stillwind"}
 TOKEN_RAID = {"Onyxia": "Onyxia's Lair", "Kathris the Haunted": "Hyjal Summit", "The Wild King": "Hyjal Summit",
@@ -102,7 +104,7 @@ for fname, raid in (("loot_hyjal.txt", "Hyjal Summit"), ("loot_barrow.txt", "Bar
     for line in open(os.path.join(HERE, fname)):
         boss, name, iid = line.rstrip("\n").split("|")
         raid_by_id.setdefault(int(iid), (raid, boss, name))
-ONYXIA_IDS = {17068, 278551, 278549, 279047, 278553}
+ONYXIA_IDS = {17068, 278551, 278549, 279047, 278553, 278550, 228166}
 known_src = {int(k): v[0] for k, v in json.load(open(os.path.join(ROOT, "tools", "data", "icyveins", "sources.json"))).items()}
 known_slot = {int(k): v[1] for k, v in json.load(open(os.path.join(ROOT, "tools", "data", "icyveins", "sources.json"))).items()}
 p1 = open(os.path.join(ROOT, "Data", "Phase1.lua")).read()
@@ -117,7 +119,7 @@ for iid, src in {18404: "Quest: For All To See / Celebrating Good Times (Head of
                  12784: "Crafted: Blacksmithing"}.items():
     known_src.setdefault(iid, src)
 TIER_WORDS = SET_WORDS + ("Conviction", "Grovekeeper")
-TWO_HAND_IDS = {278229, 278664, 278671, 278477, 278228, 280206, 278217, 278478, 278427, 278202, 266153,
+TWO_HAND_IDS = {228166, 278229, 278664, 278671, 278477, 278228, 280206, 278217, 278478, 278427, 278202, 266153,
                 278669, 278614, 278661, 278678, 278991, 250619, 279910, 12784, 647, 272604, 272851,
                 18534, 13937, 944, 20220, 19102, 272858, 272682}
 IV_PAGE = {"discipline-priest": "holy-priest"}

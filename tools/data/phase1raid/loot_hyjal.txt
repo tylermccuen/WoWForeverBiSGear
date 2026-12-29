@@ -165,7 +165,6 @@ Tracker Stillwind|Wildweave Pants|278389
 Tracker Stillwind|Godhunter Grips|278390
 Tracker Stillwind|Primeval Beast Girdle|278393
 Tracker Stillwind|Spaulders of the King's Hunt|278410
-Tracker Stillwind|Legplates of Predatory Instinct|278411
 Tracker Stillwind|Cloak of the Unerring|278412
 Tracker Stillwind|Crown of Vigilance|278451
 Tracker Stillwind|Corrupted Boots of the Warden|279040
@@ -176,6 +175,7 @@ Council of Thorns|Chaps of Faded Reverie|278408
 Council of Thorns|Grovemender's Cinch|278392
 Council of Thorns|Gloves of Flourishing Grace|278407
 Council of Thorns|Ashleaf Treads|278409
+Council of Thorns|Legplates of Predatory Instinct|278411
 Council of Thorns|Leggings of Ancient Council|278443
 Council of Thorns|Cloak of the Verdant Conclave|278446
 Council of Thorns|Sacred Glade Talwar|278447
@@ -217,15 +217,15 @@ Nythus the Dreambound|Dreambound Husk|278429
 Nythus the Dreambound|Dreamless Sky Epaulets|278441
 Nythus the Dreambound|Boots of Emerald Lightning|278444
 Nythus the Dreambound|Lucid Slumber Leggings|278448
+Nythus the Dreambound|Warplate of Burden|278452
 Nythus the Dreambound|Gloves of Bitter Service|278464
 Nythus the Dreambound|Sky-Shorn Bracers|278473
 Nythus the Dreambound|Gorget of Remorse|278475
 Nythus the Dreambound|Bark of the Scale|278476
+Nythus the Dreambound|Bough of the World Tree|266152
 Nythus the Dreambound|Despair's End|278405
 Nythus the Dreambound|Secare'alas, Edge of Shattering Skies|278461
-Nythus the Dreambound|Bough of the World Tree|266152
 Nythus the Dreambound|Twisted Bough of the World Tree|266151
-Unknown|Warplate of Burden|278452
 Trash|Springtide Sash|279514
 Trash|Howling Peak Helm|279515
 Trash|Overgrowth Leggings|279516

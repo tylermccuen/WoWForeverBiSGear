@@ -14,7 +14,7 @@ local _, ns = ...
     Research notes: tools/data/phase1_research.md
 ]]
 
-local SRC = "https://wowtbc.gg/warcraftforever/bis-list/"   -- T1 lists, checked 2026-12-17
+local SRC = "https://wowtbc.gg/warcraftforever/bis-list/"   -- T1 lists, checked 2026-12-29
 
 -- Tier 1 sets (set IDs from the Wowhead WoW Forever item-set pages). Six pieces each: Head,
 -- Shoulder, Chest, Hands, Legs, Feet. Raid pieces are item level 65; the
@@ -47,10 +47,10 @@ local guides = {
     { class = "WARRIOR", spec = "Arms", url = SRC .. "arms-warrior/", items = {
         { "Head",     278488, "Hyjal Summit: The Wild King" },   -- Thaloruun, Crown of the Wild King
         { "Neck",     279498, "Barrow Deeps: Ravus and Darlissa" },   -- Locket of Forbidden Love
-        { "Shoulder", 280903, "Hyjal Summit: Kathris the Haunted (tier token)" },   -- Shoulders of Glory
+        { "Shoulder", 278915, "Barrow Deeps: Umbrinoth" },   -- Pauldrons of Shattered Summits
         { "Back",      18204, "Barrow Deeps: Chillhowl" },   -- Eskhandar's Pelt
-        { "Chest",    278509, "Hyjal Summit: Bandalar" },   -- Vest of the Lightless Sky
-        { "Wrist",    278977, "Barrow Deeps: Sonya Darkhallow" },   -- Nightwarden Bindings
+        { "Chest",    278452, "Hyjal Summit: Nythus the Dreambound" },   -- Warplate of Burden
+        { "Wrist",    278948, "Barrow Deeps: Umbrinoth" },   -- Destructive Bindings
         { "Hands",    278239, "Hyjal Summit: Ancient of Decay" },   -- Grips of Fading Life
         { "Waist",    278308, "Hyjal Summit: Anara Chillwind" },   -- Moonsplitter Cord
         { "Legs",     278486, "Hyjal Summit: The Wild King" },   -- Mortal King Legguards
@@ -62,6 +62,9 @@ local guides = {
         { "Two Hand", 278478, "Hyjal Summit: The Wild King" },   -- Temerabor, Greatsword of Reckoning
         { "Ranged",   278666, "Barrow Deeps: Chillhowl" },   -- Crystalstring Hornbow
     }, alts = {   -- Icy Veins raid list, then its other options
+        { "Shoulder", 280903, "Hyjal Summit: Kathris the Haunted (tier token)" },   -- Shoulders of Glory
+        { "Chest",    278509, "Hyjal Summit: Bandalar" },   -- Vest of the Lightless Sky
+        { "Wrist",    278977, "Barrow Deeps: Sonya Darkhallow" },   -- Nightwarden Bindings
         { "Two Hand", 272604, "PvP: Horde Rank 14" },   -- Premier High Warlord's Greatsword
         { "Two Hand", 272851, "PvP: Alliance Rank 14" },   -- Premier Grand Marshal's Claymore
         { "Two Hand",    647, "World drop (binds when equipped, Auction House)" },   -- Destiny
@@ -82,6 +85,7 @@ local guides = {
         { "Hands",    226861, "Dungeon Set 2 quest: Just Compensation" },   -- Gauntlets of Heroism
         { "Waist",    272403, "Pix Xizzix (Booty Bay): 100 Tarnished Undermine Real" },   -- Valiant's Waistguard
         { "Legs",      15062, "Crafted: Leatherworking" },   -- Devilsaur Leggings
+        { "Legs",      13498, "Upper Blackrock Spire: Goraluk Anvilcrack" },   -- Handcrafted Mastersmith Leggings
         { "Feet",     287033, "Blackmaw Hold: Trash Drop" },   -- Furbolg Berserker's Boots
         { "Feet",      14616, "Scholomance: several bosses" },   -- Bloodmail Boots
         { "Finger",    19325, "Stormpike Guard / Frostwolf Clan (Exalted)" },   -- Don Julio's Band
@@ -89,10 +93,10 @@ local guides = {
     { class = "WARRIOR", spec = "Fury", url = SRC .. "fury-warrior/", items = {
         { "Head",     278488, "Hyjal Summit: The Wild King" },   -- Thaloruun, Crown of the Wild King
         { "Neck",     279498, "Barrow Deeps: Ravus and Darlissa" },   -- Locket of Forbidden Love
-        { "Shoulder", 280903, "Hyjal Summit: Kathris the Haunted (tier token)" },   -- Shoulders of Glory
-        { "Back",     278412, "Hyjal Summit: Tracker Stillwind" },   -- Cloak of the Unerring
-        { "Chest",    278452, "Hyjal Summit" },   -- Warplate of Burden
-        { "Wrist",    278977, "Barrow Deeps: Sonya Darkhallow" },   -- Nightwarden Bindings
+        { "Shoulder", 278915, "Barrow Deeps: Umbrinoth" },   -- Pauldrons of Shattered Summits
+        { "Back",      18204, "Barrow Deeps: Chillhowl" },   -- Eskhandar's Pelt
+        { "Chest",    278452, "Hyjal Summit: Nythus the Dreambound" },   -- Warplate of Burden
+        { "Wrist",    278948, "Barrow Deeps: Umbrinoth" },   -- Destructive Bindings
         { "Hands",    278537, "Hyjal Summit: Sylvestris Dusksong" },   -- Great-Horn Gauntlets
         { "Waist",    278308, "Hyjal Summit: Anara Chillwind" },   -- Moonsplitter Cord
         { "Legs",     278486, "Hyjal Summit: The Wild King" },   -- Mortal King Legguards
@@ -102,10 +106,12 @@ local guides = {
         { "Trinket",   22321, "Lower Blackrock Spire: Overlord Wyrmthalak" },   -- Heart of Wyrmthalak
         { "Trinket",   19289, "Quest: Darkmoon Elementals Deck (Darkmoon Faire)" },   -- Darkmoon Card: Maelstrom
         { "Main Hand",  17068, "Onyxia's Lair: Onyxia" },   -- Deathbringer
-        { "Off Hand", 278218, "Hyjal Summit: Time-Lost Battalion" },   -- Rumination
+        { "Off Hand", 276786, "Barrow Deeps: Sonya Darkhallow" },   -- Quel'Shalla, the Perfect Darkness
         { "Ranged",   278666, "Barrow Deeps: Chillhowl" },   -- Crystalstring Hornbow
     }, alts = {   -- Icy Veins raid list, then its other options
-        { "Back",      18204, "Barrow Deeps: Chillhowl" },   -- Eskhandar's Pelt
+        { "Shoulder", 280903, "Hyjal Summit: Kathris the Haunted (tier token)" },   -- Shoulders of Glory
+        { "Wrist",    278977, "Barrow Deeps: Sonya Darkhallow" },   -- Nightwarden Bindings
+        { "Off Hand", 278218, "Hyjal Summit: Time-Lost Battalion" },   -- Rumination
         { "Main Hand",  22384, "Crafted: Blacksmithing" },   -- Persuader
         { "Main Hand",  11684, "Blackrock Depths: Emperor Dagran Thaurissan" },   -- Ironfoe
         { "Off Hand",    871, "World drop (binds when equipped, Auction House)" },   -- Flurry Axe
@@ -125,6 +131,7 @@ local guides = {
         { "Hands",    226861, "Dungeon Set 2 quest: Just Compensation" },   -- Gauntlets of Heroism
         { "Waist",    272403, "Pix Xizzix (Booty Bay): 100 Tarnished Undermine Real" },   -- Valiant's Waistguard
         { "Legs",      15062, "Crafted: Leatherworking" },   -- Devilsaur Leggings
+        { "Legs",      13498, "Upper Blackrock Spire: Goraluk Anvilcrack" },   -- Handcrafted Mastersmith Leggings
         { "Feet",     287033, "Blackmaw Hold: Trash Drop" },   -- Furbolg Berserker's Boots
         { "Feet",      14616, "Scholomance: several bosses" },   -- Bloodmail Boots
         { "Neck",      15411, "Quest: In Dreams (Western Plaguelands)" },   -- Mark of Fordring
@@ -135,9 +142,9 @@ local guides = {
         { "Head",     278315, "Hyjal Summit: Elder Minderel" },   -- Helm of the Unbreakable
         { "Neck",     278475, "Hyjal Summit: Nythus the Dreambound" },   -- Gorget of Remorse
         { "Shoulder", 278297, "Hyjal Summit: Sylvestris Dusksong" },   -- Thundercrest Pauldrons
-        { "Back",     278412, "Hyjal Summit: Tracker Stillwind" },   -- Cloak of the Unerring
+        { "Back",     278550, "Onyxia's Lair: Onyxia" },   -- Regent's Veil
         { "Chest",    280902, "Hyjal Summit: The Wild King (tier token)" },   -- Breastplate of Glory
-        { "Wrist",    278549, "Onyxia's Lair: Onyxia" },   -- Bracers of Royal Authority
+        { "Wrist",    278685, "Barrow Deeps: Umbrinoth" },   -- Armplates of Dominion
         { "Hands",    280899, "Barrow Deeps: Ravus and Darlissa (tier token)" },   -- Gauntlets of Glory
         { "Waist",    278303, "Hyjal Summit: Anara Chillwind" },   -- Shattering Star Girdle
         { "Legs",     278486, "Hyjal Summit: The Wild King" },   -- Mortal King Legguards
@@ -146,7 +153,7 @@ local guides = {
         { "Finger",   278426, "Hyjal Summit: Old Gloomlurker" },   -- Gloomrunner's Ring
         { "Trinket",  272437, "Pix Xizzix (Booty Bay): 125 Tarnished Undermine Real" },   -- Adaptive Combat Assistant
         { "Trinket",   18466, "Quest: Codex of Defense (Dire Maul West)" },   -- Royal Seal of Eldre'Thalas
-        { "Main Hand",  11684, "Blackrock Depths: Emperor Dagran Thaurissan" },   -- Ironfoe
+        { "Main Hand", 280207, "Hyjal Summit: The Wild King" },   -- Amalgamation Splitter
         { "Off Hand", 278216, "Hyjal Summit: Ancient of Decay" },   -- Bulwark of Lost Seasons
         { "Ranged",   278666, "Barrow Deeps: Chillhowl" },   -- Crystalstring Hornbow
     } },
@@ -154,10 +161,10 @@ local guides = {
         { "Head",     278247, "Hyjal Summit: Ancient of Decay" },   -- Hood of Twisted Renewal
         { "Neck",     278913, "Barrow Deeps: Umbrinoth" },   -- Umbrinoth's Heart
         { "Shoulder", 278263, "Hyjal Summit: Time-Lost Battalion" },   -- Spritewing Mantle
-        { "Back",     278317, "Hyjal Summit: Elder Minderel" },   -- Shroud of Vitality
+        { "Back",     278917, "Barrow Deeps: Umbrinoth" },   -- Drape of the Black March
         { "Chest",    278422, "Hyjal Summit: Old Gloomlurker" },   -- Gloomhide Chestguard
         { "Wrist",    278321, "Hyjal Summit: Elder Minderel" },   -- Snowdrift Bindings
-        { "Hands",    278971, "Barrow Deeps: Del'lynar Songwood" },   -- Gloves of Distant Self
+        { "Hands",    278923, "Barrow Deeps: Umbrinoth" },   -- Grips of Tortured Worlds
         { "Waist",    278392, "Hyjal Summit: Council of Thorns" },   -- Grovemender's Cinch
         { "Legs",     278408, "Hyjal Summit: Council of Thorns" },   -- Chaps of Faded Reverie
         { "Feet",     280932, "Hyjal Summit: Tracker Stillwind (tier token)" },   -- Justice Treads
@@ -165,14 +172,16 @@ local guides = {
         { "Finger",    18403, "Quest: For All To See / Celebrating Good Times (Head of Onyxia)" },   -- Dragonslayer's Signet
         { "Trinket",   11832, "Blackrock Depths: Ambassador Flamelash" },   -- Burst of Knowledge
         { "Trinket",  272439, "Pix Xizzix (Booty Bay): 125 Tarnished Undermine Real" },   -- Serenity Field
-        { "Main Hand", 278551, "Onyxia's Lair: Onyxia" },   -- Matron's Call
+        { "Main Hand", 278985, "Barrow Deeps: Umbrinoth" },   -- Felbrand
         { "Off Hand", 279262, "Crafted: Blacksmithing" },   -- Evergreen Shield
         { "Relic",    272436, "Pix Xizzix (Booty Bay): 50 Tarnished Undermine Real" },   -- Libram of Economy
     }, alts = {   -- Icy Veins raid list, then its other options
         { "Hands",    278407, "Hyjal Summit: Council of Thorns" },   -- Gloves of Flourishing Grace
         { "Legs",     278967, "Barrow Deeps: Ravus and Darlissa" },   -- Kilt of Eternal Devotion
+        { "Back",     278317, "Hyjal Summit: Elder Minderel" },   -- Shroud of Vitality
         { "Feet",     279496, "Barrow Deeps: Khalith the Dreadspinner" },   -- Broodweaver's Sabatons
         { "Finger",   278519, "Hyjal Summit: Bandalar" },   -- Votive Ring
+        { "Main Hand", 278551, "Onyxia's Lair: Onyxia" },   -- Matron's Call
         { "Main Hand", 272681, "PvP: Horde Rank 14" },   -- Premier High Warlord's Battle Mace
         { "Main Hand", 276404, "Stratholme: Crimson Hammersmith" },   -- Masterwork Crimson Hammer
         { "Off Hand",  19312, "Stormpike Guard / Frostwolf Clan (Exalted)" },   -- Lei of the Lifegiver
@@ -195,6 +204,7 @@ local guides = {
         { "Wrist",    278505, "Hyjal Summit: Kathris the Haunted" },   -- Shackles of Lost Sisters
         { "Wrist",    278257, "Hyjal Summit: Time-Lost Battalion" },   -- Spiritbound Wristguards
         { "Hands",    278947, "Barrow Deeps: Elder Tangleclaw" },   -- Hands of the Ancestors
+        { "Hands",    278971, "Barrow Deeps: Del'lynar Songwood" },   -- Gloves of Distant Self
         { "Hands",    278438, "Hyjal Summit: Gharalis the Abyssal" },   -- Soulwake Gauntlets
         { "Waist",    278272, "Hyjal Summit: Sylvestris Dusksong" },   -- Belt of Restorative Gales
         { "Waist",    278295, "Hyjal Summit: Sylvestris Dusksong" },   -- Girdle of Soothing Winds
@@ -206,6 +216,7 @@ local guides = {
         { "Feet",     278455, "Hyjal Summit: Council of Thorns" },   -- Footwraps of Serenity
         { "Neck",     278453, "Hyjal Summit: Kathris the Haunted" },   -- Whisperchain Amulet
         { "Neck",       1443, "World drop (binds when equipped, Auction House)" },   -- Jeweled Amulet of Cainwyn
+        { "Neck",      18317, "Dire Maul East: Hydrospawn" },   -- Tempest Talisman
         { "Finger",   280213, "Hyjal Summit: The Wild King" },   -- Darkened Apotheosis Signet
         { "Finger",   275983, "The Watchers (Exalted)" },   -- Warden's Signet of Resolve
         { "Trinket",  270276, "Quest: Saving Sharpbeak (The Hinterlands)" },   -- Cleansed Vilebranch Icon
@@ -218,7 +229,7 @@ local guides = {
         { "Back",     278446, "Hyjal Summit: Council of Thorns" },   -- Cloak of the Verdant Conclave
         { "Chest",    280941, "Hyjal Summit: The Wild King (tier token)" },   -- Justice Chestguard
         { "Wrist",    278507, "Hyjal Summit: Nythus the Dreambound" },   -- Dream Prison Shackles
-        { "Hands",    279493, "Barrow Deeps: Chillhowl" },   -- Chillhowl's Dominion
+        { "Hands",    278277, "Hyjal Summit: Sylvestris Dusksong" },   -- Huntmaster's Gauntlets
         { "Waist",    278240, "Hyjal Summit: Ancient of Decay" },   -- Rootbound Girdle
         { "Legs",     280940, "Barrow Deeps: Sonya Darkhallow (tier token)" },   -- Justice Legguards
         { "Feet",     280939, "Hyjal Summit: Tracker Stillwind (tier token)" },   -- Justice Sabatons
@@ -254,7 +265,7 @@ local guides = {
         { "Chest",    278207, "Hyjal Summit: Bandalar" },   -- Ironoak Breastplate
         { "Wrist",    278445, "Hyjal Summit: Kathris the Haunted" },   -- Vambraces of Bound Spirit
         { "Hands",    278418, "Hyjal Summit: Old Gloomlurker" },   -- Suffocating Gauntlets
-        { "Hands",    278277, "Hyjal Summit: Sylvestris Dusksong" },   -- Huntmaster's Gauntlets
+        { "Hands",    279493, "Barrow Deeps: Chillhowl" },   -- Chillhowl's Dominion
         { "Waist",    278393, "Hyjal Summit: Tracker Stillwind" },   -- Primeval Beast Girdle
         { "Waist",    278513, "Hyjal Summit: Bandalar" },   -- Belt of Fallen Kingdoms
         { "Waist",     13142, "Upper Blackrock Spire: General Drakkisath" },   -- Brigam Girdle
@@ -273,27 +284,28 @@ local guides = {
     { class = "PALADIN", spec = "Retribution", url = SRC .. "retribution-paladin/", items = {
         { "Head",     278488, "Hyjal Summit: The Wild King" },   -- Thaloruun, Crown of the Wild King
         { "Neck",     279498, "Barrow Deeps: Ravus and Darlissa" },   -- Locket of Forbidden Love
-        { "Shoulder", 280929, "Hyjal Summit: Kathris the Haunted (tier token)" },   -- Justice Spaulders
+        { "Shoulder", 278915, "Barrow Deeps: Umbrinoth" },   -- Pauldrons of Shattered Summits
         { "Back",     278446, "Hyjal Summit: Council of Thorns" },   -- Cloak of the Verdant Conclave
-        { "Chest",    280928, "Hyjal Summit: The Wild King (tier token)" },   -- Justice Breastplate
-        { "Wrist",    279494, "Barrow Deeps: Amethrax" },   -- Vambraces of Echoing Stone
-        { "Hands",    280925, "Barrow Deeps: Ravus and Darlissa (tier token)" },   -- Justice Gauntlets
-        { "Waist",    278308, "Hyjal Summit: Anara Chillwind" },   -- Moonsplitter Cord
-        { "Legs",     280927, "Barrow Deeps: Sonya Darkhallow (tier token)" },   -- Justice Leggings
-        { "Feet",     280926, "Hyjal Summit: Tracker Stillwind (tier token)" },   -- Justice Greaves
+        { "Chest",    278452, "Hyjal Summit: Nythus the Dreambound" },   -- Warplate of Burden
+        { "Wrist",    278948, "Barrow Deeps: Umbrinoth" },   -- Destructive Bindings
+        { "Hands",    279503, "Barrow Deeps: Sonya Darkhallow" },   -- Talons of the Iron Raven
+        { "Waist",    278989, "Barrow Deeps: Umbrinoth" },   -- Worldbreaker Belt
+        { "Legs",     278932, "Barrow Deeps: Well of Sorrow" },   -- Undertow Legplates
+        { "Feet",     278459, "Hyjal Summit: Council of Thorns" },   -- Direclaw Greaves
         { "Finger",   278921, "Barrow Deeps: Amethrax" },   -- Ring of Violet Diamonds
         { "Finger",   280212, "Hyjal Summit: The Wild King" },   -- Band of Fallen Ambition
         { "Trinket",   22321, "Lower Blackrock Spire: Overlord Wyrmthalak" },   -- Heart of Wyrmthalak
-        { "Trinket",   19289, "Quest: Darkmoon Elementals Deck (Darkmoon Faire)" },   -- Darkmoon Card: Maelstrom
-        { "Two Hand", 278217, "Hyjal Summit: Ancient of Decay" },   -- Wyr'raendor, the Rotcleaver
+        { "Trinket",   11815, "Blackrock Depths: Emperor Dagran Thaurissan" },   -- Hand of Justice
+        { "Two Hand", 278678, "Barrow Deeps: Umbrinoth" },   -- Drazhuul, Harvester of Empires
         { "Relic",     23203, "World drop" },   -- Libram of Fervor
     }, alts = {   -- Icy Veins raid list, then its other options
+        { "Shoulder", 280929, "Hyjal Summit: Kathris the Haunted (tier token)" },   -- Justice Spaulders
         { "Back",     278412, "Hyjal Summit: Tracker Stillwind" },   -- Cloak of the Unerring
+        { "Chest",    280928, "Hyjal Summit: The Wild King (tier token)" },   -- Justice Breastplate
         { "Wrist",    278499, "Hyjal Summit: Sylvestris Dusksong" },   -- Kindred Bands
-        { "Hands",    279503, "Barrow Deeps: Sonya Darkhallow" },   -- Talons of the Iron Raven
         { "Waist",    279497, "Barrow Deeps: Elder Tangleclaw" },   -- Warbelt of the Wildlord
-        { "Legs",     278932, "Barrow Deeps: Well of Sorrow" },   -- Undertow Legplates
-        { "Feet",     278459, "Hyjal Summit: Council of Thorns" },   -- Direclaw Greaves
+        { "Trinket",   19289, "Darkmoon Faire: Elementals Deck" },   -- Darkmoon Card: Maelstrom
+        { "Two Hand", 278217, "Hyjal Summit: Ancient of Decay" },   -- Wyr'raendor, the Rotcleaver
         { "Two Hand", 280206, "Hyjal Summit: Gharalis the Abyssal" },   -- Abysswalker Greathammer
         { "Two Hand", 278661, "Barrow Deeps: Well of Sorrow" },   -- Hexcalibur
         { "Neck",     278495, "Hyjal Summit: The Wild King" },   -- King's Covenant
@@ -306,11 +318,15 @@ local guides = {
         { "Back",      18204, "Barrow Deeps: Chillhowl" },   -- Eskhandar's Pelt
         { "Chest",    278935, "Barrow Deeps: Khalith the Dreadspinner" },   -- Scarletfang Vest
         { "Chest",    278509, "Hyjal Summit: Bandalar" },   -- Vest of the Lightless Sky
+        { "Wrist",    279494, "Barrow Deeps: Amethrax" },   -- Vambraces of Echoing Stone
         { "Wrist",    278977, "Barrow Deeps: Sonya Darkhallow" },   -- Nightwarden Bindings
         { "Hands",    278277, "Hyjal Summit: Sylvestris Dusksong" },   -- Huntmaster's Gauntlets
         { "Hands",    278537, "Hyjal Summit: Sylvestris Dusksong" },   -- Great-Horn Gauntlets
         { "Waist",    278424, "Hyjal Summit: Old Gloomlurker" },   -- Girdle of the Drowned
         { "Waist",    278616, "Barrow Deeps: Chillhowl" },   -- Winterhide Cinch
+        { "Legs",     280927, "Barrow Deeps: Sonya Darkhallow (tier token)" },   -- Justice Leggings
+        { "Legs",      13498, "Upper Blackrock Spire: Goraluk Anvilcrack" },   -- Handcrafted Mastersmith Leggings
+        { "Feet",     280926, "Hyjal Summit: Tracker Stillwind (tier token)" },   -- Justice Greaves
         { "Feet",     278211, "Hyjal Summit: Bandalar" },   -- Grovewalker Treads
         { "Finger",   275982, "The Watchers (Exalted)" },   -- Warden's Signet of Brilliance
         { "Trinket",  278975, "Barrow Deeps: Del'lynar Songwood" },   -- Inverted Stopwatch
@@ -328,23 +344,25 @@ local guides = {
         { "Waist",    278308, "Hyjal Summit: Anara Chillwind" },   -- Moonsplitter Cord
         { "Legs",     278436, "Hyjal Summit: Gharalis the Abyssal" },   -- Leggings of Borrowed Flesh
         { "Feet",     280894, "Hyjal Summit: Tracker Stillwind (tier token)" },   -- Wildstalker's Greaves
-        { "Finger",    19325, "Stormpike Guard / Frostwolf Clan (Exalted)" },   -- Don Julio's Band
+        { "Finger",   280212, "Hyjal Summit: The Wild King" },   -- Band of Fallen Ambition
         { "Finger",   278433, "Hyjal Summit: Gharalis the Abyssal" },   -- Loop of Lingering Echoes
         { "Trinket",   13965, "Quest: For The Horde! / General Drakkisath's Demise (Blackrock Spire)" },   -- Blackhand's Breadth
         { "Trinket",   22321, "Lower Blackrock Spire: Overlord Wyrmthalak" },   -- Heart of Wyrmthalak
         { "Two Hand", 278669, "Barrow Deeps: Elder Tangleclaw" },   -- Blackmaw Chopper
-        { "Ranged",   278666, "Barrow Deeps: Chillhowl" },   -- Crystalstring Hornbow
+        { "Ranged",   278957, "Barrow Deeps: Sonya Darkhallow" },   -- Buriza-Do Kyanon
     }, alts = {   -- Icy Veins raid list, then its other options
         { "Head",     252605, "Crafted: Leatherworking" },   -- Black Dragonscale Helm
         { "Hands",    278205, "Hyjal Summit: Bandalar" },   -- Longwatch Handguards
         { "Neck",      18404, "Quest: For All To See / Celebrating Good Times (Head of Onyxia)" },   -- Onyxia Tooth Pendant
         { "Back",     278259, "Hyjal Summit: Time-Lost Battalion" },   -- Phantom Commander Cloak
         { "Chest",    252483, "Crafted: Leatherworking" },   -- Dawn Armor
+        { "Finger",    19325, "Stormpike Guard / Frostwolf Clan (Exalted)" },   -- Don Julio's Band
         { "Wrist",    278473, "Hyjal Summit: Nythus the Dreambound" },   -- Sky-Shorn Bracers
         { "Ranged",   278219, "Hyjal Summit: Sylvestris Dusksong" },   -- Featherstorm Longbow
         { "Two Hand", 278614, "Barrow Deeps: Amethrax" },   -- Strataspike
         { "Two Hand", 250619, "Crafted: Blacksmithing" },   -- Legionite Glaive
         { "Two Hand", 279910, "Quest: Mapping the Way Forward (The Shaper's Terrace)" },   -- Beastslayer's Trident
+        { "Ranged",   278666, "Barrow Deeps: Chillhowl" },   -- Crystalstring Hornbow
         { "Ranged",    19107, "Alterac Valley quest: Korrak the Bloodrager / Hero of the Stormpike / Hero of the Frostwolf" },   -- Bloodseeker
         { "Ranged",     2099, "World drop (binds when equipped, Auction House)" },   -- Dwarven Hand Cannon
         { "Head",     278302, "Hyjal Summit: Anara Chillwind" },   -- Crown of the Crescent Hunt
@@ -392,11 +410,12 @@ local guides = {
         { "Trinket",   13965, "Quest: For The Horde! / General Drakkisath's Demise (Blackrock Spire)" },   -- Blackhand's Breadth
         { "Trinket",   22321, "Lower Blackrock Spire: Overlord Wyrmthalak" },   -- Heart of Wyrmthalak
         { "Two Hand", 278669, "Barrow Deeps: Elder Tangleclaw" },   -- Blackmaw Chopper
-        { "Ranged",   278219, "Hyjal Summit: Sylvestris Dusksong" },   -- Featherstorm Longbow
+        { "Ranged",   278957, "Barrow Deeps: Sonya Darkhallow" },   -- Buriza-Do Kyanon
     }, alts = {   -- Icy Veins raid list, then its other options
         { "Neck",      18404, "Quest: For All To See / Celebrating Good Times (Head of Onyxia)" },   -- Onyxia Tooth Pendant
         { "Back",     278259, "Hyjal Summit: Time-Lost Battalion" },   -- Phantom Commander Cloak
         { "Wrist",    278473, "Hyjal Summit: Nythus the Dreambound" },   -- Sky-Shorn Bracers
+        { "Ranged",   278219, "Hyjal Summit: Sylvestris Dusksong" },   -- Featherstorm Longbow
         { "Two Hand", 278614, "Barrow Deeps: Amethrax" },   -- Strataspike
         { "Two Hand", 250619, "Crafted: Blacksmithing" },   -- Legionite Glaive
         { "Two Hand", 279910, "Quest: Mapping the Way Forward (The Shaper's Terrace)" },   -- Beastslayer's Trident
@@ -446,16 +465,17 @@ local guides = {
         { "Legs",     278436, "Hyjal Summit: Gharalis the Abyssal" },   -- Leggings of Borrowed Flesh
         { "Feet",     280894, "Hyjal Summit: Tracker Stillwind (tier token)" },   -- Wildstalker's Greaves
         { "Finger",   278433, "Hyjal Summit: Gharalis the Abyssal" },   -- Loop of Lingering Echoes
-        { "Finger",    19325, "Stormpike Guard / Frostwolf Clan (Exalted)" },   -- Don Julio's Band
+        { "Finger",   280212, "Hyjal Summit: The Wild King" },   -- Band of Fallen Ambition
         { "Trinket",   22321, "Lower Blackrock Spire: Overlord Wyrmthalak" },   -- Heart of Wyrmthalak
         { "Trinket",   13965, "Quest: For The Horde! / General Drakkisath's Demise (Blackrock Spire)" },   -- Blackhand's Breadth
         { "Two Hand", 278614, "Barrow Deeps: Amethrax" },   -- Strataspike
-        { "Ranged",   278666, "Barrow Deeps: Chillhowl" },   -- Crystalstring Hornbow
+        { "Ranged",   278957, "Barrow Deeps: Sonya Darkhallow" },   -- Buriza-Do Kyanon
     }, alts = {   -- Icy Veins raid list, then its other options
         { "Head",     252605, "Crafted: Leatherworking" },   -- Black Dragonscale Helm
         { "Neck",      18404, "Quest: For All To See / Celebrating Good Times (Head of Onyxia)" },   -- Onyxia Tooth Pendant
         { "Chest",    252483, "Crafted: Leatherworking" },   -- Dawn Armor
         { "Wrist",    278473, "Hyjal Summit: Nythus the Dreambound" },   -- Sky-Shorn Bracers
+        { "Finger",    19325, "Stormpike Guard / Frostwolf Clan (Exalted)" },   -- Don Julio's Band
         { "Ranged",   278219, "Hyjal Summit: Sylvestris Dusksong" },   -- Featherstorm Longbow
         { "Two Hand", 278669, "Barrow Deeps: Elder Tangleclaw" },   -- Blackmaw Chopper
         { "Two Hand",  12784, "Crafted: Blacksmithing" },   -- Arcanite Reaper
@@ -498,7 +518,7 @@ local guides = {
         { "Shoulder", 280876, "Hyjal Summit: Kathris the Haunted (tier token)" },   -- Grimstitch Spaulders
         { "Back",      18204, "Barrow Deeps: Chillhowl" },   -- Eskhandar's Pelt
         { "Chest",    280879, "Hyjal Summit: The Wild King (tier token)" },   -- Grimstitch Chestpiece
-        { "Wrist",    278977, "Barrow Deeps: Sonya Darkhallow" },   -- Nightwarden Bindings
+        { "Wrist",    278948, "Barrow Deeps: Umbrinoth" },   -- Destructive Bindings
         { "Hands",    280875, "Barrow Deeps: Ravus and Darlissa (tier token)" },   -- Grimstitch Gloves
         { "Waist",    278308, "Hyjal Summit: Anara Chillwind" },   -- Moonsplitter Cord
         { "Legs",     280872, "Barrow Deeps: Sonya Darkhallow (tier token)" },   -- Grimstitch Pants
@@ -511,6 +531,7 @@ local guides = {
         { "Off Hand",  12590, "Upper Blackrock Spire: Warchief Rend Blackhand" },   -- Felstriker
         { "Ranged",   278666, "Barrow Deeps: Chillhowl" },   -- Crystalstring Hornbow
     }, alts = {   -- Icy Veins raid list, then its other options
+        { "Wrist",    278977, "Barrow Deeps: Sonya Darkhallow" },   -- Nightwarden Bindings
         { "Finger",   278945, "Barrow Deeps: Del'lynar Songwood" },   -- The Uncertain Circle
         { "Trinket",   11815, "Blackrock Depths: Emperor Dagran Thaurissan" },   -- Hand of Justice
         { "Ranged",   278260, "Hyjal Summit: Time-Lost Battalion" },   -- Wraithfang Knives
@@ -545,9 +566,9 @@ local guides = {
         { "Head",     278488, "Hyjal Summit: The Wild King" },   -- Thaloruun, Crown of the Wild King
         { "Neck",     279498, "Barrow Deeps: Ravus and Darlissa" },   -- Locket of Forbidden Love
         { "Shoulder", 280876, "Hyjal Summit: Kathris the Haunted (tier token)" },   -- Grimstitch Spaulders
-        { "Back",     278259, "Hyjal Summit: Time-Lost Battalion" },   -- Phantom Commander Cloak
+        { "Back",      18204, "Barrow Deeps: Chillhowl" },   -- Eskhandar's Pelt
         { "Chest",    280879, "Hyjal Summit: The Wild King (tier token)" },   -- Grimstitch Chestpiece
-        { "Wrist",    278502, "Hyjal Summit: Tracker Stillwind" },   -- Stillwind's Bindings
+        { "Wrist",    278948, "Barrow Deeps: Umbrinoth" },   -- Destructive Bindings
         { "Hands",    280875, "Barrow Deeps: Ravus and Darlissa (tier token)" },   -- Grimstitch Gloves
         { "Waist",    278308, "Hyjal Summit: Anara Chillwind" },   -- Moonsplitter Cord
         { "Legs",     280872, "Barrow Deeps: Sonya Darkhallow (tier token)" },   -- Grimstitch Pants
@@ -560,7 +581,6 @@ local guides = {
         { "Off Hand", 278218, "Hyjal Summit: Time-Lost Battalion" },   -- Rumination
         { "Ranged",   278666, "Barrow Deeps: Chillhowl" },   -- Crystalstring Hornbow
     }, alts = {   -- Icy Veins raid list, then its other options
-        { "Back",      18204, "Barrow Deeps: Chillhowl" },   -- Eskhandar's Pelt
         { "Finger",   278945, "Barrow Deeps: Del'lynar Songwood" },   -- The Uncertain Circle
         { "Wrist",    278977, "Barrow Deeps: Sonya Darkhallow" },   -- Nightwarden Bindings
         { "Trinket",   11815, "Blackrock Depths: Emperor Dagran Thaurissan" },   -- Hand of Justice
@@ -597,7 +617,7 @@ local guides = {
         { "Head",     278488, "Hyjal Summit: The Wild King" },   -- Thaloruun, Crown of the Wild King
         { "Neck",     279498, "Barrow Deeps: Ravus and Darlissa" },   -- Locket of Forbidden Love
         { "Shoulder", 280876, "Hyjal Summit: Kathris the Haunted (tier token)" },   -- Grimstitch Spaulders
-        { "Back",      18204, "Barrow Deeps: Chillhowl" },   -- Eskhandar's Pelt
+        { "Back",     278259, "Hyjal Summit: Time-Lost Battalion" },   -- Phantom Commander Cloak
         { "Chest",    280879, "Hyjal Summit: The Wild King (tier token)" },   -- Grimstitch Chestpiece
         { "Wrist",    278977, "Barrow Deeps: Sonya Darkhallow" },   -- Nightwarden Bindings
         { "Hands",    280875, "Barrow Deeps: Ravus and Darlissa (tier token)" },   -- Grimstitch Gloves
@@ -612,6 +632,7 @@ local guides = {
         { "Off Hand",  18202, "Hyjal Summit: Bandalar" },   -- Eskhandar's Left Claw
         { "Ranged",   278666, "Barrow Deeps: Chillhowl" },   -- Crystalstring Hornbow
     }, alts = {   -- Icy Veins raid list, then its other options
+        { "Back",      18204, "Barrow Deeps: Chillhowl" },   -- Eskhandar's Pelt
         { "Finger",   278945, "Barrow Deeps: Del'lynar Songwood" },   -- The Uncertain Circle
         { "Trinket",  270275, "Quest: Saving Sharpbeak (The Hinterlands, Alliance)" },   -- Cleansed Vilebranch Medallion
         { "Ranged",   278260, "Hyjal Summit: Time-Lost Battalion" },   -- Wraithfang Knives
@@ -654,9 +675,10 @@ local guides = {
         { "Feet",     226952, "Dungeon Set 2 quest: Anthion's Parting Words" },   -- Virtuous Sandals
         { "Finger",   278498, "Hyjal Summit: Time-Lost Battalion" },   -- Astraea's Promise
         { "Finger",   275983, "The Watchers (Exalted)" },   -- Warden's Signet of Resolve
-        { "Trinket",   18371, "Dire Maul West: Magister Kalendris" },   -- Mindtap Talisman
+        { "Trinket",   11832, "Blackrock Depths: Ambassador Flamelash" },   -- Burst of Knowledge
         { "Trinket",  272439, "Pix Xizzix (Booty Bay): 125 Tarnished Undermine Real" },   -- Serenity Field
-        { "Two Hand", 266153, "Hyjal Summit: Nythus the Dreambound (legendary)" },   -- Taldramir, the Whispering Wood
+        { "Main Hand", 278551, "Onyxia's Lair: Onyxia" },   -- Matron's Call
+        { "Off Hand",  19312, "Stormpike Guard / Frostwolf Clan (Exalted)" },   -- Lei of the Lifegiver
         { "Wand",     279246, "Crafted: Enchanting" },   -- Torch of Light
     }, alts = {   -- Icy Veins raid list, then its other options
         { "Head",     280918, "Onyxia's Lair: Onyxia (tier token)" },   -- Halo of Conviction
@@ -667,8 +689,10 @@ local guides = {
         { "Hands",    280913, "Barrow Deeps: Ravus and Darlissa (tier token)" },   -- Handguards of Conviction
         { "Feet",     280914, "Hyjal Summit: Tracker Stillwind (tier token)" },   -- Boots of Conviction
         { "Finger",   278519, "Hyjal Summit: Bandalar" },   -- Votive Ring
-        { "Two Hand", 278664, "Barrow Deeps: Khalith the Dreadspinner" },   -- Gallowsbough
+        { "Trinket",   18371, "Dire Maul West: Magister Kalendris" },   -- Mindtap Talisman
         { "Wand",     278667, "Barrow Deeps: Well of Sorrow" },   -- Sorrow's Reflection
+        { "Main Hand",  13360, "Stratholme: Balnazzar" },   -- Gift of the Elven Magi
+        { "Off Hand",  15805, "Quest: Kirtonos the Herald (Scholomance)" },   -- Penelope's Rose
         { "Wand",     278305, "Hyjal Summit: Anara Chillwind" },   -- Wand of Pale Light
         { "Head",     278318, "Hyjal Summit: Elder Minderel" },   -- Headdress of Enduring Faith
         { "Head",      14140, "Crafted: Tailoring" },   -- Mooncloth Circlet
@@ -705,7 +729,7 @@ local guides = {
         { "Feet",     226952, "Dungeon Set 2 quest: Anthion's Parting Words" },   -- Virtuous Sandals
         { "Finger",   278498, "Hyjal Summit: Time-Lost Battalion" },   -- Astraea's Promise
         { "Finger",   275983, "The Watchers (Exalted)" },   -- Warden's Signet of Resolve
-        { "Trinket",   18371, "Dire Maul West: Magister Kalendris" },   -- Mindtap Talisman
+        { "Trinket",   11832, "Blackrock Depths: Ambassador Flamelash" },   -- Burst of Knowledge
         { "Trinket",  272439, "Pix Xizzix (Booty Bay): 125 Tarnished Undermine Real" },   -- Serenity Field
         { "Main Hand", 278551, "Onyxia's Lair: Onyxia" },   -- Matron's Call
         { "Off Hand",  19312, "Stormpike Guard / Frostwolf Clan (Exalted)" },   -- Lei of the Lifegiver
@@ -719,6 +743,7 @@ local guides = {
         { "Hands",    280913, "Barrow Deeps: Ravus and Darlissa (tier token)" },   -- Handguards of Conviction
         { "Feet",     280914, "Hyjal Summit: Tracker Stillwind (tier token)" },   -- Boots of Conviction
         { "Finger",   278519, "Hyjal Summit: Bandalar" },   -- Votive Ring
+        { "Trinket",   18371, "Dire Maul West: Magister Kalendris" },   -- Mindtap Talisman
         { "Wand",     278667, "Barrow Deeps: Well of Sorrow" },   -- Sorrow's Reflection
         { "Main Hand",  13360, "Stratholme: Balnazzar" },   -- Gift of the Elven Magi
         { "Off Hand",  15805, "Quest: Kirtonos the Herald (Scholomance)" },   -- Penelope's Rose
@@ -747,10 +772,10 @@ local guides = {
     } },
     { class = "PRIEST", spec = "Shadow", url = SRC .. "shadow-priest/", items = {
         { "Head",     278615, "Barrow Deeps: Chillhowl" },   -- Crown of the Hollow Queen
-        { "Neck",     278495, "Hyjal Summit: The Wild King" },   -- King's Covenant
+        { "Neck",     278546, "Hyjal Summit: Sylvestris Dusksong" },   -- Shockseed Amulet
         { "Shoulder", 278946, "Barrow Deeps: Umbrinoth" },   -- Deepburn Mantle
         { "Back",     278270, "Hyjal Summit: Ancient of Decay" },   -- Decayer's Drape
-        { "Chest",    278236, "Hyjal Summit: Ancient of Decay" },   -- Robe of Withered Boughs
+        { "Chest",    278541, "Hyjal Summit: Elder Minderel" },   -- Vest of Unshackled Beasts
         { "Wrist",    280208, "Hyjal Summit: The Wild King" },   -- Bracers of the Unmade King
         { "Hands",    278971, "Barrow Deeps: Del'lynar Songwood" },   -- Gloves of Distant Self
         { "Waist",     18405, "Crafted: Tailoring" },   -- Belt of the Archmage
@@ -763,7 +788,9 @@ local guides = {
         { "Two Hand", 278229, "Hyjal Summit: Kathris the Haunted" },   -- Soulrip Staff
         { "Wand",     278226, "Hyjal Summit: Old Gloomlurker" },   -- Wand of Forgotten Wails
     }, alts = {   -- Icy Veins raid list, then its other options
+        { "Neck",     278495, "Hyjal Summit: The Wild King" },   -- King's Covenant
         { "Shoulder", 278441, "Hyjal Summit: Nythus the Dreambound" },   -- Dreamless Sky Epaulets
+        { "Chest",    278236, "Hyjal Summit: Ancient of Decay" },   -- Robe of Withered Boughs
         { "Hands",    278413, "Hyjal Summit: Old Gloomlurker" },   -- Mirewoven Mitts
         { "Head",     279484, "Hyjal Summit: Ancient of Decay" },   -- Shawl of the Seventh Vision
         { "Head",     278280, "Hyjal Summit: Sylvestris Dusksong" },   -- Tempestwing Circlet
@@ -771,7 +798,6 @@ local guides = {
         { "Back",     278539, "Hyjal Summit: Time-Lost Battalion" },   -- Astral Veil
         { "Back",     272411, "Pix Xizzix (Booty Bay): 75 Tarnished Undermine Real" },   -- Arcanoweave Cloak
         { "Chest",    280919, "Hyjal Summit: The Wild King (tier token)" },   -- Garb of Conviction
-        { "Chest",    278541, "Hyjal Summit: Elder Minderel" },   -- Vest of Unshackled Beasts
         { "Wrist",    278210, "Hyjal Summit: Bandalar" },   -- Moonwake Bands
         { "Wrist",     19595, "Silverwing Sentinels / Warsong Outriders (Exalted)" },   -- Dryad's Wrist Bindings
         { "Hands",     14146, "Crafted: Tailoring" },   -- Gloves of Spell Mastery
@@ -780,7 +806,6 @@ local guides = {
         { "Legs",     278934, "Barrow Deeps: Khalith the Dreadspinner" },   -- Dreadspun Legwraps
         { "Legs",     278389, "Hyjal Summit: Tracker Stillwind" },   -- Wildweave Pants
         { "Feet",     273923, "Crafted tier piece (pattern from Guardians of Hyjal)" },   -- Treads of Conviction
-        { "Neck",     278546, "Hyjal Summit: Sylvestris Dusksong" },   -- Shockseed Amulet
         { "Neck",      18404, "Quest: For All To See / Celebrating Good Times (Head of Onyxia)" },   -- Onyxia Tooth Pendant
         { "Finger",   278395, "Hyjal Summit: Nythus the Dreambound" },   -- Band of the Bound Wyrm
         { "Wand",     278667, "Barrow Deeps: Well of Sorrow" },   -- Sorrow's Reflection
@@ -839,7 +864,7 @@ local guides = {
         { "Shoulder", 280956, "Hyjal Summit: Kathris the Haunted (tier token)" },   -- Spiritcaller Spaulders
         { "Back",     278539, "Hyjal Summit: Time-Lost Battalion" },   -- Astral Veil
         { "Chest",    280955, "Hyjal Summit: The Wild King (tier token)" },   -- Spiritcaller Armor
-        { "Wrist",    278499, "Hyjal Summit: Sylvestris Dusksong" },   -- Kindred Bands
+        { "Wrist",    278948, "Barrow Deeps: Umbrinoth" },   -- Destructive Bindings
         { "Hands",    280952, "Barrow Deeps: Ravus and Darlissa (tier token)" },   -- Spiritcaller Grips
         { "Waist",    278308, "Hyjal Summit: Anara Chillwind" },   -- Moonsplitter Cord
         { "Legs",     280954, "Barrow Deeps: Sonya Darkhallow (tier token)" },   -- Spiritcaller Leggings
@@ -851,6 +876,7 @@ local guides = {
         { "Two Hand", 278217, "Hyjal Summit: Ancient of Decay" },   -- Wyr'raendor, the Rotcleaver
         { "Relic",    272432, "Pix Xizzix (Booty Bay): 50 Tarnished Undermine Real" },   -- Totem of the Maelstrom
     }, alts = {   -- Icy Veins raid list, then its other options
+        { "Wrist",    278499, "Hyjal Summit: Sylvestris Dusksong" },   -- Kindred Bands
         { "Finger",   278311, "Hyjal Summit: Anara Chillwind" },   -- Ring of Last Light
         { "Trinket",  278304, "Hyjal Summit: Anara Chillwind" },   -- Prism of Duality
         { "Two Hand", 272858, "PvP: Alliance Rank 14" },   -- Premier Grand Marshal's Demolisher
@@ -930,22 +956,22 @@ local guides = {
         { "Trinket",   19288, "Darkmoon Faire: 1,200 tickets" },   -- Darkmoon Card: Blue Dragon
     } },
     { class = "MAGE", spec = "Arcane", url = SRC .. "arcane-mage/", items = {
+        { "Head",     280455, "Onyxia's Lair: Onyxia (tier token)" },   -- Manaflare Crown
         { "Neck",     278495, "Hyjal Summit: The Wild King" },   -- King's Covenant
         { "Shoulder", 280454, "Hyjal Summit: Kathris the Haunted (tier token)" },   -- Manaflare Mantle
         { "Back",     278270, "Hyjal Summit: Ancient of Decay" },   -- Decayer's Drape
-        { "Waist",     18405, "Crafted: Tailoring" },   -- Belt of the Archmage
-        { "Feet",     280452, "Hyjal Summit: Tracker Stillwind (tier token)" },   -- Manaflare Boots
-        { "Head",     280455, "Onyxia's Lair: Onyxia (tier token)" },   -- Manaflare Crown
-        { "Two Hand", 278229, "Hyjal Summit: Kathris the Haunted" },   -- Soulrip Staff
-        { "Wand",     278226, "Hyjal Summit: Old Gloomlurker" },   -- Wand of Forgotten Wails
         { "Chest",    280450, "Hyjal Summit: The Wild King (tier token)" },   -- Manaflare Robes
         { "Wrist",    280208, "Hyjal Summit: The Wild King" },   -- Bracers of the Unmade King
         { "Hands",    280451, "Barrow Deeps: Ravus and Darlissa (tier token)" },   -- Manaflare Gloves
+        { "Waist",     18405, "Crafted: Tailoring" },   -- Belt of the Archmage
         { "Legs",     278520, "Hyjal Summit: Time-Lost Battalion" },   -- Moonscribe Trousers
+        { "Feet",     280452, "Hyjal Summit: Tracker Stillwind (tier token)" },   -- Manaflare Boots
         { "Finger",   272406, "Pix Xizzix (Booty Bay): 75 Tarnished Undermine Real" },   -- Channeler's Ring
         { "Finger",   278981, "Barrow Deeps: Sonya Darkhallow" },   -- Signet of Darkhallow
         { "Trinket",  272438, "Pix Xizzix (Booty Bay): 125 Tarnished Undermine Real" },   -- Weakness Analyzer
         { "Trinket",  278304, "Hyjal Summit: Anara Chillwind" },   -- Prism of Duality
+        { "Two Hand", 278229, "Hyjal Summit: Kathris the Haunted" },   -- Soulrip Staff
+        { "Wand",     278226, "Hyjal Summit: Old Gloomlurker" },   -- Wand of Forgotten Wails
     }, alts = {   -- Icy Veins raid list, then its other options
         { "Finger",   278395, "Hyjal Summit: Nythus the Dreambound" },   -- Band of the Bound Wyrm
         { "Head",     278280, "Hyjal Summit: Sylvestris Dusksong" },   -- Tempestwing Circlet
@@ -973,25 +999,24 @@ local guides = {
         { "Wand",      13938, "Scholomance: Darkmaster Gandling" },   -- Bonecreeper Stylus
     } },
     { class = "MAGE", spec = "Fire", url = SRC .. "fire-mage/", items = {
+        { "Head",     280455, "Onyxia's Lair: Onyxia (tier token)" },   -- Manaflare Crown
         { "Neck",     278495, "Hyjal Summit: The Wild King" },   -- King's Covenant
         { "Shoulder", 280454, "Hyjal Summit: Kathris the Haunted (tier token)" },   -- Manaflare Mantle
         { "Back",     278270, "Hyjal Summit: Ancient of Decay" },   -- Decayer's Drape
-        { "Waist",     18405, "Crafted: Tailoring" },   -- Belt of the Archmage
-        { "Feet",     280452, "Hyjal Summit: Tracker Stillwind (tier token)" },   -- Manaflare Boots
-        { "Head",     280455, "Onyxia's Lair: Onyxia (tier token)" },   -- Manaflare Crown
-        { "Two Hand", 278229, "Hyjal Summit: Kathris the Haunted" },   -- Soulrip Staff
-        { "Wand",     278226, "Hyjal Summit: Old Gloomlurker" },   -- Wand of Forgotten Wails
         { "Chest",    280450, "Hyjal Summit: The Wild King (tier token)" },   -- Manaflare Robes
         { "Wrist",    279047, "Onyxia's Lair: Onyxia" },   -- Black Court Bindings
         { "Hands",    278971, "Barrow Deeps: Del'lynar Songwood" },   -- Gloves of Distant Self
-        { "Legs",     280453, "Barrow Deeps: Sonya Darkhallow (tier token)" },   -- Manaflare Pants
+        { "Waist",     18405, "Crafted: Tailoring" },   -- Belt of the Archmage
+        { "Legs",     278520, "Hyjal Summit: Time-Lost Battalion" },   -- Moonscribe Trousers
+        { "Feet",     280452, "Hyjal Summit: Tracker Stillwind (tier token)" },   -- Manaflare Boots
         { "Finger",   278981, "Barrow Deeps: Sonya Darkhallow" },   -- Signet of Darkhallow
         { "Finger",   278395, "Hyjal Summit: Nythus the Dreambound" },   -- Band of the Bound Wyrm
         { "Trinket",  278304, "Hyjal Summit: Anara Chillwind" },   -- Prism of Duality
         { "Trinket",  272438, "Pix Xizzix (Booty Bay): 125 Tarnished Undermine Real" },   -- Weakness Analyzer
+        { "Two Hand", 278229, "Hyjal Summit: Kathris the Haunted" },   -- Soulrip Staff
+        { "Wand",     278226, "Hyjal Summit: Old Gloomlurker" },   -- Wand of Forgotten Wails
     }, alts = {   -- Icy Veins raid list, then its other options
         { "Hands",    280451, "Barrow Deeps: Ravus and Darlissa (tier token)" },   -- Manaflare Gloves
-        { "Legs",     278520, "Hyjal Summit: Time-Lost Battalion" },   -- Moonscribe Trousers
         { "Finger",   275982, "The Watchers (Exalted)" },   -- Warden's Signet of Brilliance
         { "Head",     278280, "Hyjal Summit: Sylvestris Dusksong" },   -- Tempestwing Circlet
         { "Head",     278615, "Barrow Deeps: Chillhowl" },   -- Crown of the Hollow Queen
@@ -1007,6 +1032,7 @@ local guides = {
         { "Hands",     13253, "Lower Blackrock Spire: Quartermaster Zigris" },   -- Hands of Power
         { "Waist",    278428, "Hyjal Summit: Gharalis the Abyssal" },   -- Cincture of Possession
         { "Waist",    278659, "Barrow Deeps: Khalith the Dreadspinner" },   -- Webwoven Sash
+        { "Legs",     280453, "Barrow Deeps: Sonya Darkhallow (tier token)" },   -- Manaflare Pants
         { "Legs",     278934, "Barrow Deeps: Khalith the Dreadspinner" },   -- Dreadspun Legwraps
         { "Feet",     278254, "Hyjal Summit: Time-Lost Battalion" },   -- Footwraps of the Fallen Watch
         { "Feet",     278455, "Hyjal Summit: Council of Thorns" },   -- Footwraps of Serenity
@@ -1017,23 +1043,27 @@ local guides = {
         { "Wand",      13938, "Scholomance: Darkmaster Gandling" },   -- Bonecreeper Stylus
     } },
     { class = "MAGE", spec = "Frost", url = SRC .. "frost-mage/", items = {
-        { "Neck",     278495, "Hyjal Summit: The Wild King" },   -- King's Covenant
-        { "Shoulder", 280454, "Hyjal Summit: Kathris the Haunted (tier token)" },   -- Manaflare Mantle
-        { "Back",     278270, "Hyjal Summit: Ancient of Decay" },   -- Decayer's Drape
-        { "Waist",     18405, "Crafted: Tailoring" },   -- Belt of the Archmage
-        { "Feet",     280452, "Hyjal Summit: Tracker Stillwind (tier token)" },   -- Manaflare Boots
         { "Head",     280455, "Onyxia's Lair: Onyxia (tier token)" },   -- Manaflare Crown
-        { "Two Hand", 278229, "Hyjal Summit: Kathris the Haunted" },   -- Soulrip Staff
-        { "Wand",     278226, "Hyjal Summit: Old Gloomlurker" },   -- Wand of Forgotten Wails
+        { "Neck",     278546, "Hyjal Summit: Sylvestris Dusksong" },   -- Shockseed Amulet
+        { "Shoulder", 280454, "Hyjal Summit: Kathris the Haunted (tier token)" },   -- Manaflare Mantle
+        { "Back",     280205, "Hyjal Summit: The Wild King" },   -- Cloak of Wild Majesty
         { "Chest",     14152, "Crafted: Tailoring" },   -- Robe of the Archmage
         { "Wrist",    280208, "Hyjal Summit: The Wild King" },   -- Bracers of the Unmade King
         { "Hands",    280451, "Barrow Deeps: Ravus and Darlissa (tier token)" },   -- Manaflare Gloves
+        { "Waist",     18405, "Crafted: Tailoring" },   -- Belt of the Archmage
         { "Legs",     280453, "Barrow Deeps: Sonya Darkhallow (tier token)" },   -- Manaflare Pants
+        { "Feet",     280452, "Hyjal Summit: Tracker Stillwind (tier token)" },   -- Manaflare Boots
         { "Finger",   278981, "Barrow Deeps: Sonya Darkhallow" },   -- Signet of Darkhallow
-        { "Finger",   278395, "Hyjal Summit: Nythus the Dreambound" },   -- Band of the Bound Wyrm
+        { "Finger",   275982, "The Watchers (Exalted)" },   -- Warden's Signet of Brilliance
         { "Trinket",  278304, "Hyjal Summit: Anara Chillwind" },   -- Prism of Duality
         { "Trinket",  272438, "Pix Xizzix (Booty Bay): 125 Tarnished Undermine Real" },   -- Weakness Analyzer
+        { "Two Hand", 228166, "Onyxia's Lair: Onyxia" },   -- Key to the Kingdom
+        { "Wand",     278226, "Hyjal Summit: Old Gloomlurker" },   -- Wand of Forgotten Wails
     }, alts = {   -- Icy Veins raid list, then its other options
+        { "Neck",     278495, "Hyjal Summit: The Wild King" },   -- King's Covenant
+        { "Back",     278270, "Hyjal Summit: Ancient of Decay" },   -- Decayer's Drape
+        { "Finger",   278395, "Hyjal Summit: Nythus the Dreambound" },   -- Band of the Bound Wyrm
+        { "Two Hand", 278229, "Hyjal Summit: Kathris the Haunted" },   -- Soulrip Staff
         { "Wand",      13938, "Scholomance: Darkmaster Gandling" },   -- Bonecreeper Stylus
         { "Head",     278615, "Barrow Deeps: Chillhowl" },   -- Crown of the Hollow Queen
         { "Head",      22267, "Upper Blackrock Spire: General Drakkisath" },   -- Spellweaver's Turban
@@ -1052,9 +1082,7 @@ local guides = {
         { "Legs",     278389, "Hyjal Summit: Tracker Stillwind" },   -- Wildweave Pants
         { "Legs",      22752, "Warsong Gulch: Silverwing Sentinels (Exalted)" },   -- Sentinel's Silk Leggings
         { "Feet",     275606, "Crafted: Tailoring" },   -- Venomspew Footpads
-        { "Neck",     278546, "Hyjal Summit: Sylvestris Dusksong" },   -- Shockseed Amulet
         { "Neck",      19426, "Darkmoon Faire: 1,200 tickets" },   -- Orb of the Darkmoon
-        { "Finger",   275982, "The Watchers (Exalted)" },   -- Warden's Signet of Brilliance
         { "Finger",    12543, "Quest: The Princess's Surprise (Blackrock Depths)" },   -- Songstone of Ironforge
         { "Trinket",   12930, "Upper Blackrock Spire: Jed Runewatcher" },   -- Briarwood Reed
         { "Trinket",  249469, "Crafted: Enchanting" },   -- Frozen Heart of the Mountain
@@ -1229,12 +1257,12 @@ local guides = {
         { "Shoulder", 278660, "Barrow Deeps: Khalith the Dreadspinner" },   -- Twin Fang Mantle
         { "Back",     278412, "Hyjal Summit: Tracker Stillwind" },   -- Cloak of the Unerring
         { "Chest",    278509, "Hyjal Summit: Bandalar" },   -- Vest of the Lightless Sky
-        { "Wrist",    278977, "Barrow Deeps: Sonya Darkhallow" },   -- Nightwarden Bindings
+        { "Wrist",    278948, "Barrow Deeps: Umbrinoth" },   -- Destructive Bindings
         { "Hands",    280209, "Hyjal Summit: The Wild King" },   -- Gloves of Stolen Divinity
         { "Waist",    278308, "Hyjal Summit: Anara Chillwind" },   -- Moonsplitter Cord
         { "Legs",     278294, "Hyjal Summit: Sylvestris Dusksong" },   -- Dusksong Dungarees
         { "Feet",     278930, "Barrow Deeps: Well of Sorrow" },   -- Stillwater Striders
-        { "Finger",   278311, "Hyjal Summit: Anara Chillwind" },   -- Ring of Last Light
+        { "Finger",   280212, "Hyjal Summit: The Wild King" },   -- Band of Fallen Ambition
         { "Finger",   278945, "Barrow Deeps: Del'lynar Songwood" },   -- The Uncertain Circle
         { "Trinket",   13965, "Quest: For The Horde! / General Drakkisath's Demise (Blackrock Spire)" },   -- Blackhand's Breadth
         { "Trinket",  280065, "Blackmaw Hold: Blackmaw Behemoth" },   -- Behemoth Bones
@@ -1243,7 +1271,7 @@ local guides = {
     }, alts = {   -- Icy Veins raid list, then its other options
         { "Hands",    279503, "Barrow Deeps: Sonya Darkhallow" },   -- Talons of the Iron Raven
         { "Shoulder", 272105, "Darkspear Raiders (Exalted)" },   -- Darkspear Pauldrons
-        { "Finger",   280212, "Hyjal Summit: The Wild King" },   -- Band of Fallen Ambition
+        { "Wrist",    278977, "Barrow Deeps: Sonya Darkhallow" },   -- Nightwarden Bindings
         { "Relic",    220606, "Crafted: Enchanting" },   -- Idol of the Dream
         { "Two Hand", 278228, "Hyjal Summit: Gharalis the Abyssal" },   -- Halberd of Regret
         { "Two Hand", 280206, "Hyjal Summit: Gharalis the Abyssal" },   -- Abysswalker Greathammer
@@ -1255,13 +1283,13 @@ local guides = {
     { class = "DRUID", spec = "Feral Tank", url = SRC .. "feral-tank-druid/", items = {
         { "Head",     278488, "Hyjal Summit: The Wild King" },   -- Thaloruun, Crown of the Wild King
         { "Neck",     278323, "Hyjal Summit: Elder Minderel" },   -- Great Bear's Mark
-        { "Shoulder", 280987, "Hyjal Summit: Kathris the Haunted (tier token)" },   -- Grovekeeper Spaulders
+        { "Shoulder", 278987, "Barrow Deeps: Umbrinoth" },   -- Doomwarden Spaulders
         { "Back",     278446, "Hyjal Summit: Council of Thorns" },   -- Cloak of the Verdant Conclave
         { "Chest",    280988, "Hyjal Summit: The Wild King (tier token)" },   -- Grovekeeper Armor
         { "Wrist",    278300, "Hyjal Summit: Anara Chillwind" },   -- Astral Bindings
         { "Hands",    280991, "Barrow Deeps: Ravus and Darlissa (tier token)" },   -- Grovekeeper Gauntlets
         { "Waist",    278497, "Hyjal Summit: Ancient of Decay" },   -- Cord of Ancient Burden
-        { "Legs",     278958, "Barrow Deeps: Elder Tangleclaw" },   -- Greatbear Legguards
+        { "Legs",     280989, "Barrow Deeps: Sonya Darkhallow (tier token)" },   -- Grovekeeper Legguards
         { "Feet",     280990, "Hyjal Summit: Tracker Stillwind (tier token)" },   -- Grovekeeper Treads
         { "Finger",   279518, "Hyjal Summit: trash" },   -- Nordrassil's Ward
         { "Finger",   278506, "Hyjal Summit: Council of Thorns" },   -- Ring of Root and Star
@@ -1284,6 +1312,7 @@ local guides = {
         { "Two Hand", 280206, "Hyjal Summit: Gharalis the Abyssal" },   -- Abysswalker Greathammer
         { "Head",     278237, "Hyjal Summit: Ancient of Decay" },   -- Mask of Festering Madness
         { "Head",     280986, "Onyxia's Lair: Onyxia (tier token)" },   -- Grovekeeper Headdress
+        { "Shoulder", 280987, "Hyjal Summit: Kathris the Haunted (tier token)" },   -- Grovekeeper Spaulders
         { "Back",      18204, "Barrow Deeps: Chillhowl" },   -- Eskhandar's Pelt
     } },
     { class = "DRUID", spec = "Restoration", url = SRC .. "restoration-druid/", items = {
@@ -1381,7 +1410,7 @@ if #guides > 0 then
         label    = "Phase 1",
         subtitle = "Barrow Deeps, Hyjal Summit, Onyxia's Lair",
         source   = SRC,
-        checked  = "2026-12-17",
+        checked  = "2026-12-29",
         guides   = guides,
     })
 end
