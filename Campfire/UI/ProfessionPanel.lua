@@ -557,6 +557,7 @@ function ns.InitProfessionPanel()
   pcall(ev.RegisterUnitEvent, ev, "UNIT_SPELLCAST_START", "player")
   pcall(ev.RegisterUnitEvent, ev, "UNIT_SPELLCAST_INTERRUPTED", "player")
   ev:SetScript("OnEvent", function(_, event, _, _, spellID)
+    if spellID ~= nil and issecretvalue and issecretvalue(spellID) then return end   -- hidden in dungeons
     if event == "UNIT_SPELLCAST_START" then
       if p and p:IsShown() and spellID then
         local name = (C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(spellID)) or (GetSpellInfo and GetSpellInfo(spellID))

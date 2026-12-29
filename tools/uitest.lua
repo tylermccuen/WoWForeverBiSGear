@@ -989,6 +989,19 @@ check("under 60: Leveling tab first, time to 60, Raid Check and Bosses wait", fu
   for i = 1, 30 do ns.LevelingTick(10) end
   local pace3 = ns.LevelingPace()
   if pace3 < 1.6 or pace3 > 2.4 then error("bulk turn-in pace " .. pace3) end
+  -- in a dungeon the game hands back "secret" values that can't be compared: the tick copes
+  local SECRET = setmetatable({}, { __eq = function() error("attempt to compare a secret boolean value") end,
+    __lt = function() error("attempt to compare a secret value") end, __le = function() error("attempt to compare a secret value") end })
+  local sIs, sRest = issecretvalue, IsResting
+  issecretvalue = function(v) return v == nil and false or rawequal(v, SECRET) end
+  UnitIsAFK = function() return SECRET end
+  IsResting = function() return SECRET end
+  local okTick, errTick = pcall(ns.LevelingTick, 10)
+  local guarded = ns.PlainValue(SECRET) == nil and ns.PlainValue(5) == 5
+  issecretvalue, IsResting = sIs, sRest
+  if not guarded then error("secret values aren't treated as unknown") end
+  UnitIsAFK = function() return false end
+  if not okTick then error("tick failed on secret values: " .. tostring(errTick)) end
   -- time spent AFK doesn't count
   UnitIsAFK = function() return true end
   local before = ns.char.leveling.levelSec[35] or 0

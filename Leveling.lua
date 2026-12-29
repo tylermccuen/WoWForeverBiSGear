@@ -37,9 +37,18 @@ local WINDOW = 4 * 3600      -- your pace is from your last 4 hours of leveling
 local MIN_SEC = 900          -- 15 minutes of leveling before we trust your pace
 local KEEP = 80              -- checkpoints kept
 
+-- In dungeons and raids the game can hand addons "secret" values: they can
+-- be passed around but not compared, added or turned into text. Treat one
+-- as unknown instead of touching it.
+local function plain(v)
+    if v ~= nil and type(issecretvalue) == "function" and issecretvalue(v) then return nil end
+    return v
+end
+ns.PlainValue = plain
+
 function ns.PlayerLevel()
     local f = UnitLevel
-    local l = type(f) == "function" and f("player") or nil
+    local l = type(f) == "function" and plain(f("player")) or nil
     if type(l) ~= "number" or l < 1 then return ns.MAX_LEVEL end
     return l
 end
@@ -51,6 +60,7 @@ end
 local function num(f, ...)
     if type(f) ~= "function" then return nil end
     local ok, v = pcall(f, ...)
+    v = plain(v)
     if ok and type(v) == "number" and v == v then return v end
     return nil
 end
@@ -96,7 +106,7 @@ end
 local BUSY_FRAMES = { "TradeSkillFrame", "ProfessionsFrame", "CraftFrame", "AuctionHouseFrame", "AuctionFrame",
     "MailFrame", "BankFrame" }
 local function busyInTown()
-    if type(IsResting) == "function" and IsResting() == true then return true end
+    if type(IsResting) == "function" and plain(IsResting()) == true then return true end
     for _, name in ipairs(BUSY_FRAMES) do
         local f = _G[name]
         if type(f) == "table" and f.IsShown and f:IsShown() == true then return true end
@@ -110,7 +120,7 @@ function ns.LevelingTick(sec)
     if not s then return end
     local lvl = ns.PlayerLevel()
     if lvl >= ns.MAX_LEVEL then return end
-    local afk = type(UnitIsAFK) == "function" and UnitIsAFK("player")
+    local afk = type(UnitIsAFK) == "function" and plain(UnitIsAFK("player"))
     if afk == true or afk == 1 then return end
     sec = sec or TICK
     s.levelSec[lvl] = (s.levelSec[lvl] or 0) + sec
@@ -750,8 +760,8 @@ end
 -- Your characters: how fast each one leveled (account-wide)
 ----------------------------------------------------------------------
 local function charKey()
-    local name = type(UnitName) == "function" and UnitName("player") or nil
-    local realm = type(GetRealmName) == "function" and GetRealmName() or nil
+    local name = type(UnitName) == "function" and plain(UnitName("player")) or nil
+    local realm = type(GetRealmName) == "function" and plain(GetRealmName()) or nil
     if type(name) ~= "string" then return nil end
     return name .. "-" .. (type(realm) == "string" and realm or "?"), name
 end
@@ -771,7 +781,8 @@ local function myEntry()
     if type(e) ~= "table" then e = { reached = {} }; h[key] = e end
     if type(e.reached) ~= "table" then e.reached = {} end
     e.name = name
-    local _, class = type(UnitClass) == "function" and UnitClass("player")
+    local class
+    if type(UnitClass) == "function" then local _, c = UnitClass("player"); class = plain(c) end
     if type(class) == "string" then e.class = class end
     e.level = ns.PlayerLevel()
     local s = store()
@@ -828,7 +839,9 @@ ns.On("PLAYER_ENTERING_WORLD", function(_, isLogin, isReload)
         if s then s.stretch = nil end   -- a login or loading screen starts a new stretch
     end
     if not ns.levelTicker and C_Timer and C_Timer.NewTicker then
-        ns.levelTicker = C_Timer.NewTicker(TICK, function() ns.LevelingTick(TICK) end)
+        -- if the game ever refuses a value here, skip that tick quietly rather
+        -- than raising the same error every 10 seconds
+        ns.levelTicker = C_Timer.NewTicker(TICK, function() pcall(ns.LevelingTick, TICK) end)
     end
 end)
 

@@ -167,6 +167,8 @@ do
     return false
   end
   f:SetScript("OnEvent", function(_, event, _, _, spellID)
+    -- in dungeons the game can hide spell IDs from addons; crafting never happens there anyway
+    if spellID ~= nil and issecretvalue and issecretvalue(spellID) then return end
     if not (ns.db and spellID and GetTime) then return end
     local now = GetTime()
     if event == "UNIT_SPELLCAST_START" then started[spellID] = now return end
