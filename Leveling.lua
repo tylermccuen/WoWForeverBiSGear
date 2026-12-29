@@ -370,6 +370,20 @@ local function build(pane)
     v.side:SetJustifyH("RIGHT")
     v.days = font(v, "GameFontHighlightSmall", GREY)
     v.days:SetPoint("TOPLEFT", v.big, "BOTTOMLEFT", 0, -4)
+    -- keep a small tracker at the side of the screen
+    v.trackBtn = CreateFrame("Button", nil, v, "UIPanelButtonTemplate")
+    v.trackBtn:SetSize(130, 20)
+    v.trackBtn:SetScript("OnClick", function()
+        ns.SetLevelTracker(not (ns.db.levelTracker and ns.db.levelTracker.shown == true))
+    end)
+    v.trackBtn:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+        GameTooltip:AddLine("Level tracker")
+        GameTooltip:AddLine("A small panel with your XP bar, time to your next level and to 60, your pace and kills to level. It stays on screen with this window closed. Drag it where you like; click its header to fold it.", 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    v.trackBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    if ns.Style and ns.Style.Button then ns.Style.Button(v.trackBtn) end
 
     -- this level's XP bar (rested shown in blue, like the game's) and 1 to 60
     v.levelBar = bar(v, 18)
@@ -539,9 +553,15 @@ function ns.ShowLevelingPage(pane)
 
     -- headline
     v.big:SetText(ns.FormatPlayTime(to60))
-    v.bigSub:SetText("of leveling to 60 (estimate)")
+    v.bigSub:SetText(small and "to level 60" or "of leveling to 60 (estimate)")
     v.side:SetText("Level " .. lvl .. "\n" .. math.floor(ns.LevelingProgress() * 100) .. "% of the way")
     v.side:SetShown(not small)   -- the bars below say the same, and it would sit on the headline
+    local trackOn = ns.db.levelTracker and ns.db.levelTracker.shown == true
+    v.trackBtn:SetText(small and (trackOn and "Hide tracker" or "Tracker") or (trackOn and "Hide tracker" or "Tracker on screen"))
+    v.trackBtn:SetWidth(small and 90 or 130)
+    v.trackBtn:ClearAllPoints()
+    if small then v.trackBtn:SetPoint("TOPRIGHT", v, "TOPRIGHT", 0, -2)
+    else v.trackBtn:SetPoint("TOPRIGHT", v.side, "TOPLEFT", -12, 0) end
     v.days:SetText("About " .. math.max(1, math.ceil(to60 / 7200)) .. " sessions of 2 hours"
         .. (measured == true and ", at your pace." or measured and ", at the pace of your recent levels." or ", at a typical pace."))
 

@@ -2691,6 +2691,8 @@ function ns.ApplyWindowMode()
     local changed = frame.miniOn ~= nil
     frame.narrowOn, frame.miniOn = narrow, mini
     for _, w in ipairs(frame.wideOnly or {}) do w:SetShown(not narrow) end
+    -- the gear tab's View button: only the gear tab shows it, and never when narrow
+    if narrow and viewButton then viewButton:Hide() end
     -- mini: no phase button (the Phase menu is in the full window), smaller pickers,
     -- a short title on the left, no footer buttons, icon tabs
     phaseButton:SetShown(not mini)

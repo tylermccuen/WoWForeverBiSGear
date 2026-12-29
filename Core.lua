@@ -175,6 +175,13 @@ SlashCmdList["FOREVERBIS"] = function(msg)
         local th = ns.Theme()
         ns.Print("Theme: " .. (nextMode == "auto" and ("seasons (now " .. (th and th.name or "none") .. ")") or (th and th.name or "off")))
         if ns.RefreshBrowser then ns.RefreshBrowser() end
+    elseif cmd == "tracker" then
+        -- the level tracker at the side of the screen (under 60)
+        if ns.SetLevelTracker then
+            local on = not (ns.db.levelTracker and ns.db.levelTracker.shown == true)
+            ns.SetLevelTracker(on)
+            ns.Print("Level tracker " .. (on and "on" or "off") .. ((on and ns.IsLeveling and not ns.IsLeveling()) and " (it shows on characters under 60)" or "") .. ".")
+        end
     elseif cmd == "santa" then
         -- send Santa across the footer now (holiday theme on, window open)
         if ns.SantaFlyBy then ns.SantaFlyBy() end

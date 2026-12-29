@@ -29,6 +29,7 @@ Data\Quests.lua
 # Data\Phase3.lua
 Items.lua
 Leveling.lua
+LevelTracker.lua
 LinkPopup.lua
 Tooltip.lua
 Browser.lua

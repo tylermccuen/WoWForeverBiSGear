@@ -3,6 +3,8 @@ local _, ns = ...
 -- Made by tools/gen_patchnotes.py from CHANGELOG.md. Don't edit by hand.
 ns.PatchNotes = {
     { version = [=[1.14.0]=], notes = {
+        [=[**Level tracker:** a small panel you can keep at the side of your screen while you level, with the big window closed: your XP bar (rested in blue), the time to your next level and the clock time you'd get there, the time to 60, your XP per hour and kills to level. Click its header to fold it down to the bar, drag it where you like, and right-click the header to lock it, open the Leveling tab or hide it. Turn it on with "Tracker on screen" on the Leveling tab or `/bis tracker`; it remembers where you put it and goes away at 60.]=],
+        [=[**Fixed:** shrinking the window to the mini size while on the Leveling tab left an empty "View" button floating beside it.]=],
         [=[**Seasonal themes:** the window now dresses for the time of year and switches on its own. Christmas stays from the day before Thanksgiving to Jan 2; then winter (snowflakes, a snowy forest with a snowman and a fox, a snowy owl now and then) until Mar 19, spring (blossoms, a flower meadow with a bunny, butterflies) until Jun 20, summer (bunting, a beach with palms and a sandcastle, seagulls) until Sep 21, and fall (autumn leaves, pumpkins and hay bales, geese flying south) until Christmas. Each season has its own 1st, 2nd and 3rd place icons and its own falling bits when you finish a slot. The button next to View turns themes off and on; Settings can keep one season on all year, and `/bis holiday` steps through them.]=],
     } },
     { version = [=[1.13.2]=], notes = {

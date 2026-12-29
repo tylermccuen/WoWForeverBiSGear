@@ -62,7 +62,7 @@ CreateAtlasMarkup = function() return "" end
 
 local ns = {}
 local events = {}
-local files = {"Core.lua","Style.lua","Data/Phases.lua","Data/DataInfo.lua","Data/Phase1Options.lua","Data/Phase1.lua","Data/Phase2.lua","Data/Crafting.lua","Data/DropRates.lua","Data/Bosses.lua","Data/Pets.lua","Data/BossTips.lua","Data/PlayerNotes.lua","Data/PatchNotes.lua","Data/Quests.lua","Items.lua","Leveling.lua","LinkPopup.lua","Tooltip.lua","Browser.lua","Raid.lua","Boss.lua","Quests.lua","Minimap.lua","Options.lua"}
+local files = {"Core.lua","Style.lua","Data/Phases.lua","Data/DataInfo.lua","Data/Phase1Options.lua","Data/Phase1.lua","Data/Phase2.lua","Data/Crafting.lua","Data/DropRates.lua","Data/Bosses.lua","Data/Pets.lua","Data/BossTips.lua","Data/PlayerNotes.lua","Data/PatchNotes.lua","Data/Quests.lua","Items.lua","Leveling.lua","LevelTracker.lua","LinkPopup.lua","Tooltip.lua","Browser.lua","Raid.lua","Boss.lua","Quests.lua","Minimap.lua","Options.lua"}
 for _,f in ipairs(files) do assert(loadfile(f))("ForeverBestInSlot", ns) end
 local function fire(ev, ...)
   for _, f in ipairs(ALLFRAMES) do
@@ -1045,6 +1045,23 @@ check("under 60: Leveling tab first, time to 60, Raid Check and Bosses wait", fu
   -- another tab hides the dashboard
   ns.char.listMode = "about"; ns.RefreshBrowser()
   if v:IsShown() then error("dashboard left on the About page") end
+  -- the level tracker at the side of the screen
+  ns.SetLevelTracker(true)
+  local tr = _G.ForeverBiSLevelTracker
+  if not (tr and tr:IsShown()) then error("level tracker didn't show") end
+  if not tr.title:GetText():find("Level 35", 1, true) then error("tracker title " .. tostring(tr.title:GetText())) end
+  local full = tr.lines:GetText()
+  if not (full:find("Next level", 1, true) and full:find("Level 60", 1, true) and full:find("Kills to level", 1, true)) then error("tracker lines: " .. full) end
+  tr.head.__scripts.OnClick(tr.head, "LeftButton")   -- fold
+  local folded = tr.lines:GetText()
+  if folded:find("Level 60", 1, true) or not folded:find("Next level", 1, true) then error("folded tracker: " .. folded) end
+  tr.head.__scripts.OnClick(tr.head, "LeftButton")   -- unfold
+  if not ns.db.levelTracker.shown then error("tracker setting not saved") end
+  ns.char.listMode = "leveling"; ns.RefreshBrowser()
+  if v.trackBtn:GetText() ~= "Hide tracker" then error("leveling tab button: " .. tostring(v.trackBtn:GetText())) end
+  v.trackBtn.__scripts.OnClick(v.trackBtn)
+  if tr:IsShown() or ns.db.levelTracker.shown then error("button didn't hide the tracker") end
+  ns.SetLevelTracker(true)
   -- Raid Check sends you to Leveling under 60
   ns.ToggleRaidCheck()
   if ns.char.listMode ~= "leveling" then error("raid check opened under 60") end
@@ -1053,6 +1070,9 @@ check("under 60: Leveling tab first, time to 60, Raid Check and Bosses wait", fu
   ns.RefreshBrowser()
   if ns.char.listMode ~= "ranked" or tab("Leveling"):IsShown() then error("still leveling at 60") end
   if tab("Raid Check").styleEnabled ~= true then error("Raid Check greyed at 60") end
+  ns.UpdateLevelTracker()
+  if _G.ForeverBiSLevelTracker:IsShown() then error("tracker still up at 60") end
+  ns.db.levelTracker = nil
   end)
   UnitLevel, UnitXP, UnitXPMax, UnitIsAFK, GetXPExhaustion = sL, sX, sM, sA, sR
   if not ok then error(err, 0) end
