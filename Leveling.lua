@@ -537,7 +537,9 @@ function ns.HideLevelingBar(pane)
 end
 
 function ns.ShowLevelingPage(pane)
-    local w = math.max(280, (pane:GetWidth() or 640) - 60)
+    -- measured from the window: the page's own width lags behind while resizing
+    local win = _G.ForeverBiSFrame
+    local w = math.max(280, (win and win:GetWidth() or 640) - 60)
     local small = w < 560 or (ns.IsMiniWindow and ns.IsMiniWindow() == true)   -- two cards a row, cards stacked
     pane.child:SetWidth(w)
     pane.text:SetWidth(w)
@@ -591,7 +593,7 @@ function ns.ShowLevelingPage(pane)
     if lvl + 1 < 60 then table.insert(list, { 60, "Level 60", "Interface\\Icons\\INV_Crown_01" }) end
     local n = #list
     local gap = 8
-    local cols = small and math.min(2, n) or n
+    local cols = (small and n > 3) and 2 or n
     local cw = (w - gap * (cols - 1)) / cols
     local cardRows = math.ceil(n / cols)
     for i, c in ipairs(v.cards) do
@@ -602,6 +604,9 @@ function ns.ShowLevelingPage(pane)
             c:SetPoint("TOPLEFT", v.totalLabel, "BOTTOMLEFT", col * (cw + gap), -14 - rowN * (66 + gap))
             c:SetWidth(cw)
             c.icon:SetTexture(m[3])
+            c.icon:SetShown(cw >= 130)   -- narrow cards: the text gets the room
+            c.title:ClearAllPoints()
+            if cw >= 130 then c.title:SetPoint("TOPLEFT", c.icon, "TOPRIGHT", 8, 0) else c.title:SetPoint("TOPLEFT", 8, -8) end
             c.title:SetText(m[2])
             local t = ns.LevelingTimeTo(m[1], pace)
             c.value:SetText(ns.FormatPlayTime(t))
@@ -657,7 +662,7 @@ function ns.ShowLevelingPage(pane)
         end
     else
         row(1, "Estimate uses", "a typical pace")
-        v.pace.vs:SetText("(learning yours: " .. ns.FormatPlayTime(sec) .. " of 15m)")
+        v.pace.vs:SetText(half < 380 and "(learning yours)" or ("(learning yours: " .. ns.FormatPlayTime(sec) .. " of 15m)"))
         v.pace.vs:SetTextColor(GREY[1], GREY[2], GREY[3])
         v.pace.note:SetText("Only time spent earning XP counts. Assumes XP/h rises as you level.")
     end

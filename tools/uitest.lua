@@ -1459,3 +1459,25 @@ check("gear tab: Top 3 cards", function()
   ns.RefreshBrowser()
   if _G.ForeverBiSFrame.podiumOn or visibleRows() == 0 then error("list view didn't come back") end
 end)
+
+check("resizing: pages follow the window, no column headers on them", function()
+  local f = _G.ForeverBiSFrame
+  if not f:IsShown() then ns.ToggleBrowser() end
+  local ow, oh = f:GetWidth(), f:GetHeight()
+  local pages = { { "about", f.previewPane }, { "tiers", f.tierPane }, { "bosses" }, { "raid" } }
+  for _, p in ipairs(pages) do
+    f:SetSize(1000, 540)
+    ns.char.listMode = p[1]; ns.RefreshBrowser()
+    for _, w in ipairs({ 960, 1300, 700, 1200 }) do
+      f:SetSize(w, 540)
+      for k, h in pairs(f.headers) do if h:IsShown() then error(p[1] .. ": header '" .. k .. "' shows at " .. w) end end
+      local got = p[2] and p[2].child:GetWidth()
+      if got and (got < w - 70 or got > w) then error(p[1] .. ": page is " .. got .. " wide in a " .. w .. " window") end
+    end
+  end
+  -- the Tier List comes back after a trip through the mini window
+  f:SetSize(1000, 540); ns.char.listMode = "tiers"; ns.RefreshBrowser()
+  f:SetSize(400, 400); if ns.char.listMode ~= "ranked" then error("Tier List shown in mini") end
+  f:SetSize(1000, 540); if ns.char.listMode ~= "tiers" then error("Tier List didn't come back") end
+  ns.char.listMode = "ranked"; f:SetSize(ow, oh); ns.RefreshBrowser()
+end)

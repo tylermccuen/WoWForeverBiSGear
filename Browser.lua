@@ -217,6 +217,11 @@ function ns.LayoutHeaders()
     if not frame or not frame.headers then return end
     local H = frame.headers
     local L = columnLayout(scrollChild:GetWidth())
+    -- the other tabs (Leveling, Tier List...) have no columns
+    if not frame.listScroll:IsShown() then
+        for _, h in pairs(H) do h:Hide() end
+        return
+    end
     local mode = frame.layoutMode or "ranked"
     local gear = mode == "bis" or mode == "realistic" or mode == "ranked"
     local crafting = mode == "consumables" or mode == "enchants"
@@ -1905,6 +1910,7 @@ function ns.RefreshBrowser()
     local pp = frame.previewPane
     if pp and pp.bossView and ns.char.listMode ~= "bosses" then pp.bossView:Hide(); pp.scroll:Show() end
     ns.HideLevelingBar(pp)
+    frame.relayout = nil
     if ns.char.listMode ~= "professions" and ns.Campfire and ns.Campfire.HideDocked then ns.Campfire.HideDocked() end
     -- under 60 the Leveling tab comes first (once), and Raid Check and Bosses
     -- wait for 60; at 60 the Leveling tab goes away
@@ -1942,7 +1948,8 @@ function ns.RefreshBrowser()
         frame.raidPane:Hide()
         for _, h in pairs(frame.headers or {}) do h:Hide() end
         setCount()
-        ns.ShowPreview(frame.previewPane, preview)
+        frame.relayout = function() ns.ShowPreview(frame.previewPane, preview) end   -- again on every resize
+        frame.relayout()
         frame.previewPane:Show()
         return
     end
@@ -1967,7 +1974,8 @@ function ns.RefreshBrowser()
         frame.raidPane:Hide()
         for _, h in pairs(frame.headers or {}) do h:Hide() end
         setCount()
-        ns.ShowLevelingPage(frame.previewPane)
+        frame.relayout = function() ns.ShowLevelingPage(frame.previewPane) end   -- again on every resize
+        frame.relayout()
         frame.previewPane:Show()
         return
     end
@@ -1983,7 +1991,12 @@ function ns.RefreshBrowser()
         return
     end
     -- Tier List tab: strongest specs by role, with the list's date (not in the mini window)
-    if ns.char.listMode == "tiers" and isMini() then ns.char.listMode = "ranked" end
+    -- shrinking to mini shows the Gear tab instead; growing again brings the list back
+    if ns.char.listMode == "tiers" and isMini() then ns.char.listMode = "ranked"; frame.tiersWaiting = true
+    elseif frame.tiersWaiting and not isMini() then
+        frame.tiersWaiting = nil
+        if ns.char.listMode == "ranked" then ns.char.listMode = "tiers" end
+    end
     if ns.char.listMode == "tiers" then
         ns.UpdateListTabs("tiers", guide)
         frame.listScroll:Hide()
@@ -1991,7 +2004,8 @@ function ns.RefreshBrowser()
         for _, h in pairs(frame.headers or {}) do h:Hide() end
         setCount()
         frame.previewPane:Hide()
-        ns.ShowTierPage(frame.tierPane, guide)
+        frame.relayout = function() ns.ShowTierPage(frame.tierPane, guide) end   -- again on every resize
+        frame.relayout()
         frame.tierPane:Show()
         return
     end
@@ -2002,7 +2016,8 @@ function ns.RefreshBrowser()
         frame.raidPane:Hide()
         for _, h in pairs(frame.headers or {}) do h:Hide() end
         setCount()
-        ns.ShowAboutPage(frame.previewPane)
+        frame.relayout = function() ns.ShowAboutPage(frame.previewPane) end   -- again on every resize
+        frame.relayout()
         frame.previewPane:Show()
         return
     end
@@ -2017,7 +2032,8 @@ function ns.RefreshBrowser()
         for _, h in pairs(frame.headers or {}) do h:Hide() end
         setCount()
         local _, mySpec = ns.GetActiveSpec()
-        ns.ShowPetPage(frame.previewPane, mySpec)
+        frame.relayout = function() ns.ShowPetPage(frame.previewPane, mySpec) end   -- again on every resize
+        frame.relayout()
         frame.previewPane:Show()
         return
     end
@@ -2470,6 +2486,7 @@ local function createListTabs()
         tab:SetScript("OnClick", function()
             if info.action then ns.OpenProfessions() return end
             ns.char.listMode = info.mode
+            frame.tiersWaiting = nil
             ns.char.previewPhase = nil   -- leave the planning page
             if PlaySound and SOUNDKIT and SOUNDKIT.IG_CHARACTER_INFO_TAB then pcall(PlaySound, SOUNDKIT.IG_CHARACTER_INFO_TAB) end
             ns.RefreshBrowser()
@@ -2537,6 +2554,11 @@ function ns.ApplyWindowMode()
     specButton:SetWidth(mini and 104 or 115)
     slotButton:SetWidth(mini and 84 or 95)
     for _, b in ipairs(frame.footerBits or {}) do b:SetShown(not mini) end
+    -- mini has no footer, so the page reaches down to where it was
+    local bottom = mini and 18 or 42
+    frame.listScroll:SetPoint("BOTTOMRIGHT", -32, bottom + 2)
+    for _, p in ipairs({ frame.raidPane, frame.previewPane, frame.tierPane }) do p:SetPoint("BOTTOMRIGHT", 0, bottom - 2) end
+    if frame.stylePage then frame.stylePage:SetPoint("BOTTOMRIGHT", -8, bottom) end
     local title = frame.titleText
     if title then
         title:ClearAllPoints()
@@ -3079,9 +3101,6 @@ local function createFrame()
     tierPane.dates = tChild:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     tierPane.dates:SetJustifyH("LEFT"); tierPane.dates:SetSpacing(3)
     tierPane.child, tierPane.scroll = tChild, tScroll
-    tierPane:SetScript("OnSizeChanged", function(self)
-        if self:IsShown() then ns.ShowTierPage(self, currentGuide()) end
-    end)
     frame.tierPane = tierPane
     scrollChild = CreateFrame("Frame", nil, scroll)
     scrollChild:SetSize(savedWidth() - 46, 1)
@@ -3174,6 +3193,7 @@ local function createFrame()
         if self.sourceText then self.sourceText:SetWidth(w - 240) end
         ns.UpdateHolidayDecor()
         ns.LayoutHeaders()
+        if self.relayout and self:IsShown() then self.relayout() end
         for _, row in ipairs(rows) do
             if row:IsShown() then layoutRow(row) end
         end
@@ -3271,7 +3291,7 @@ local function daysUntil(d)
 end
 
 function ns.ShowPreview(pane, p)
-    local w = math.max(300, (pane:GetWidth() or 640) - 60)
+    local w = math.max(300, (frame:GetWidth() or FULL_W) - 60)   -- (a pane's own width lags behind while resizing)
     pane.child:SetWidth(w)
     pane.text:SetWidth(w)
     local G, W, D = "|cffffd100", "|cffffffff", "|cffd6cdb8"
@@ -3429,7 +3449,7 @@ local function createBossView(pane)
     v.tipsHead = th
     local ts = CreateFrame("ScrollFrame", nil, card, "UIPanelScrollFrameTemplate")
     ts:SetPoint("TOPLEFT", th, "BOTTOMLEFT", 0, -8)
-    ts:SetPoint("BOTTOMRIGHT", -30, 30)
+    ts:SetPoint("BOTTOMRIGHT", -30, 30)   -- (ShowBossPage: above the source line)
     local tc = CreateFrame("Frame", nil, ts)
     tc:SetSize(300, 10)
     ts:SetScrollChild(tc)
@@ -3484,8 +3504,11 @@ function ns.ShowBossPage(pane, guide)
     v:Show()
     -- mini window: a narrower list, and the card without the model
     local mini = isMini()
-    v.list:SetWidth(mini and 130 or BOSS_LIST_W)
+    v.list:SetWidth(mini and 150 or BOSS_LIST_W)
     v.stage:SetShown(not mini)
+    -- the source line wraps to two lines in a narrow window; mini has no room for it
+    v.foot:SetShown(not mini)
+    v.tipsScroll:SetPoint("BOTTOMRIGHT", -30, mini and 10 or isNarrow() and 44 or 30)
     v.raid:ClearAllPoints()
     if mini then v.raid:SetPoint("TOPLEFT", v.card, "TOPLEFT", 12, -14)
     else v.raid:SetPoint("TOPLEFT", v.stage, "TOPRIGHT", 16, -2) end
@@ -3504,8 +3527,7 @@ function ns.ShowBossPage(pane, guide)
 
     -- the list
     local n, y = 0, 0
-    local listW = (v.listScroll.GetWidth and v.listScroll:GetWidth()) or (BOSS_LIST_W - 30)
-    if type(listW) ~= "number" or listW < 50 then listW = BOSS_LIST_W - 30 end
+    local listW = (mini and 150 or BOSS_LIST_W) - 28   -- the list less its margins and scroll bar
     v.listChild:SetWidth(listW)
     for _, raid in ipairs(order) do
         local bosses = ns.BossTips[raid] or {}
@@ -3530,7 +3552,7 @@ function ns.ShowBossPage(pane, guide)
             r:ClearAllPoints(); r:SetPoint("TOPLEFT", 0, -y); r:SetPoint("RIGHT", v.listChild, "RIGHT", 0, 0)
             r:SetHeight(BOSS_ROW_H)
             r.icon:Hide()
-            r.text:ClearAllPoints(); r.text:SetPoint("LEFT", 28, 0); r.text:SetPoint("RIGHT", r.mark, "LEFT", -4, 0)
+            r.text:ClearAllPoints(); r.text:SetPoint("LEFT", mini and 8 or 28, 0); r.text:SetPoint("RIGHT", r.mark, "LEFT", -4, 0)
             r.text:SetFontObject("GameFontHighlightSmall")
             local pending = noTipsYet(b)
             r.text:SetText((pending and "|cffbdb49f" or "") .. b[1] .. (pending and "|r" or ""))
@@ -3808,7 +3830,7 @@ function ns.ShowTierPage(pane, guide)
 end
 
 function ns.ShowAboutPage(pane)
-    local w = math.max(300, (pane:GetWidth() or 640) - 60)
+    local w = math.max(300, (frame:GetWidth() or FULL_W) - 60)   -- (a pane's own width lags behind while resizing)
     pane.child:SetWidth(w)
     pane.text:SetWidth(w)
     local G, W, D = "|cffffd100", "|cffffffff", "|cffd6cdb8"
@@ -3964,7 +3986,7 @@ function ns.PetVerdict(spec)
 end
 
 function ns.ShowPetPage(pane, spec)
-    local w = math.max(300, (pane:GetWidth() or 640) - 60)
+    local w = math.max(300, (frame:GetWidth() or FULL_W) - 60)   -- (a pane's own width lags behind while resizing)
     pane.child:SetWidth(w)
     pane.text:SetWidth(w)
     local G, W, D, OK, BAD = "|cffffd100", "|cffffffff", "|cffd6cdb8", "|cff33ff33", "|cffffaa33"
