@@ -168,15 +168,15 @@ local function buildPanel()
     scaleLabel:SetPoint("TOPLEFT", preview, "BOTTOMLEFT", 0, -20)
     scaleLabel:SetText("Browser window size")
     local prev = scaleLabel
-    for i, s in ipairs({ { "Small", 0.9 }, { "Normal", 1 }, { "Large", 1.15 } }) do
+    for i, s in ipairs({ { "Auto", "auto" }, { "Small", 0.9 }, { "Normal", 1 }, { "Large", 1.2 }, { "Huge", 1.4 } }) do
         local b = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-        b:SetSize(80, 22)
+        b:SetSize(64, 22)
         if i == 1 then b:SetPoint("TOPLEFT", prev, "BOTTOMLEFT", 0, -8)
         else b:SetPoint("LEFT", prev, "RIGHT", 6, 0) end
         b:SetText(s[1])
         b:SetScript("OnClick", function()
             ns.db.windowScale = s[2]
-            ns.SetBrowserScale(s[2])
+            ns.SetBrowserScale(ns.WindowScale())
         end)
         prev = b
     end

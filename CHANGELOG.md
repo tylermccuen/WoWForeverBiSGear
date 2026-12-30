@@ -5,6 +5,8 @@
 - **Gear tab, Top 3 view:** the podium is now one tidy row per slot, with 1st place large on the left and 2nd and 3rd beside it. Rings and trinkets show both 1st place picks. Use the View button to switch between Top 3 and the list.
 - **Tier List:** the specs now sit in rows with their class under the name, so more fits on screen.
 - **Item icons have a border in their quality colour**, and the "Done" count is now a progress bar.
+- **Easier to read:** a darker page, brighter item names and secondary text, and the window grows by itself when your UI scale is low. Pick a fixed size instead under "Browser window size" in Settings.
+- **Top picks glow:** 1st place items on the Gear tab and the top spec of each role on the Tier List have a gold glow behind the icon.
 - **Less clutter:** the slot picker and the filters only show on the tabs where they do something.
 - **Seasonal decorations are now off by default.** Turn them back on with the button at the top right or in Settings. If you picked one season to keep all year, it stays on.
 

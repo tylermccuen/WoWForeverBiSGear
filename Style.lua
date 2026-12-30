@@ -11,8 +11,8 @@ local S = {}
 ns.Style = S
 
 S.C = {
-    bg         = { 0.05, 0.043, 0.035, 0.95 },    -- the page inside a window
-    panel      = { 0.1, 0.085, 0.06, 0.85 },      -- boxes on the page
+    bg         = { 0.035, 0.03, 0.025, 0.97 },    -- the page inside a window
+    panel      = { 0.075, 0.063, 0.045, 0.95 },      -- boxes on the page
     panelHi    = { 0.12, 0.1, 0.07, 0.9 },
     edge       = { 0.42, 0.35, 0.21, 1 },         -- page and box borders (bronze)
     line       = { 0.3, 0.25, 0.16, 1 },          -- separators
@@ -20,7 +20,7 @@ S.C = {
     buttonEdge = { 0.48, 0.4, 0.24, 1 },
     accent     = { 1, 0.82, 0, 1 },               -- the game's gold
     text       = { 1, 1, 1 },
-    muted      = { 0.73, 0.68, 0.58 },
+    muted      = { 0.84, 0.8, 0.71 },
     off        = { 0.5, 0.47, 0.42 },             -- greyed out
 }
 local C = S.C
@@ -57,6 +57,25 @@ function S.SetLinesColor(lines, c)
     for _, t in ipairs(lines or {}) do t:SetColorTexture(c[1], c[2], c[3], c[4] or 1) end
 end
 
+-- Secondary text: the game's grey is too faint on the dark page
+if CreateFont then
+    local small = CreateFont("ForeverBiSMutedSmall")
+    if GameFontHighlightSmall then small:SetFontObject(GameFontHighlightSmall) end
+    small:SetTextColor(C.muted[1], C.muted[2], C.muted[3])
+end
+
+-- Rare blue, epic purple and shaman blue are dark for small text on a dark
+-- page: the same colours, a step brighter. Item links may carry the colour as
+-- a hex code or as the quality's number.
+local BRIGHT = { ["0070dd"] = "ff4da6ff", ["0070de"] = "ff4da6ff", ["a335ee"] = "ffc77dff", ["8788ee"] = "ffa3a4ff" }
+function S.Bright(text)
+    text = text:gsub("|c%x%x(%x%x%x%x%x%x)", function(hex)
+        local b = BRIGHT[hex:lower()]
+        return b and ("|c" .. b) or nil
+    end)
+    return (text:gsub("|cnIQ3:", "|cff4da6ff"):gsub("|cnIQ4:", "|cffc77dff"))
+end
+
 local function art(name) return (ns.TEXTURES or "") .. name end
 
 -- the stone background, repeated instead of stretched
@@ -87,9 +106,11 @@ end
 function S.Window(f, page)
     if type(f.TitleBg) == "table" or type(f.CloseButton) == "table" then
         for key, r in pairs(f) do
-            if type(key) == "string" and key:find("^Inset") and type(r) == "table" and r.SetAlpha then r:SetAlpha(0) end
+            if type(key) == "string" and (key:find("^Inset") or key == "Bg" or key == "TopTileStreaks")
+                and type(r) == "table" and r.SetAlpha then r:SetAlpha(0) end
         end
-        f.styleBg = S.Stone(f, 3, 22, 3, 4)
+        -- (high in the layer: the game's own background is drawn over the low ones)
+        f.styleBg = S.Stone(f, 3, 22, 3, 4, 5)
     else
         S.HideArt(f)
         if f.SetBackdrop and f.GetBackdrop and f:GetBackdrop() then f:SetBackdrop(nil) end
@@ -98,7 +119,7 @@ function S.Window(f, page)
         for _, l in ipairs(S.Outline(f, C.edge, 1)) do table.insert(f.styleEdge, l) end
     end
     if page then
-        local p = S.Solid(f, "BACKGROUND", C.bg, -2)
+        local p = S.Solid(f, "BACKGROUND", C.bg, 7)
         p:SetPoint("TOPLEFT", page[1], -page[2]); p:SetPoint("BOTTOMRIGHT", -page[3], page[4])
         local lines = {}
         for _, l in ipairs({ { "TOPLEFT", "TOPRIGHT" }, { "BOTTOMLEFT", "BOTTOMRIGHT" }, { "TOPLEFT", "BOTTOMLEFT" }, { "TOPRIGHT", "BOTTOMRIGHT" } }) do
@@ -154,6 +175,23 @@ function S.Portrait(f, size)
     p.ring:SetTexture(art("ring"))
     p.ring:SetAllPoints()
     return p
+end
+
+-- A warm gold glow behind the icon of a 1st place pick or top spec. Drawn on
+-- `parent`, under the icon.
+function S.Glow(parent, icon, size)
+    local glow = {}
+    for i, k in ipairs({ 1, 0.8 }) do   -- two layers: one alone is faint on the dark page
+        local t = parent:CreateTexture(nil, "BORDER", nil, i)
+        t:SetTexture(art("halo"))
+        t:SetBlendMode("ADD")
+        t:SetPoint("CENTER", icon, "CENTER")
+        t:SetSize(size * k, size * k)
+        t:Hide()
+        glow[i] = t
+    end
+    function glow:SetShown(on) for _, t in ipairs(self) do t:SetShown(on) end end
+    return glow
 end
 
 -- A border round an icon, in the item's quality colour

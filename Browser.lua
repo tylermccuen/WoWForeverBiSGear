@@ -10,6 +10,19 @@ local WIDTH, HEIGHT = 1040, 540          -- default size
 local MIN_W, MIN_H, MAX_W, MAX_H = 360, 320, 1500, 1100   -- drag it narrow for the mini window
 local headerSource, headerAvoid        -- "WHERE TO GET IT" / "ENCHANT" headers
 
+-- The window's scale. "auto" makes up for a low UI scale (common with UI addons
+-- on 1080p), which would leave the small text hard to read.
+function ns.WindowScale()
+    local s = ns.db.windowScale
+    if type(s) == "number" then return s end
+    local _, screenH = 0, nil
+    if GetPhysicalScreenSize then _, screenH = GetPhysicalScreenSize() end
+    local ui = UIParent and UIParent:GetEffectiveScale()
+    if not (screenH and ui and ui > 0) then return 1 end
+    local pixels = screenH / 768 * ui           -- screen pixels per unit
+    return math.max(1, math.min(1.4, math.floor(1.2 / pixels * 20 + 0.5) / 20))
+end
+
 -- the most the window can be and still fit on screen (in the window's own scale)
 local function screenLimit()
     local ui = (UIParent and UIParent:GetEffectiveScale()) or 1
@@ -285,7 +298,7 @@ end
 
 local function classColorHex(class)
     local c = C_ClassColor and C_ClassColor.GetClassColor(class)
-    if c and c.GenerateHexColor then return "|c" .. c:GenerateHexColor() end
+    if c and c.GenerateHexColor then return ns.Style.Bright("|c" .. c:GenerateHexColor()) end
     return "|cffffffff"
 end
 
@@ -396,12 +409,12 @@ local function enchantCell(row, data)
     if row.avoid.SetMaxLines then row.avoid:SetMaxLines(2) end
     local id = data.enchantID
     if not id then
-        row.avoid:SetText(data.craftTab and "|cff666666-|r" or "")
+        row.avoid:SetText(data.craftTab and "|cff9c9482-|r" or "")
         return
     end
     local name = C_Item.GetItemNameByID and C_Item.GetItemNameByID(id)
     if name then setEnchantText(row, data, name) return end
-    row.avoid:SetText("|cff999999...|r")
+    row.avoid:SetText("|cffc9c0ab...|r")
     ns.WithItem(id, function(item)
         local loaded = item and item.GetItemName and item:GetItemName()
         if loaded and row.enchantID == id then setEnchantText(row, data, loaded) end
@@ -648,7 +661,7 @@ local function sourceClick(self, row)
         MenuUtil.CreateContextMenu(self, function(_, root)
             root:CreateTitle("Pin on map")
             for _, p in ipairs(pins) do
-                root:CreateButton(p.giver .. "  |cffaaaaaa(" .. p.quest .. ", " .. p.zone .. ")|r",
+                root:CreateButton(p.giver .. "  |cffd6cdb8(" .. p.quest .. ", " .. p.zone .. ")|r",
                     function() ns.PinOnMap(p.zone, p.coords, p.giver) end)
             end
         end)
@@ -909,7 +922,7 @@ local function createRow(i)
     row.slot:SetPoint("BOTTOMLEFT", icon, "BOTTOMRIGHT", 6, 1)
     row.slot:SetWidth(250)
     row.slot:SetJustifyH("LEFT")
-    row.slot:SetTextColor(0.65, 0.65, 0.65)
+    row.slot:SetTextColor(0.79, 0.75, 0.67)
     row.slot:SetWordWrap(false)
 
     row.source = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
@@ -1089,7 +1102,7 @@ local function createRow(i)
             root:CreateTitle("Keep on hand")
             local rec = ns.ConsumeRecommended[s.kind] or 5
             for _, n in ipairs({ 1, 2, 3, 5, 10, 15, 20, 40 }) do
-                root:CreateRadio(n .. (n == rec and "  |cffaaaaaa(recommended)|r" or ""),
+                root:CreateRadio(n .. (n == rec and "  |cffd6cdb8(recommended)|r" or ""),
                     function() return s.target == n end,
                     function() ns.SetConsumeTarget(s.id, n); ns.RefreshBrowser() end)
             end
@@ -1172,14 +1185,14 @@ local function fillRow(row, data)
     layoutRow(row)
     row.icon.tex:SetTexture(C_Item.GetItemIconByID(data.id) or 134400)
     ns.Style.SetIconQuality(row.icon.border, data.id)
-    row.name:SetText("|cff888888Loading item " .. data.id .. "...|r")
+    row.name:SetText("|cffbdb49fLoading item " .. data.id .. "...|r")
     local slotText = data.slot
     if data.isPre then slotText = "|cffffd100For T0.5 quest|r  " .. slotText
     elseif data.isExtra then slotText = "|cffd0d0d0" .. (ns.PLACE_NAMES[data.place] or "") .. " place|r  " .. slotText
     elseif data.isAlt then slotText = "|cff8fb8ffAlternative|r  " .. slotText end
     if row.place and not data.isAlt and row.paired then slotText = slotText .. "  |cffffd100wear 2|r" end
     if data.weaponChoice then
-        slotText = slotText .. (data.slot == "Two Hand" and "  |cffaaaaaa(instead of one-handers)|r" or "  |cffaaaaaa(instead of a two-hander)|r")
+        slotText = slotText .. (data.slot == "Two Hand" and "  |cffd6cdb8(instead of one-handers)|r" or "  |cffd6cdb8(instead of a two-hander)|r")
     end
     if data.isNew then slotText = "|cff1eff00NEW|r  " .. slotText end
     if data.faction then slotText = slotText .. "  |cffffd100(" .. data.faction .. ")|r" end
@@ -1191,7 +1204,7 @@ local function fillRow(row, data)
         local c = data.craft
         if c.prof then
             src = "|cffffd100" .. c.prof .. (c.skill and (" " .. c.skill) or "") .. "|r"
-            local TBD = "|cff999999TBD|r"
+            local TBD = "|cffc9c0abTBD|r"
             if c.recipe then
                 src = src .. "  " .. c.recipe .. ": " .. (c.from or TBD)
             else
@@ -1216,16 +1229,16 @@ local function fillRow(row, data)
         local c = data.craft
         if c and c.prof then
             row.dungeon:SetText("|cffffd100" .. c.prof .. "|r" .. (c.skill and ("\n|cffffffff" .. c.skill .. "|r") or ""))
-            src = c.from or (c.recipe and "|cff999999TBD|r") or "|cff999999Recipe: TBD|r"
+            src = c.from or (c.recipe and "|cffc9c0abTBD|r") or "|cffc9c0abRecipe: TBD|r"
         else
-            row.dungeon:SetText("|cff999999None|r")
+            row.dungeon:SetText("|cffc9c0abNone|r")
             src = (c and c.from) or data.source or ""
         end
     else
         row.dungeon:SetText("")
     end
     local rate = ns.DropChance(data.id, data.source)
-    row.drop:SetText(rate and ns.FormatChance(rate) or "|cff666666-|r")
+    row.drop:SetText(rate and ns.FormatChance(rate) or "|cff9c9482-|r")
     if onQuest then src = "|cff33ff33" .. src .. "  (On quest)|r" end
     -- a Dungeon Journal boss: skull icon, click to view it
     local boss = ns.FindBoss and ns.FindBoss(data.craft and data.craft.from or data.source)
@@ -1243,9 +1256,9 @@ local function fillRow(row, data)
         -- Enchants / Consumables: one fact per line, like the materials
         -- ("Vendor: Beneris / Alynsia" / "120 Merchant's Favor" / "Agility +5")
         src = ns.SourceLines(src)
-        if note then src = src .. "\n|cffaaaaaa" .. note .. "|r" end
+        if note then src = src .. "\n|cffd6cdb8" .. note .. "|r" end
     elseif note and not data.isPre then
-        src = src .. "  |cffaaaaaa(" .. note .. ")|r"
+        src = src .. "  |cffd6cdb8(" .. note .. ")|r"
     end
     if row.source.SetMaxLines then row.source:SetMaxLines(tallCell and 6 or 2) end
     row.source:SetText(ns.AnnotateCost(src))
@@ -1268,10 +1281,10 @@ local function fillRow(row, data)
         local target, custom = ns.ConsumeTarget(data.id, data.slot)
         row.stock = { id = data.id, kind = data.slot, bags = bags, total = total, target = target, custom = custom }
         if target == 0 then
-            ownedText = "|cff888888" .. total .. "|r"
+            ownedText = "|cffbdb49f" .. total .. "|r"
         else
             local color = total >= target and "|cff33ff33" or (total > 0 and "|cffffd100" or "|cffff5555")
-            ownedText = color .. total .. "|r |cffaaaaaa/ " .. target .. "|r"
+            ownedText = color .. total .. "|r |cffd6cdb8/ " .. target .. "|r"
         end
     end
     row.haveHit:SetShown(row.stock ~= nil)
@@ -1312,7 +1325,7 @@ local function fillRow(row, data)
         row.itemName = item:GetItemName()
         row.icon.tex:SetTexture(item:GetItemIcon())
         ns.Style.SetIconQuality(row.icon.border, data.id)
-        local text = (row.itemLink or row.itemName or ""):gsub("[%[%]]", "")
+        local text = ns.Style.Bright(row.itemLink or row.itemName or ""):gsub("[%[%]]", "")
         if row.isPre then text = "|cffffd100Needs:|r " .. text
         elseif row.isAlt and not row.isExtra then text = "|cff8fb8ffAlt:|r " .. text end
         row.name:SetText(text)
@@ -1340,7 +1353,7 @@ local function podiumItemEnter(self)
     if dungeon ~= "" then GameTooltip:AddDoubleLine("Dungeon", dungeon, 0.8, 0.8, 0.8, 1, 1, 1) end
     if boss ~= "" then GameTooltip:AddDoubleLine("Boss / source", boss, 0.8, 0.8, 0.8, 1, 1, 1) end
     local rate = ns.DropChance(d.id, d.source)
-    if rate then GameTooltip:AddDoubleLine("Drop", ns.FormatChance(rate) .. "  |cffaaaaaa" .. ns.DropMood(rate) .. "|r", 0.8, 0.8, 0.8, 1, 1, 1) end
+    if rate then GameTooltip:AddDoubleLine("Drop", ns.FormatChance(rate) .. "  |cffd6cdb8" .. ns.DropMood(rate) .. "|r", 0.8, 0.8, 0.8, 1, 1, 1) end
     local dn = ns.NoteWithoutStats(d.note)
     if dn then GameTooltip:AddLine(dn, 0.67, 0.67, 0.67, true) end
     local where = ({ equipped = "You have it equipped", bag = "It's in your bags", bank = "It's in your bank" })[ns.Owned[d.id]]
@@ -1673,6 +1686,7 @@ ns.PodiumWhyEnter = podiumWhyEnter   -- (tools/uitest.lua)
 local function makePlace(card, big)
     local st = {}
     st.btn = makeItemButton(card, big and 40 or 26)
+    st.glow = ns.Style.Glow(card, st.btn, big and 92 or 58)
     st.name = card:CreateFontString(nil, "OVERLAY", big and "GameFontNormal" or "GameFontNormalSmall")
     st.name:SetJustifyH("LEFT")
     st.name:SetWordWrap(big)
@@ -1737,7 +1751,7 @@ local function createCard(i)
         st.why.card, st.why.place = card, place
         st.why:SetScript("OnEnter", podiumWhyEnter)
         st.why:SetScript("OnLeave", function() GameTooltip:Hide() end)
-        st.empty = card:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+        st.empty = card:CreateFontString(nil, "OVERLAY", "ForeverBiSMutedSmall")
         st.empty:SetText("No " .. ns.PLACE_NAMES[place] .. " pick")
         card.steps[place] = st
     end
@@ -1800,6 +1814,7 @@ end
 
 local function fillPlace(st, d)
     placeShown(st, d ~= nil)
+    st.glow:SetShown(d ~= nil and d.place == 1)
     if not d then return end
     st.token = (st.token or 0) + 1
     local token, btn = st.token, st.btn
@@ -1807,14 +1822,14 @@ local function fillPlace(st, d)
     btn.tex:SetTexture(C_Item.GetItemIconByID(d.id) or 134400)
     ns.Style.SetIconQuality(btn.border, d.id)
     btn.own:SetShown(ns.Owned[d.id] ~= nil)
-    st.name:SetText("|cff888888...|r")
+    st.name:SetText("|cffbdb49f...|r")
     ns.WithItem(d.id, function(item)
         if st.token ~= token then return end
         if not item then st.name:SetText("|cffff5555Item " .. d.id .. "|r") return end
         btn.link = item:GetItemLink()
         btn.tex:SetTexture(item:GetItemIcon())
         ns.Style.SetIconQuality(btn.border, d.id)
-        st.name:SetText(((btn.link or item:GetItemName() or ""):gsub("[%[%]]", "")))
+        st.name:SetText((ns.Style.Bright(btn.link or item:GetItemName() or ""):gsub("[%[%]]", "")))
     end)
     local dungeon, bossText = ns.SplitSource(d.source)
     local rate = ns.DropChance(d.id, d.source)
@@ -1848,7 +1863,7 @@ local function fillPodium(slots)
         card:Show()
         card.title:SetText(e.slot .. (ns.PAIRED_SLOTS[e.slot] and "  |cffd8ccb0wear two|r" or "")
             .. (e.weaponChoice and (e.slot == "Two Hand"
-            and "  |cffaaaaaa(instead of one-handers)|r" or "  |cffaaaaaa(instead of a two-hander)|r") or ""))
+            and "  |cffd6cdb8(instead of one-handers)|r" or "  |cffd6cdb8(instead of a two-hander)|r") or ""))
         card.entry = e
         local two = e.places[1] ~= nil and e.second ~= nil
         for place, st in ipairs(card.steps) do
@@ -2396,7 +2411,7 @@ local function phaseMenu(owner)
         for _, p in ipairs(ns.PreviewList or {}) do
             if not ns.Phases[p.id] then
                 if not any then root:CreateDivider(); root:CreateTitle("Coming up"); any = true end
-                root:CreateRadio(p.label .. " - " .. (p.subtitle or "coming soon") .. "  |cffaaaaaa(planning)|r",
+                root:CreateRadio(p.label .. " - " .. (p.subtitle or "coming soon") .. "  |cffd6cdb8(planning)|r",
                     function() return ns.char.previewPhase == p.id end,
                     function() ns.char.previewPhase = p.id; ns.RefreshBrowser() end)
             end
@@ -2804,7 +2819,7 @@ local function createFrame()
     frame:RegisterForDrag("LeftButton")
     frame:SetScript("OnDragStart", frame.StartMoving)
     frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
-    frame:SetScale(ns.db.windowScale or 1)
+    frame:SetScale(ns.WindowScale())
     frame:SetResizable(true)
     if frame.SetResizeBounds then
         frame:SetResizeBounds(MIN_W, MIN_H, MAX_W, MAX_H)
@@ -2820,6 +2835,7 @@ local function createFrame()
     end
     -- the raid panel by the character window gives way while the browser is open
     local function sync()
+        if frame:IsShown() then frame:SetScale(ns.WindowScale()) end   -- the UI scale may have changed
         if ns.UpdateRaidCompanion then ns.UpdateRaidCompanion() end
         ns.UpdateCompact()   -- (on hide: leave compact mode so the next open is normal size)
     end
@@ -3166,7 +3182,7 @@ local function createFrame()
     scroll:SetScrollChild(scrollChild)
 
     -- footer
-    frame.sourceText = frame:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    frame.sourceText = frame:CreateFontString(nil, "OVERLAY", "ForeverBiSMutedSmall")
     frame.sourceText:SetPoint("BOTTOMLEFT", 16, 12)
     frame.sourceText:SetWidth(savedWidth() - 240)
     frame.sourceText:SetHeight(26)
@@ -3179,7 +3195,7 @@ local function createFrame()
     -- above the holiday footer scene, on a dark pill so it stays readable
     local stampHit = CreateFrame("Frame", nil, frame)
     stampHit:SetFrameLevel(frame:GetFrameLevel() + 25)
-    frame.dataStamp = stampHit:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    frame.dataStamp = stampHit:CreateFontString(nil, "OVERLAY", "ForeverBiSMutedSmall")
     frame.dataStamp:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 18, 18)
     frame.dataStamp:SetJustifyH("LEFT")
     frame.dataStamp:SetText(ns.DataInfo and ns.DataInfo.stamp or "")
@@ -3258,7 +3274,7 @@ function ns.ShowPreview(pane, p)
     local w = math.max(300, (pane:GetWidth() or 640) - 60)
     pane.child:SetWidth(w)
     pane.text:SetWidth(w)
-    local G, W, D = "|cffffd100", "|cffffffff", "|cffaaaaaa"
+    local G, W, D = "|cffffd100", "|cffffffff", "|cffd6cdb8"
     local out = {}
     local function add(s) table.insert(out, s) end
     local days = daysUntil(p.opens)
@@ -3380,7 +3396,7 @@ local function createBossView(pane)
         end
     end)
     stage.model = model
-    stage.hint = stage:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    stage.hint = stage:CreateFontString(nil, "OVERLAY", "ForeverBiSMutedSmall")
     stage.hint:SetPoint("BOTTOM", 0, 6)
     stage.hint:SetText("drag to turn")
     v.stage = stage
@@ -3401,7 +3417,7 @@ local function createBossView(pane)
     v.drops = text("GameFontHighlightSmall", { 0.3, 1, 0.3 })
     v.drops:SetPoint("TOPLEFT", v.name, "BOTTOMLEFT", 0, -8)
     v.drops:SetPoint("RIGHT", card, "RIGHT", -14, 0)
-    v.info = text("GameFontHighlightSmall", { 0.7, 0.7, 0.74 })
+    v.info = text("GameFontHighlightSmall", { 0.84, 0.8, 0.71 })
     v.info:SetPoint("TOPLEFT", v.drops, "BOTTOMLEFT", 0, -8)
     v.info:SetPoint("RIGHT", card, "RIGHT", -14, 0)
     v.info:SetSpacing(3)
@@ -3421,7 +3437,7 @@ local function createBossView(pane)
     v.tips:SetPoint("TOPLEFT"); v.tips:SetJustifyH("LEFT"); v.tips:SetJustifyV("TOP")
     v.tips:SetSpacing(6)
     v.tipsScroll, v.tipsChild = ts, tc
-    v.foot = text("GameFontDisableSmall")
+    v.foot = text("ForeverBiSMutedSmall")
     v.foot:SetPoint("BOTTOMLEFT", 12, 10)
     v.foot:SetPoint("RIGHT", card, "RIGHT", -14, 0)
 
@@ -3502,7 +3518,7 @@ function ns.ShowBossPage(pane, guide)
         r.text:ClearAllPoints(); r.text:SetPoint("LEFT", r.icon, "RIGHT", 6, 0); r.text:SetPoint("RIGHT", r.mark, "LEFT", -4, 0)
         r.text:SetFontObject("GameFontNormal")
         r.text:SetText(raid)
-        r.mark:SetText("|cff888888" .. #bosses .. "|r")
+        r.mark:SetText("|cffbdb49f" .. #bosses .. "|r")
         local on = raid == selRaid and selIdx == 0
         r.sel:SetShown(on); r.bar:SetShown(on)
         r:Show()
@@ -3517,9 +3533,9 @@ function ns.ShowBossPage(pane, guide)
             r.text:ClearAllPoints(); r.text:SetPoint("LEFT", 28, 0); r.text:SetPoint("RIGHT", r.mark, "LEFT", -4, 0)
             r.text:SetFontObject("GameFontHighlightSmall")
             local pending = noTipsYet(b)
-            r.text:SetText((pending and "|cff8a8a8a" or "") .. b[1] .. (pending and "|r" or ""))
+            r.text:SetText((pending and "|cffbdb49f" or "") .. b[1] .. (pending and "|r" or ""))
             local mine = drops[ns.BossSourceName(b[1])]
-            r.mark:SetText(mine and "|cff33ff33*|r" or (pending and "|cff666666soon|r" or ""))
+            r.mark:SetText(mine and "|cff33ff33*|r" or (pending and "|cff9c9482soon|r" or ""))
             on = raid == selRaid and i == selIdx
             r.sel:SetShown(on); r.bar:SetShown(on)
             r:Show()
@@ -3531,7 +3547,7 @@ function ns.ShowBossPage(pane, guide)
     v.listChild:SetHeight(math.max(10, y))
 
     -- the card
-    local G, D = "|cffffd100", "|cffaaaaaa"
+    local G, D = "|cffffd100", "|cffd6cdb8"
     local bosses = ns.BossTips[selRaid] or {}
     local b = selIdx > 0 and bosses[selIdx] or nil
     local model, icon = v.stage.model, v.stage.icon
@@ -3637,7 +3653,7 @@ local function addDataDates(add, G, W, D)
 end
 
 -- Tier List tab: the specs in cards, one card per tier
-local TIER_RGB = { S = { 1, 0.5, 0 }, A = { 0.64, 0.21, 0.93 }, B = { 0, 0.44, 0.87 }, C = { 0.12, 1, 0 }, D = { 0.62, 0.62, 0.62 }, F = { 0.8, 0.25, 0.2 } }
+local TIER_RGB = { S = { 1, 0.5, 0 }, A = { 0.78, 0.49, 1 }, B = { 0.3, 0.65, 1 }, C = { 0.12, 1, 0 }, D = { 0.75, 0.75, 0.75 }, F = { 0.8, 0.25, 0.2 } }
 local TIER_WORD = { S = "the strongest right now", A = "strong", B = "solid", C = "a step behind", D = "far behind", F = "furthest behind" }
 local I = "Interface\\Icons\\"
 local SPEC_ICON = {
@@ -3671,6 +3687,7 @@ local function tierTile(parent)
     t.icon:SetPoint("LEFT", 3, 0)
     t.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
     t.ring = ns.Style.IconBorder(t, t.icon, 3)
+    t.glow = ns.Style.Glow(t, t.icon, 76)
     t.name = t:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     t.name:SetPoint("BOTTOMLEFT", t.icon, "RIGHT", 8, 1)
     t.name:SetPoint("RIGHT", t, "RIGHT", -2, 0)
@@ -3725,8 +3742,8 @@ function ns.ShowTierPage(pane, guide)
     -- drawn it once (it sits 12 in from the left and 34 from the right)
     local w = math.max(300, (frame:GetWidth() or FULL_W) - 46 - 4)
     child:SetWidth(w)
-    pane.head:SetText("|cffffd100PvE tier list|r  |cffaaaaaa" .. t.source .. "|r   |cffffffffLast updated: " .. t.updated .. "|r")
-    pane.note:SetText("|cffaaaaaa" .. t.note .. " Places follow the list's order within each tier. Every spec can clear the content; the tiers are about small differences at the top.|r")
+    pane.head:SetText("|cffffd100PvE tier list|r  |cffd6cdb8" .. t.source .. "|r   |cffffffffLast updated: " .. t.updated .. "|r")
+    pane.note:SetText("|cffd6cdb8" .. t.note .. " Places follow the list's order within each tier. Every spec can clear the content; the tiers are about small differences at the top.|r")
     local _, myClass = UnitClass("player")
     local _, mySpec = ns.GetActiveSpec()
     local myKey = myClass and mySpec and (myClass .. ":" .. mySpec)
@@ -3745,6 +3762,7 @@ function ns.ShowTierPage(pane, guide)
         title:SetText(role.role)
         title:Show()
         y = y + 24
+        local place = 0   -- counts through the role's tiers: the 1st spec glows
         for _, tier in ipairs(role.tiers) do
             ci = ci + 1
             local card = pane.cards[ci]
@@ -3768,6 +3786,8 @@ function ns.ShowTierPage(pane, guide)
                 tile.sub:SetText(className(cls) .. (key == myKey and "  |cffffd100(you)|r" or ""))
                 local rc = (key == myKey or key == shownKey) and ns.Style.C.accent or ns.Style.C.buttonEdge
                 tile.ring:SetVertexColor(rc[1], rc[2], rc[3])
+                place = place + 1
+                tile.glow:SetShown(place == 1)
                 local col, row = (k - 1) % perRow, math.floor((k - 1) / perRow)
                 tile:ClearAllPoints()
                 tile:SetPoint("TOPLEFT", BADGE_W + 8 + col * TILE_W, -(8 + row * TIER_ROW_H))
@@ -3780,7 +3800,7 @@ function ns.ShowTierPage(pane, guide)
     end
     -- the dates, under the cards
     local out = {}
-    addDataDates(function(line) table.insert(out, line) end, "|cffffd100", "|cffffffff", "|cffaaaaaa")
+    addDataDates(function(line) table.insert(out, line) end, "|cffffd100", "|cffffffff", "|cffd6cdb8")
     pane.dates:ClearAllPoints(); pane.dates:SetPoint("TOPLEFT", 2, -(y + 4))
     pane.dates:SetWidth(w - 4)
     pane.dates:SetText(table.concat(out, "\n"))
@@ -3791,7 +3811,7 @@ function ns.ShowAboutPage(pane)
     local w = math.max(300, (pane:GetWidth() or 640) - 60)
     pane.child:SetWidth(w)
     pane.text:SetWidth(w)
-    local G, W, D = "|cffffd100", "|cffffffff", "|cffaaaaaa"
+    local G, W, D = "|cffffd100", "|cffffffff", "|cffd6cdb8"
     local meta = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata
     local version = meta and meta(ns.name, "Version") or "?"
     if version == "@project-version@" then version = "development build" end
@@ -3820,7 +3840,7 @@ function ns.ShowAboutPage(pane)
         end
         add(" ")
         add(G .. v.version .. "|r")
-        for _, n in ipairs(v.notes) do add("|cffaaaaaa-|r  " .. W .. tldr(n) .. "|r") end
+        for _, n in ipairs(v.notes) do add("|cffd6cdb8-|r  " .. W .. tldr(n) .. "|r") end
     end
     pane.text:SetText(table.concat(out, "\n"))
     pane.child:SetHeight((pane.text:GetStringHeight() or 400) + 20)
@@ -3923,7 +3943,7 @@ function ns.PetTrainingCheck()
             fix("Natural Armor rank " .. na .. " but Great Stamina only " .. gs .. ": for raids, unlearn some armor at a Pet Trainer and put the points into Great Stamina.")
         end
     end
-    if not any and not next(skills) then table.insert(out, "|cffaaaaaaCan't read your pet's skills here; open its spellbook to check ranks.|r") end
+    if not any and not next(skills) then table.insert(out, "|cffd6cdb8Can't read your pet's skills here; open its spellbook to check ranks.|r") end
     return { lines = out, issues = issues }
 end
 
@@ -3947,7 +3967,7 @@ function ns.ShowPetPage(pane, spec)
     local w = math.max(300, (pane:GetWidth() or 640) - 60)
     pane.child:SetWidth(w)
     pane.text:SetWidth(w)
-    local G, W, D, OK, BAD = "|cffffd100", "|cffffffff", "|cffaaaaaa", "|cff33ff33", "|cffffaa33"
+    local G, W, D, OK, BAD = "|cffffd100", "|cffffffff", "|cffd6cdb8", "|cff33ff33", "|cffffaa33"
     local out = {}
     local function add(s) table.insert(out, s) end
     local rec, family, status = ns.PetVerdict(spec)

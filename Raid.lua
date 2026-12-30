@@ -347,11 +347,11 @@ function ns.RunRaidCheck(cb)
                     local bisName = itemNameOf(row[2]):gsub("^Enchant ", "")
                     local id = tonumber((equipped[inv] or ""):match("item:(%d+)"))
                     if id and firstIds[id] then
-                        line("fail", slot .. ": ready to enchant  |cff999999(" .. bisName .. ")|r")
+                        line("fail", slot .. ": ready to enchant  |cffc9c0ab(" .. bisName .. ")|r")
                         table.insert(report.enchants, { slot = slot, ok = false, ready = true,
                             text = "ready: " .. bisName, enchantID = row[2], source = row[3], note = row.note })
                     else
-                        line("info", slot .. ": not enchanted, but an upgrade is coming  |cff999999(" .. bisName .. ")|r")
+                        line("info", slot .. ": not enchanted, but an upgrade is coming  |cffc9c0ab(" .. bisName .. ")|r")
                         table.insert(report.enchants, { slot = slot, ok = false, ready = false,
                             text = bisName .. " after your upgrade", enchantID = row[2], source = row[3], note = row.note })
                     end
@@ -426,7 +426,7 @@ function ns.RunRaidCheck(cb)
             if check and check.issues > 0 then note = note .. "; " .. check.issues .. " training tip" .. (check.issues == 1 and "" or "s") .. " (Pet tab)" end
             table.insert(report.tiles, { label = "Pet", value = value, note = note,
                 ok = status == "best" or status == "good" or status == "lone" })
-            line("info", "Pet: " .. value .. "  |cff999999(" .. note .. ")|r")
+            line("info", "Pet: " .. value .. "  |cffc9c0ab(" .. note .. ")|r")
         end
     end
 
@@ -605,10 +605,10 @@ local function render(view, report)
             f.bg:SetColorTexture(1, 1, 1, 0.06)
             f.label = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
             f.label:SetPoint("TOPLEFT", 8, -6)
-            f.label:SetTextColor(0.75, 0.75, 0.75)
+            f.label:SetTextColor(0.84, 0.8, 0.71)
             f.value = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
             f.value:SetPoint("TOPLEFT", 8, -22)
-            f.note = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+            f.note = f:CreateFontString(nil, "OVERLAY", "ForeverBiSMutedSmall")
             f.note:SetPoint("BOTTOMLEFT", 8, 6)
             f.note:SetJustifyH("LEFT")
             f.note:SetWordWrap(false)
@@ -663,7 +663,7 @@ local function render(view, report)
     end
     view.enchHead:SetShown(#ench > 0)
     if #ench > 0 then
-        leftY = heading(view.enchHead, "Enchants  |cffaaaaaa" .. done .. " / " .. #ench .. "|r"
+        leftY = heading(view.enchHead, "Enchants  |cffd6cdb8" .. done .. " / " .. #ench .. "|r"
             .. (ready > 0 and ("   |cff33ff33" .. ready .. " ready to enchant|r") or ""), 0, leftY)
     end
     -- ready to enchant first, then ones waiting on an upgrade, then done
@@ -680,7 +680,7 @@ local function render(view, report)
         fs:SetPoint("TOPLEFT", c, "TOPLEFT", 0, leftY)
         fs:SetWidth(colW)
         local icon = "|T" .. (e.ok and READY_ICON or e.ready and NOT_ICON or WAIT_ICON) .. ":14:14|t "
-        local color = e.ok and "|cffaaaaaa" or e.ready and "|cff66ff66" or "|cff888888"
+        local color = e.ok and "|cffd6cdb8" or e.ready and "|cff66ff66" or "|cffbdb49f"
         fs:SetText(icon .. e.slot .. "  " .. color .. e.text .. "|r")
         fs:Show()
         -- hover: what the enchant does, its materials (with how many you have)
@@ -712,7 +712,7 @@ local function render(view, report)
             local f = { label = c:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"),
                         value = c:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall") }
             f.value:SetJustifyH("RIGHT")
-            f.value:SetTextColor(0.7, 0.7, 0.7)
+            f.value:SetTextColor(0.84, 0.8, 0.71)
             f.bar = newBar(c)
             return f
         end)
@@ -815,11 +815,11 @@ function ns.CreateRaidView(parent, top, bottom, width)
     view.gearHead = view.child:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     view.notes = view.child:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     view.notes:SetJustifyH("LEFT")
-    view.notes:SetTextColor(0.75, 0.75, 0.75)
+    view.notes:SetTextColor(0.84, 0.8, 0.71)
     -- plain text area for errors
     view.body = view.notes
 
-    local foot = parent:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    local foot = parent:CreateFontString(nil, "OVERLAY", "ForeverBiSMutedSmall")
     foot:SetPoint("BOTTOMLEFT", 16, bottom)
     foot:SetPoint("BOTTOMRIGHT", -16, bottom)
     foot:SetJustifyH("LEFT")
@@ -925,7 +925,7 @@ function ns.UpdateRaidCompanion()
         and not (ns.IsLeveling and ns.IsLeveling())   -- the raid check opens at 60
     if want then
         if not panel then createPanel() end
-        panel:SetScale(ns.db.windowScale or 1)
+        panel:SetScale(ns.WindowScale())
         placePanel(char)
         -- the side buttons may be laid out a moment after the window opens
         C_Timer.After(0.05, function()

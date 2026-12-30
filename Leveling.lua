@@ -289,7 +289,7 @@ ns.Commas = commas
 ----------------------------------------------------------------------
 -- The Leveling tab: a small dashboard
 ----------------------------------------------------------------------
-local GOLD, WHITE, GREY = { 1, 0.82, 0 }, { 1, 1, 1 }, { 0.62, 0.62, 0.66 }
+local GOLD, WHITE, GREY = { 1, 0.82, 0 }, { 1, 1, 1 }, { 0.84, 0.8, 0.71 }
 local XP_PURPLE, RESTED_BLUE = { 0.58, 0.31, 0.86, 0.95 }, { 0.25, 0.5, 1, 0.55 }
 local GREEN, ORANGE = { 0.2, 1, 0.2 }, { 1, 0.67, 0.2 }
 
@@ -390,7 +390,7 @@ local function build(pane)
     v.levelBar:SetPoint("TOPLEFT", v.days, "BOTTOMLEFT", 0, -10)
     v.totalBar = bar(v, 10, { 1, 0.78, 0.25, 0.85 })
     v.totalBar:SetPoint("TOPLEFT", v.levelBar, "BOTTOMLEFT", 0, -6)
-    v.totalLabel = font(v, "GameFontDisableSmall")
+    v.totalLabel = font(v, "ForeverBiSMutedSmall")
     v.totalLabel:SetPoint("TOPLEFT", v.totalBar, "BOTTOMLEFT", 0, -3)
 
     -- milestone cards
@@ -406,7 +406,7 @@ local function build(pane)
         c.title:SetPoint("TOPLEFT", c.icon, "TOPRIGHT", 8, 0)
         c.value = font(c, "GameFontHighlightLarge", WHITE)
         c.value:SetPoint("TOPLEFT", c.title, "BOTTOMLEFT", 0, -3)
-        c.sub = font(c, "GameFontDisableSmall")
+        c.sub = font(c, "ForeverBiSMutedSmall")
         c.sub:SetPoint("BOTTOMLEFT", c, "BOTTOMLEFT", 8, 7)
         c.sub:SetPoint("RIGHT", c, "RIGHT", -6, 0)   -- cut off at the card's edge, never into the next card
         if c.sub.SetWordWrap then c.sub:SetWordWrap(false) end
@@ -432,7 +432,7 @@ local function build(pane)
     v.pace.value = v.pace.rows[1].value   -- the estimate's pace
     v.pace.vs = font(v.pace, "GameFontHighlightSmall", GREEN)
     v.pace.vs:SetPoint("LEFT", v.pace.rows[1].value, "RIGHT", 8, 0)
-    v.pace.note = font(v.pace, "GameFontDisableSmall")
+    v.pace.note = font(v.pace, "ForeverBiSMutedSmall")
     v.pace.note:SetPoint("BOTTOMLEFT", v.pace, "BOTTOMLEFT", 10, 8)
     v.pace.note:SetPoint("RIGHT", v.pace, "RIGHT", -10, 0)
 
@@ -452,7 +452,7 @@ local function build(pane)
         r.time:SetPoint("LEFT", r.bar, "RIGHT", 8, 0)
         v.recent.rows[i] = r
     end
-    v.recent.empty = font(v.recent, "GameFontDisableSmall")
+    v.recent.empty = font(v.recent, "ForeverBiSMutedSmall")
     v.recent.empty:SetPoint("TOPLEFT", v.recent.title, "BOTTOMLEFT", 0, -8)
     v.recent.empty:SetPoint("RIGHT", v.recent, "RIGHT", -10, 0)
     v.recent.empty:SetText("Your time at each level shows here as you level up.")
@@ -507,7 +507,7 @@ local function fillAlts(v, lvl)
     elseif #others > 0 then
         a.compare:SetText("None of your other characters has a time for level " .. lvl .. " yet.")
     else
-        a.compare:SetText("|cffaaaaaaLevel your other characters with the addon on and you can compare them here. Times are noted from now on.|r")
+        a.compare:SetText("|cffd6cdb8Level your other characters with the addon on and you can compare them here. Times are noted from now on.|r")
     end
     local shown = 0
     for i, r in ipairs(a.rows) do
@@ -664,22 +664,22 @@ function ns.ShowLevelingPage(pane)
     -- this level: XP so far over time at this level (from /played when we have it)
     local lvlTime, fromPlayed = ns.TimeThisLevel()
     if lvlTime and lvlTime >= 60 and xp > 0 then
-        row(2, "This level", commas(xp / lvlTime * 3600) .. " XP/h   |cffaaaaaa" .. ns.FormatPlayTime(lvlTime)
+        row(2, "This level", commas(xp / lvlTime * 3600) .. " XP/h   |cffd6cdb8" .. ns.FormatPlayTime(lvlTime)
             .. (fromPlayed and " played" or "") .. "|r")
     else
-        row(2, "This level", "|cffaaaaaa-|r")
+        row(2, "This level", "|cffd6cdb8-|r")
     end
     local sGain, sTime = ns.SessionXP()
     if sTime and sTime >= 60 and sGain > 0 then
-        row(3, "This session", commas(sGain / sTime * 3600) .. " XP/h   |cffaaaaaa" .. ns.FormatPlayTime(sTime) .. "|r")
+        row(3, "This session", commas(sGain / sTime * 3600) .. " XP/h   |cffd6cdb8" .. ns.FormatPlayTime(sTime) .. "|r")
     else
-        row(3, "This session", "|cffaaaaaa" .. (sTime and ns.FormatPlayTime(sTime) or "-") .. ", no XP yet|r")
+        row(3, "This session", "|cffd6cdb8" .. (sTime and ns.FormatPlayTime(sTime) or "-") .. ", no XP yet|r")
     end
     local kill = ns.lastKillXP
     if kill and kill > 0 and max and max > 0 then
-        row(4, "Kills to level", math.ceil((max - xp) / kill) .. "   |cffaaaaaaat " .. commas(kill) .. " XP each|r")
+        row(4, "Kills to level", math.ceil((max - xp) / kill) .. "   |cffd6cdb8at " .. commas(kill) .. " XP each|r")
     else
-        row(4, "Kills to level", "|cffaaaaaakill something to see|r")
+        row(4, "Kills to level", "|cffd6cdb8kill something to see|r")
     end
 
     local s = store()
@@ -709,9 +709,9 @@ function ns.ShowLevelingPage(pane)
     -- footer
     local foot = {}
     if s and type(s.played) == "number" and s.played > 0 then
-        table.insert(foot, "|cffffd100Played so far:|r " .. formatDays(s.played) .. "  |cffaaaaaa(as of your last /played)|r")
+        table.insert(foot, "|cffffd100Played so far:|r " .. formatDays(s.played) .. "  |cffd6cdb8(as of your last /played)|r")
     end
-    table.insert(foot, "|cffaaaaaaRaid Check and Bosses open at 60. The Gear, Enchants and Consumables tabs are the level 60 lists, there to plan ahead.|r")
+    table.insert(foot, "|cffd6cdb8Raid Check and Bosses open at 60. The Gear, Enchants and Consumables tabs are the level 60 lists, there to plan ahead.|r")
     local altsH = fillAlts(v, lvl)
     v.alts:ClearAllPoints()
     v.alts:SetPoint("TOPLEFT", small and v.recent or v.pace, "BOTTOMLEFT", 0, -gap)

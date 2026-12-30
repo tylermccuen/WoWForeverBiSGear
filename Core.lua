@@ -19,7 +19,7 @@ local accountDefaults = {
     minimap          = { hide = false, angle = 200 },
     linkPreset       = "wowhead_forever",
     customTemplate   = "https://www.wowhead.com/forever/item={id}",
-    windowScale      = 1,
+    windowScale      = "auto",      -- or a number (Settings)
     compactWithCharacter = true,    -- shrink the browser next to the character window
     raidWithCharacter = true,       -- raid check panel next to the character window
     windowStyle      = "sleek",     -- "sleek" (stone and gold, Style.lua) or "classic" (the game's plain frame)
@@ -129,6 +129,11 @@ ns.On("ADDON_LOADED", function(_, name)
     if not ForeverBiSDB.stoneLook then
         ForeverBiSDB.stoneLook = true
         if ForeverBiSDB.holidayTheme == "auto" then ForeverBiSDB.holidayTheme = "off" end
+    end
+    -- the old default size (1) follows the UI scale now
+    if not ForeverBiSDB.autoScale then
+        ForeverBiSDB.autoScale = true
+        if ForeverBiSDB.windowScale == 1 then ForeverBiSDB.windowScale = "auto" end
     end
     ForeverBiSCharDB = applyDefaults(ForeverBiSCharDB or {}, charDefaults)
     ns.db = ForeverBiSDB
