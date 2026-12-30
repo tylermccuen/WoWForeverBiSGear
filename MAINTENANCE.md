@@ -97,12 +97,10 @@ Run the generators from the repo root, e.g. `python3 tools/data/gen_crafting.py`
 ---
 
 ## 4. Known gaps to fill when the data appears
-- [ ] Recipe sources still "TBD": Wild Leather Armor Kit pattern, SAF-T Ultra Precision Scope schematic, Formula: Enchant Shield - Excellent Stamina.
-- [ ] Quest givers still "TBD": Job Opening: Guard Captain of Revantusk Village, Korrak the Bloodrager, Sharing the Knowledge, Running Firewater.
-- [ ] Boss model IDs missing for 42 of 73 bosses (they fall back to the NPC ID). Fill in `disp` in `gen_bosses.py` from wowhead.com/forever/npc=ID (the page's `data-mv-display-id`; it only shows in a normal browser, checked Dec 30, 2026).
+- [ ] Korrak the Bloodrager (Alliance): Forever databases confirm only the turn-in, Lieutenant Haggerdin; that he also gives the quest is from Classic. Check in game.
+- [ ] Boss model IDs missing for 42 of 73 bosses (they fall back to the NPC ID). Fill in `disp` in `gen_bosses.py` from wowhead.com/forever/npc=ID (the page's `data-mv-display-id`; Wowhead refused script requests on Dec 30, 2026, so read it in a normal browser).
 - [ ] Formula sources missing: Enchant Gloves - Shadow Power, Enchant Gloves - Fire Power, Enchant Weapon - Spell Power. Databases only list Ahn'Qiraj and Molten Core, which aren't in Forever yet.
-- [ ] Protection Warrior raid alternatives for Shoulder to Trinket: only Icy Veins' own raid set is in, not its other options.
-- [ ] Demonic Rune source (shows "Auction House").
+- [ ] Protection Warrior raid alternatives from Shoulder on: only Icy Veins' raid set is in for those slots, not its other options.
 - [ ] Merchant's Favor vendors: reputation level needed for the newer formulas (Wowhead lists only the price).
 
 ---

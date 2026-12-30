@@ -580,9 +580,9 @@ function ns.FitFooter()
   local last = f.checks[#f.checks]
   local lbl = last and last.label
   if not (lbl and lbl:IsShown()) then return end
-  local right = lbl.GetRight and tonumber(lbl:GetRight())
-  local fr = f.GetRight and tonumber(f:GetRight())
-  local sw = f.source.GetStringWidth and tonumber(f.source:GetStringWidth())
+  local right = lbl.GetRight and tonumber((lbl:GetRight()))
+  local fr = f.GetRight and tonumber((f:GetRight()))
+  local sw = f.source.GetStringWidth and tonumber((f.source:GetStringWidth()))
   if not (right and fr and sw) then return end
   f.source:SetShown(fr - 30 - sw > right + 12)
 end

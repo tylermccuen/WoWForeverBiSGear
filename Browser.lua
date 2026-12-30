@@ -1832,6 +1832,14 @@ local function createCard(i)
         st.rateTag = card:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
         st.rateTag:SetPoint("RIGHT", st.block, "RIGHT", -5, 0)
         st.rateTag:SetTextColor(1, 0.95, 0.85)
+        -- boss drops: a small skull on the step, across from the drop chance. It is
+        -- its own texture because an icon inside the wrapped source text gets drawn
+        -- a line too high, on top of the item's name.
+        st.skull = card:CreateTexture(nil, "OVERLAY")
+        st.skull:SetTexture("Interface\\TargetingFrame\\UI-TargetingFrame-Skull")
+        st.skull:SetSize(12, 12)
+        st.skull:SetPoint("LEFT", st.block, "LEFT", 5, 0)
+        st.skull:Hide()
         -- boss / quest: brighter, up to two lines, click for details
         st.src = card:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         st.src:SetPoint("BOTTOM", st.block, "TOP", 0, 3)
@@ -1965,7 +1973,7 @@ local function fillStep(card, st, place, d, holiday, d2)
     end
     if st.sparkle then ns.ShowSparkle(st.sparkle, on, two and 38 or 44) end
     if not on or two then st.rateTag:SetText("") end
-    if not on then st.btn.data = nil; st.srcHit:Hide() return end
+    if not on then st.btn.data = nil; st.srcHit:Hide(); st.skull:Hide() return end
     st.trophy:ClearAllPoints()
     st.trophy:SetPoint("CENTER", st.block, "CENTER", 0, 0)
     st.trophy:SetTexture(ns.PlaceIcon(place))
@@ -1996,10 +2004,10 @@ local function fillStep(card, st, place, d, holiday, d2)
         local isQuest = text:find("^Quest: ") ~= nil
         if isQuest then text = text:sub(8) end
         if isQuest or st.quests or st.questInLog then text = "|cffffd100Quest:|r " .. text end
-        if st.boss then text = ns.BOSS_ICON .. text end
         st.rateTag:SetText(rate and ns.FormatChance(rate) or "")
         st.src:SetText(ns.AnnotateCost(text))
     end
+    st.skull:SetShown(not two and st.boss ~= nil)
     local clickable = not two and (st.boss or st.quests or st.questInLog) ~= nil
     st.srcHit:SetShown(on and clickable)
     if st.sparkle2 then ns.ShowSparkle(st.sparkle2, two, 38) end
