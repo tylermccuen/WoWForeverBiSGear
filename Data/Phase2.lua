@@ -156,6 +156,22 @@ local guides = {
         { "Main Hand", 280207, "Hyjal Summit: The Wild King" },   -- Amalgamation Splitter
         { "Off Hand", 278216, "Hyjal Summit: Ancient of Decay" },   -- Bulwark of Lost Seasons
         { "Ranged",   278666, "Barrow Deeps: Chillhowl" },   -- Crystalstring Hornbow
+    }, alts = {   -- Icy Veins raid list, then its other options
+        { "Head",     280910, "Onyxia's Lair: Onyxia (tier token)" },   -- Greathelm of Glory
+        { "Shoulder", 280909, "Hyjal Summit: Kathris the Haunted (tier token)" },   -- Pauldrons of Glory
+        { "Legs",     280907, "Barrow Deeps: Sonya Darkhallow (tier token)" },   -- Legguards of Glory
+        { "Back",     278412, "Hyjal Summit: Tracker Stillwind" },   -- Cloak of the Unerring
+        { "Feet",     280906, "Hyjal Summit: Tracker Stillwind (tier token)" },   -- Sabatons of Glory
+        { "Wrist",    278549, "Onyxia's Lair: Onyxia" },   -- Bracers of Royal Authority
+        { "Main Hand", 280022, "Shaper's Terrace: Direhorn Matriarch" },   -- Scaleguard Scimitar
+        { "Main Hand",  14555, "World drop (binds when equipped, Auction House)" },   -- Alcor's Sunrazor
+        { "Off Hand",  19321, "Stormpike Guard / Frostwolf Clan (Exalted)" },   -- The Immovable Object
+        { "Off Hand",  18499, "Dire Maul North: Gordok Tribute" },   -- Barrier Shield
+        { "Ranged",    18323, "Dire Maul East: Zevrim Thornhoof" },   -- Satyr's Bow
+        { "Ranged",    12651, "Lower Blackrock Spire: Shadow Hunter Vosh'gajin" },   -- Blackcrow
+        { "Head",     278488, "Hyjal Summit: The Wild King" },   -- Thaloruun, Crown of the Wild King
+        { "Head",     226860, "Dungeon Set 2 quest: Saving the Best for Last" },   -- Crown of Heroism
+        { "Head",     226869, "Dungeon Set 2 quest: Saving the Best for Last" },   -- Faceguard of Heroism
     } },
     { class = "PALADIN", spec = "Holy", url = SRC .. "holy-paladin/", items = {
         { "Head",     278247, "Hyjal Summit: Ancient of Decay" },   -- Hood of Twisted Renewal
@@ -176,11 +192,12 @@ local guides = {
         { "Off Hand", 279262, "Crafted: Blacksmithing" },   -- Evergreen Shield
         { "Relic",    272436, "Pix Xizzix (Booty Bay): 50 Tarnished Undermine Real" },   -- Libram of Economy
     }, alts = {   -- Icy Veins raid list, then its other options
-        { "Hands",    278407, "Hyjal Summit: Council of Thorns" },   -- Gloves of Flourishing Grace
         { "Legs",     278967, "Barrow Deeps: Ravus and Darlissa" },   -- Kilt of Eternal Devotion
-        { "Back",     278317, "Hyjal Summit: Elder Minderel" },   -- Shroud of Vitality
         { "Feet",     279496, "Barrow Deeps: Khalith the Dreadspinner" },   -- Broodweaver's Sabatons
         { "Finger",   278519, "Hyjal Summit: Bandalar" },   -- Votive Ring
+        { "Trinket",  270276, "Quest: Saving Sharpbeak (The Hinterlands)" },   -- Cleansed Vilebranch Icon
+        { "Hands",    278407, "Hyjal Summit: Council of Thorns" },   -- Gloves of Flourishing Grace
+        { "Back",     278317, "Hyjal Summit: Elder Minderel" },   -- Shroud of Vitality
         { "Main Hand", 278551, "Onyxia's Lair: Onyxia" },   -- Matron's Call
         { "Main Hand", 272681, "PvP: Horde Rank 14" },   -- Premier High Warlord's Battle Mace
         { "Main Hand", 276404, "Stratholme: Crimson Hammersmith" },   -- Masterwork Crimson Hammer
@@ -219,7 +236,6 @@ local guides = {
         { "Neck",      18317, "Dire Maul East: Hydrospawn" },   -- Tempest Talisman
         { "Finger",   280213, "Hyjal Summit: The Wild King" },   -- Darkened Apotheosis Signet
         { "Finger",   275983, "The Watchers (Exalted)" },   -- Warden's Signet of Resolve
-        { "Trinket",  270276, "Quest: Saving Sharpbeak (The Hinterlands)" },   -- Cleansed Vilebranch Icon
         { "Trinket",   11819, "Blackrock Depths: Golem Lord Argelmach" },   -- Second Wind
     } },
     { class = "PALADIN", spec = "Protection", url = SRC .. "protection-paladin/", items = {
@@ -682,28 +698,31 @@ local guides = {
         { "Wand",     279246, "Crafted: Enchanting" },   -- Torch of Light
     }, alts = {   -- Icy Veins raid list, then its other options
         { "Head",     280918, "Onyxia's Lair: Onyxia (tier token)" },   -- Halo of Conviction
+        { "Hands",    280913, "Barrow Deeps: Ravus and Darlissa (tier token)" },   -- Handguards of Conviction
         { "Neck",      18723, "Stratholme: Ramstein the Gorger" },   -- Animated Chain Necklace
         { "Shoulder", 280917, "Hyjal Summit: Kathris the Haunted (tier token)" },   -- Pauldrons of Conviction
-        { "Chest",    280912, "Hyjal Summit: The Wild King (tier token)" },   -- Robes of Conviction
-        { "Wrist",    278505, "Hyjal Summit: Kathris the Haunted" },   -- Shackles of Lost Sisters
-        { "Hands",    280913, "Barrow Deeps: Ravus and Darlissa (tier token)" },   -- Handguards of Conviction
         { "Feet",     280914, "Hyjal Summit: Tracker Stillwind (tier token)" },   -- Boots of Conviction
+        { "Chest",    280912, "Hyjal Summit: The Wild King (tier token)" },   -- Robes of Conviction
         { "Finger",   278519, "Hyjal Summit: Bandalar" },   -- Votive Ring
         { "Trinket",   18371, "Dire Maul West: Magister Kalendris" },   -- Mindtap Talisman
+        { "Wrist",    278505, "Hyjal Summit: Kathris the Haunted" },   -- Shackles of Lost Sisters
         { "Wand",     278667, "Barrow Deeps: Well of Sorrow" },   -- Sorrow's Reflection
         { "Main Hand",  13360, "Stratholme: Balnazzar" },   -- Gift of the Elven Magi
         { "Off Hand",  15805, "Quest: Kirtonos the Herald (Scholomance)" },   -- Penelope's Rose
+        { "Off Hand", 278405, "Hyjal Summit: Nythus the Dreambound" },   -- Despair's End
         { "Wand",     278305, "Hyjal Summit: Anara Chillwind" },   -- Wand of Pale Light
+        { "Wand",     249385, "Crafted: Enchanting (own use only)" },   -- Brilliant Wand
         { "Head",     278318, "Hyjal Summit: Elder Minderel" },   -- Headdress of Enduring Faith
         { "Head",      14140, "Crafted: Tailoring" },   -- Mooncloth Circlet
         { "Shoulder", 278263, "Hyjal Summit: Time-Lost Battalion" },   -- Spritewing Mantle
         { "Shoulder", 226951, "Dungeon Set 2 quest: Anthion's Parting Words" },   -- Virtuous Mantle
         { "Back",     276072, "Scholomance: Vectus" },   -- Soulwoven Drape
+        { "Back",      18389, "Dire Maul West: Immol'thar" },   -- Cloak of the Cosmos
         { "Chest",     14154, "Crafted: Tailoring" },   -- Truefaith Vestments
         { "Chest",     12462, "Sunken Temple: Avatar of Hakkar (very rare)" },   -- Embrace of the Wind Serpent
-        { "Chest",    278299, "Hyjal Summit: Anara Chillwind" },   -- Robe of Veiled Stars
         { "Wrist",     13958, "Quest: Warlord's Command / Maxwell's Mission (Lower Blackrock Spire)" },   -- Wyrmthalak's Shackles
         { "Wrist",     19595, "Silverwing Sentinels / Warsong Outriders (Exalted)" },   -- Dryad's Wrist Bindings
+        { "Hands",    254095, "Crafted: Tailoring" },   -- Gilded Gloves
         { "Hands",     18409, "Crafted: Tailoring" },   -- Mooncloth Gloves
         { "Waist",     18405, "Crafted: Tailoring" },   -- Belt of the Archmage
         { "Legs",     278203, "Hyjal Summit: Bandalar" },   -- Moonwoven Leggings
@@ -714,6 +733,7 @@ local guides = {
         { "Neck",       1443, "World drop (binds when equipped, Auction House)" },   -- Jeweled Amulet of Cainwyn
         { "Finger",   280213, "Hyjal Summit: The Wild King" },   -- Darkened Apotheosis Signet
         { "Finger",   275740, "Quest: Work Well Done (Mount Hyjal)" },   -- Ring of Nature's Cycles
+        { "Trinket",   17064, "Onyxia's Lair: Onyxia" },   -- Shard of the Scale
         { "Trinket",   12930, "Upper Blackrock Spire: Jed Runewatcher" },   -- Briarwood Reed
     } },
     { class = "PRIEST", spec = "Holy", url = SRC .. "holy-priest/", items = {
@@ -830,33 +850,36 @@ local guides = {
         { "Off Hand", 278658, "Barrow Deeps: Amethrax" },   -- Crystalline Rampart
         { "Relic",     23199, "World drop" },   -- Totem of the Storm
     }, alts = {   -- Icy Veins raid list, then its other options
-        { "Chest",    278236, "Hyjal Summit: Ancient of Decay" },   -- Robe of Withered Boughs
-        { "Finger",   275982, "The Watchers (Exalted)" },   -- Warden's Signet of Brilliance
-        { "Head",     227002, "Dungeon Set 2 quest: Saving the Best for Last" },   -- Coif of The Five Thunders
-        { "Head",      22267, "Upper Blackrock Spire: General Drakkisath" },   -- Spellweaver's Turban
-        { "Neck",      22403, "Stratholme: Cannon Master Willey" },   -- Nacreous Shell Necklace
-        { "Neck",      19426, "Darkmoon Faire: 1,200 tickets" },   -- Orb of the Darkmoon
-        { "Shoulder", 227003, "Dungeon Set 2 quest: Anthion's Parting Words" },   -- Pauldrons of The Five Thunders
-        { "Shoulder",  19050, "Crafted: Tailoring" },   -- Mantle of the Timbermaw
-        { "Back",     272411, "Pix Xizzix (Booty Bay): 75 Tarnished Undermine Real" },   -- Arcanoweave Cloak
-        { "Chest",    280057, "Blackmaw Hold: Impaan the Imprisoner" },   -- Robes of Dark Summons
-        { "Chest",     13314, "Scholomance: Ras Frostwhisper" },   -- Alanna's Embrace
-        { "Wrist",    227001, "Dungeon Set 2 quest: An Earnest Proposition" },   -- Bindings of The Five Thunders
-        { "Wrist",     19595, "Silverwing Sentinels / Warsong Outriders (Exalted)" },   -- Dryad's Wrist Bindings
-        { "Hands",    227006, "Dungeon Set 2 quest: Just Compensation" },   -- Gauntlets of The Five Thunders
-        { "Waist",    227008, "Dungeon Set 2 quest: Just Compensation" },   -- Cord of The Five Thunders
-        { "Waist",     18405, "Crafted: Tailoring" },   -- Belt of the Archmage
-        { "Legs",     252486, "Crafted: Leatherworking" },   -- Ironfeather Leggings
-        { "Legs",     252606, "Crafted: Leatherworking" },   -- Pristine Scorpid Leggings
-        { "Feet",     227007, "Dungeon Set 2 quest: Anthion's Parting Words" },   -- Slippers of The Five Thunders
-        { "Trinket",   13968, "Quest: For The Horde! / General Drakkisath's Demise (Blackrock Spire)" },   -- Eye of the Beast
-        { "Trinket",   12930, "Upper Blackrock Spire: Jed Runewatcher" },   -- Briarwood Reed
+        { "Main Hand", 278668, "Barrow Deeps: Elder Tangleclaw" },   -- The Tangleclaw
         { "Main Hand", 278454, "Hyjal Summit: Council of Thorns" },   -- Astralthorn Dagger
-        { "Main Hand", 279513, "Hyjal Summit: trash" },   -- Dream's Divide
         { "Off Hand",  19315, "Stormpike Guard / Frostwolf Clan (Exalted)" },   -- Therazane's Touch
-        { "Off Hand",  18316, "Dire Maul East: Pusillin" },   -- Obsidian Bauble
+        { "Off Hand", 279262, "Crafted: Blacksmithing" },   -- Evergreen Shield
         { "Relic",    228176, "Pix Xizzix (Booty Bay): 15 Tarnished Undermine Real" },   -- Totem of Thunder
         { "Relic",    272433, "Pix Xizzix (Booty Bay): 50 Tarnished Undermine Real" },   -- Burning Totem
+        { "Head",     278615, "Barrow Deeps: Chillhowl" },   -- Crown of the Hollow Queen
+        { "Head",     280963, "Onyxia's Lair: Onyxia (tier token)" },   -- Spiritcaller Headdress
+        { "Shoulder", 278946, "Barrow Deeps: Umbrinoth" },   -- Deepburn Mantle
+        { "Shoulder", 278607, "Barrow Deeps: Chillhowl" },   -- Auroral Epaulets
+        { "Back",     278539, "Hyjal Summit: Time-Lost Battalion" },   -- Astral Veil
+        { "Back",     272411, "Pix Xizzix (Booty Bay): 75 Tarnished Undermine Real" },   -- Arcanoweave Cloak
+        { "Chest",    278236, "Hyjal Summit: Ancient of Decay" },   -- Robe of Withered Boughs
+        { "Chest",    278931, "Barrow Deeps: Well of Sorrow" },   -- Breastplate of the Drowned Moon
+        { "Wrist",    278943, "Barrow Deeps: Del'lynar Songwood" },   -- Bracers of Elsewhere
+        { "Wrist",    280208, "Hyjal Summit: The Wild King" },   -- Bracers of the Unmade King
+        { "Hands",    278941, "Barrow Deeps: Del'lynar Songwood" },   -- Songwood Grasps
+        { "Hands",    278971, "Barrow Deeps: Del'lynar Songwood" },   -- Gloves of Distant Self
+        { "Waist",    278204, "Hyjal Summit: Bandalar" },   -- Wildkeeper's Cord
+        { "Waist",    227008, "Dungeon Set 2 quest: Just Compensation" },   -- Cord of The Five Thunders
+        { "Legs",     252486, "Crafted: Leatherworking" },   -- Ironfeather Leggings
+        { "Legs",     278443, "Hyjal Summit: Council of Thorns" },   -- Leggings of Ancient Council
+        { "Feet",     278274, "Hyjal Summit: Sylvestris Dusksong" },   -- Summitrider Footpads
+        { "Feet",     278966, "Barrow Deeps: Ravus and Darlissa" },   -- Footpads of Secret Trysts
+        { "Neck",     278546, "Hyjal Summit: Sylvestris Dusksong" },   -- Shockseed Amulet
+        { "Neck",      19426, "Darkmoon Faire: 1,200 tickets" },   -- Orb of the Darkmoon
+        { "Finger",   275982, "The Watchers (Exalted)" },   -- Warden's Signet of Brilliance
+        { "Finger",   272406, "Pix Xizzix (Booty Bay): 75 Tarnished Undermine Real" },   -- Channeler's Ring
+        { "Trinket",   18471, "Quest: Frost Shock and You (Dire Maul West)" },   -- Royal Seal of Eldre'Thalas
+        { "Trinket",  278975, "Barrow Deeps: Del'lynar Songwood" },   -- Inverted Stopwatch
     } },
     { class = "SHAMAN", spec = "Enhancement", url = SRC .. "enhancement-shaman/", items = {
         { "Head",     278488, "Hyjal Summit: The Wild King" },   -- Thaloruun, Crown of the Wild King
@@ -930,29 +953,29 @@ local guides = {
         { "Trinket",   11819, "Blackrock Depths: Golem Lord Argelmach" },   -- Second Wind
         { "Relic",    249398, "Crafted: Enchanting" },   -- Polished Driftwood Icon
         { "Main Hand", 278223, "Hyjal Summit: Elder Minderel" },   -- Fang of the Forlorn
-        { "Main Hand",  13360, "Stratholme: Balnazzar" },   -- Gift of the Elven Magi
         { "Off Hand",  19312, "Stormpike Guard / Frostwolf Clan (Exalted)" },   -- Lei of the Lifegiver
-        { "Off Hand",  11928, "Blackrock Depths: Emperor Dagran Thaurissan" },   -- Thaurissan's Royal Scepter
+        { "Off Hand", 279262, "Crafted: Blacksmithing" },   -- Evergreen Shield
+        { "Off Hand", 278405, "Hyjal Summit: Nythus the Dreambound" },   -- Despair's End
         { "Relic",     23200, "Scholomance: Trash Drop" },   -- Totem of Sustaining
         { "Relic",    272431, "Pix Xizzix (Booty Bay): 50 Tarnished Undermine Real" },   -- Tidal Totem
         { "Head",     252561, "Crafted: Leatherworking" },   -- Living Crown
-        { "Head",     278914, "Barrow Deeps: Amethrax" },   -- Crystalheart Skullcap
-        { "Shoulder", 280944, "Hyjal Summit: Kathris the Haunted (tier token)" },   -- Spiritcaller Epaulets
-        { "Shoulder", 227011, "Dungeon Set 2 quest: Anthion's Parting Words" },   -- Mantle of The Five Thunders
+        { "Shoulder", 278263, "Hyjal Summit: Time-Lost Battalion" },   -- Spritewing Mantle
+        { "Shoulder", 279487, "Hyjal Summit: Anara Chillwind" },   -- Shoulders of the First Priestess
         { "Back",      18510, "Crafted: Leatherworking" },   -- Hide of the Wild
-        { "Back",     272413, "Pix Xizzix (Booty Bay): 75 Tarnished Undermine Real" },   -- Drape of Recovery
-        { "Chest",     13346, "Stratholme: Baron Rivendare" },   -- Robes of the Exalted
-        { "Chest",     15047, "Crafted: Leatherworking" },   -- Red Dragonscale Breastplate
-        { "Wrist",     13969, "Scholomance: Kirtonos the Herald" },   -- Loomguard Armbraces
-        { "Hands",     12554, "Blackrock Depths: Princess Moira Bronzebeard" },   -- Hands of the Exalted Herald
-        { "Hands",    227014, "Dungeon Set 2 quest: Just Compensation" },   -- Grasp of The Five Thunders
-        { "Waist",     14553, "World drop (binds when equipped, Auction House)" },   -- Sash of Mercy
-        { "Waist",     19047, "Crafted: Tailoring" },   -- Wisdom of the Timbermaw
-        { "Legs",      18386, "Dire Maul West: Illyanna Ravenoak" },   -- Padre's Trousers
-        { "Legs",     227012, "Dungeon Set 2 quest: Anthion's Parting Words" },   -- Leggings of The Five Thunders
-        { "Feet",     227015, "Dungeon Set 2 quest: Anthion's Parting Words" },   -- Greaves of The Five Thunders
+        { "Back",     280205, "Hyjal Summit: The Wild King" },   -- Cloak of Wild Majesty
+        { "Chest",    278608, "Barrow Deeps: Umbrinoth" },   -- Demonhide Harness
+        { "Chest",    278420, "Hyjal Summit: Old Gloomlurker" },   -- Robe of Unseen Whispers
+        { "Wrist",    279494, "Barrow Deeps: Amethrax" },   -- Vambraces of Echoing Stone
+        { "Hands",    278923, "Barrow Deeps: Umbrinoth" },   -- Grips of Tortured Worlds
+        { "Hands",    278508, "Hyjal Summit: Old Gloomlurker" },   -- Last Seer's Handwraps
+        { "Waist",    278986, "Barrow Deeps: Umbrinoth" },   -- Defiance Waistcord
+        { "Waist",    278392, "Hyjal Summit: Council of Thorns" },   -- Grovemender's Cinch
+        { "Legs",     278448, "Hyjal Summit: Nythus the Dreambound" },   -- Lucid Slumber Leggings
+        { "Legs",     278967, "Barrow Deeps: Ravus and Darlissa" },   -- Kilt of Eternal Devotion
+        { "Feet",     278455, "Hyjal Summit: Council of Thorns" },   -- Footwraps of Serenity
+        { "Neck",       1443, "World drop (binds when equipped, Auction House)" },   -- Jeweled Amulet of Cainwyn
         { "Neck",      18723, "Stratholme: Ramstein the Gorger" },   -- Animated Chain Necklace
-        { "Neck",     278453, "Hyjal Summit: Kathris the Haunted" },   -- Whisperchain Amulet
+        { "Finger",   280213, "Hyjal Summit: The Wild King" },   -- Darkened Apotheosis Signet
         { "Trinket",   19288, "Darkmoon Faire: 1,200 tickets" },   -- Darkmoon Card: Blue Dragon
     } },
     { class = "MAGE", spec = "Arcane", url = SRC .. "arcane-mage/", items = {
@@ -1376,8 +1399,150 @@ if #guides == 0 then ns.RegisterPreview({
     sources = "Dates: Blizzard's WoW Forever roadmap (via icy-veins.com). Raids and tier sets: wowhead.com/forever.",
 }) end
 
--- Enchants and consumables don't change with the raid lists yet: borrow the
--- Pre-raid ones (the weapon enchant follows this list's weapon).
+-- Enchants for the specs whose raid list differs from pre-raid (wowtbc.gg t1.enchants,
+-- Dec 30, 2026; generated by tools/data/gen_enchants.py).
+local RAID_ENCHANTS = {
+    ["WARLOCK:Affliction"] = {
+        { "Head", 18330, "Quest: Libram of Focus (Dire Maul)", note = "+8 spell damage and healing" },
+        { "Neck", 273631, "Enchanting", note = "+6 spell power" },
+        { "Shoulder", 18182, "Vendor: Argent Dawn quartermasters (Exalted)", note = "+5 to all resistances" },
+        { "Chest", 252487, "Crafted: Leatherworking", note = "Spell power +6, armor +40" },
+        { "Wrist", 273606, "Enchanting", note = "+16 spell power" },
+        { "Hands", 273579, "Enchanting", note = "Shadow damage +20" },
+        { "Legs", 18330, "Quest: Libram of Focus (Dire Maul)", note = "+8 spell damage and healing" },
+        { "Feet", 289559, "Enchanting", note = "Movement speed +8%" },
+        { "Weapon", 273601, "Enchanting", note = "+65 spell power" },
+    },
+    ["MAGE:Arcane"] = {
+        { "Head", 18329, "Quest: Libram of Rapidity (Dire Maul)", note = "Haste +1%" },
+        { "Neck", 273631, "Enchanting", note = "+6 spell power" },
+        { "Shoulder", 18182, "Vendor: Argent Dawn quartermasters (Exalted)", note = "+5 to all resistances" },
+        { "Chest", 273560, "Enchanting", note = "Intellect +10" },
+        { "Wrist", 273606, "Enchanting", note = "+16 spell power" },
+        { "Hands", 273595, "Enchanting", note = "Arcane damage +20" },
+        { "Legs", 18329, "Quest: Libram of Rapidity (Dire Maul)", note = "Haste +1%" },
+        { "Feet", 289559, "Enchanting", note = "Movement speed +8%" },
+        { "Weapon", 273601, "Enchanting", note = "+65 spell power" },
+    },
+    ["DRUID:Balance"] = {
+        { "Head", 18329, "Quest: Libram of Rapidity (Dire Maul)", note = "Haste +1%" },
+        { "Neck", 273631, "Enchanting", note = "+6 spell power" },
+        { "Shoulder", 18182, "Vendor: Argent Dawn quartermasters (Exalted)", note = "+5 to all resistances" },
+        { "Chest", 252487, "Crafted: Leatherworking", note = "Spell power +6, armor +40" },
+        { "Wrist", 273606, "Enchanting", note = "+16 spell power" },
+        { "Hands", 273595, "Enchanting", note = "Arcane damage +20" },
+        { "Legs", 18329, "Quest: Libram of Rapidity (Dire Maul)", note = "Haste +1%" },
+        { "Feet", 289559, "Enchanting", note = "Movement speed +8%" },
+        { "Weapon", 273601, "Enchanting", note = "+65 spell power" },
+    },
+    ["WARLOCK:Demonology"] = {
+        { "Head", 18330, "Quest: Libram of Focus (Dire Maul)", note = "+8 spell damage and healing" },
+        { "Neck", 273631, "Enchanting", note = "+6 spell power" },
+        { "Shoulder", 18182, "Vendor: Argent Dawn quartermasters (Exalted)", note = "+5 to all resistances" },
+        { "Chest", 252487, "Crafted: Leatherworking", note = "Spell power +6, armor +40" },
+        { "Wrist", 273606, "Enchanting", note = "+16 spell power" },
+        { "Hands", 273581, "Enchanting", note = "Fire damage +20" },
+        { "Legs", 18330, "Quest: Libram of Focus (Dire Maul)", note = "+8 spell damage and healing" },
+        { "Feet", 289559, "Enchanting", note = "Movement speed +8%" },
+        { "Weapon", 273601, "Enchanting", note = "+65 spell power" },
+    },
+    ["WARLOCK:Destruction"] = {
+        { "Head", 18330, "Quest: Libram of Focus (Dire Maul)", note = "+8 spell damage and healing" },
+        { "Neck", 273631, "Enchanting", note = "+6 spell power" },
+        { "Shoulder", 18182, "Vendor: Argent Dawn quartermasters (Exalted)", note = "+5 to all resistances" },
+        { "Chest", 252487, "Crafted: Leatherworking", note = "Spell power +6, armor +40" },
+        { "Wrist", 273606, "Enchanting", note = "+16 spell power" },
+        { "Hands", 273581, "Enchanting", note = "Fire damage +20" },
+        { "Legs", 18330, "Quest: Libram of Focus (Dire Maul)", note = "+8 spell damage and healing" },
+        { "Feet", 289559, "Enchanting", note = "Movement speed +8%" },
+        { "Weapon", 273601, "Enchanting", note = "+65 spell power" },
+    },
+    ["SHAMAN:Elemental"] = {
+        { "Head", 18329, "Quest: Libram of Rapidity (Dire Maul)", note = "Haste +1%" },
+        { "Neck", 273631, "Enchanting", note = "+6 spell power" },
+        { "Shoulder", 18182, "Vendor: Argent Dawn quartermasters (Exalted)", note = "+5 to all resistances" },
+        { "Chest", 252487, "Crafted: Leatherworking", note = "Spell power +6, armor +40" },
+        { "Wrist", 273606, "Enchanting", note = "+16 spell power" },
+        { "Hands", 273624, "Enchanting", note = "Nature damage +20" },
+        { "Legs", 18329, "Quest: Libram of Rapidity (Dire Maul)", note = "Haste +1%" },
+        { "Feet", 289559, "Enchanting", note = "Movement speed +8%" },
+        { "Weapon", 273629, "Enchanting", note = "Revelation" },
+        { "Off Hand", 273605, "Enchanting", note = "+1% crit" },
+    },
+    ["SHAMAN:Enhancement"] = {
+        { "Head", 18329, "Quest: Libram of Rapidity (Dire Maul)", note = "Haste +1%" },
+        { "Neck", 273630, "Enchanting", note = "Strength +5" },
+        { "Shoulder", 18182, "Vendor: Argent Dawn quartermasters (Exalted)", note = "+5 to all resistances" },
+        { "Back", 273604, "Enchanting", note = "Agility +5" },
+        { "Chest", 273558, "Enchanting", note = "All stats +4" },
+        { "Wrist", 273606, "Enchanting", note = "+16 spell power" },
+        { "Hands", 273623, "Enchanting", note = "Strength +15" },
+        { "Legs", 18329, "Quest: Libram of Rapidity (Dire Maul)", note = "Haste +1%" },
+        { "Feet", 289559, "Enchanting", note = "Movement speed +8%" },
+        { "Weapon", 273601, "Enchanting", note = "+65 spell power" },
+    },
+    ["MAGE:Fire"] = {
+        { "Head", 18330, "Quest: Libram of Focus (Dire Maul)", note = "+8 spell damage and healing" },
+        { "Neck", 273631, "Enchanting", note = "+6 spell power" },
+        { "Shoulder", 18182, "Vendor: Argent Dawn quartermasters (Exalted)", note = "+5 to all resistances" },
+        { "Chest", 252487, "Crafted: Leatherworking", note = "Spell power +6, armor +40" },
+        { "Wrist", 273606, "Enchanting", note = "+16 spell power" },
+        { "Hands", 273581, "Enchanting", note = "Fire damage +20" },
+        { "Legs", 18330, "Quest: Libram of Focus (Dire Maul)", note = "+8 spell damage and healing" },
+        { "Feet", 289559, "Enchanting", note = "Movement speed +8%" },
+        { "Weapon", 273601, "Enchanting", note = "+65 spell power" },
+    },
+    ["MAGE:Frost"] = {
+        { "Head", 18329, "Quest: Libram of Rapidity (Dire Maul)", note = "Haste +1%" },
+        { "Neck", 273631, "Enchanting", note = "+6 spell power" },
+        { "Shoulder", 18182, "Vendor: Argent Dawn quartermasters (Exalted)", note = "+5 to all resistances" },
+        { "Chest", 252487, "Crafted: Leatherworking", note = "Spell power +6, armor +40" },
+        { "Wrist", 273606, "Enchanting", note = "+16 spell power" },
+        { "Hands", 273544, "Enchanting", note = "Haste +1%" },
+        { "Legs", 18329, "Quest: Libram of Rapidity (Dire Maul)", note = "Haste +1%" },
+        { "Feet", 289559, "Enchanting", note = "Movement speed +8%" },
+        { "Weapon", 273601, "Enchanting", note = "+65 spell power" },
+    },
+    ["WARRIOR:Protection"] = {
+        { "Head", 11642, "Quest: Libram of Constitution (Burning Steppes)", note = "Health +150" },
+        { "Neck", 273633, "Enchanting", note = "Agility +5" },
+        { "Shoulder", 18182, "Vendor: Argent Dawn quartermasters (Exalted)", note = "+5 to all resistances" },
+        { "Back", 273604, "Enchanting", note = "Agility +5" },
+        { "Chest", 279258, "Crafted: Leatherworking", note = "Defense +4, stamina +10" },
+        { "Wrist", 273548, "Enchanting", note = "Stamina +9" },
+        { "Hands", 279258, "Crafted: Leatherworking", note = "Defense +4, stamina +10" },
+        { "Legs", 279258, "Crafted: Leatherworking", note = "Defense +4, stamina +10" },
+        { "Feet", 289559, "Enchanting", note = "Movement speed +8%" },
+        { "Weapon", 273566, "Enchanting", note = "Crusader proc: heal and +100 Strength" },
+        { "Off Hand", 12645, "Crafted: Blacksmithing", note = "20-30 damage when you block" },
+    },
+    ["SHAMAN:Restoration"] = {
+        { "Head", 11648, "Quest: Libram of Voracity (Burning Steppes)", note = "Intellect +8" },
+        { "Neck", 273632, "Enchanting", note = "Healing +11, spell damage +4" },
+        { "Shoulder", 18182, "Vendor: Argent Dawn quartermasters (Exalted)", note = "+5 to all resistances" },
+        { "Chest", 273560, "Enchanting", note = "Intellect +10" },
+        { "Wrist", 273575, "Enchanting", note = "Healing +24" },
+        { "Hands", 252487, "Crafted: Leatherworking", note = "Spell power +6, armor +40" },
+        { "Legs", 11648, "Quest: Libram of Voracity (Burning Steppes)", note = "Intellect +8" },
+        { "Feet", 289559, "Enchanting", note = "Movement speed +8%" },
+        { "Weapon", 273627, "Enchanting", note = "Insight" },
+        { "Off Hand", 273599, "Enchanting", note = "Spirit +12" },
+    },
+    ["PRIEST:Shadow"] = {
+        { "Head", 18330, "Quest: Libram of Focus (Dire Maul)", note = "+8 spell damage and healing" },
+        { "Neck", 273631, "Enchanting", note = "+6 spell power" },
+        { "Shoulder", 18182, "Vendor: Argent Dawn quartermasters (Exalted)", note = "+5 to all resistances" },
+        { "Chest", 252487, "Crafted: Leatherworking", note = "Spell power +6, armor +40" },
+        { "Wrist", 273606, "Enchanting", note = "+16 spell power" },
+        { "Hands", 273579, "Enchanting", note = "Shadow damage +20" },
+        { "Legs", 18330, "Quest: Libram of Focus (Dire Maul)", note = "+8 spell damage and healing" },
+        { "Feet", 289559, "Enchanting", note = "Movement speed +8%" },
+        { "Weapon", 273601, "Enchanting", note = "+65 spell power" },
+    },
+}
+
+-- Everything else (and all consumables) borrows the Pre-raid lists; the weapon
+-- enchant follows this list's weapon.
 if #guides > 0 and ns.Phases[1] then
     local preraid = {}
     for _, pg in ipairs(ns.Phases[1].guides) do preraid[pg.class .. ":" .. pg.spec] = pg end
@@ -1388,9 +1553,10 @@ if #guides > 0 and ns.Phases[1] then
             for _, it in ipairs(g.items) do if it[1] == "Two Hand" then twoHand = true end end
             if pre.enchants and not g.enchants then
                 g.enchants = {}
-                for _, row in ipairs(pre.enchants) do
+                for _, row in ipairs(RAID_ENCHANTS[g.class .. ":" .. g.spec] or pre.enchants) do
                     local slot = row[1]
-                    if slot == "Two Hand" and not twoHand then slot = "Main Hand"
+                    if slot == "Weapon" then slot = twoHand and "Two Hand" or "Main Hand"
+                    elseif slot == "Two Hand" and not twoHand then slot = "Main Hand"
                     elseif slot == "Main Hand" and twoHand then slot = "Two Hand" end
                     table.insert(g.enchants, { slot, row[2], row[3], note = row.note })
                 end

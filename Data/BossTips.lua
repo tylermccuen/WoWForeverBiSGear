@@ -5,20 +5,23 @@ local _, ns = ...
     before the pull. Shown on the Bosses tab.
     Checked Dec 11, 2026 (after the Dec 10 raid tuning) against Method's WoW
     Forever boss guides, Warcraft Tavern's Forever raid guides, Icy Veins'
-    Onyxia guide and Blizzard's Dec 10 hotfix notes. Bosses that no trusted
-    guide covers yet say so instead of guessing.
+    Onyxia guide and Blizzard's Dec 10 hotfix notes. The last three bosses of
+    Barrow Deeps, Umbrinoth and the last five of Hyjal Summit were added on
+    Dec 30, 2026 (Method, cross-checked with Warcraft Tavern and Destructoid
+    where they cover the fight). A boss without a trusted guide says so
+    instead of guessing.
     [raid] = { { boss, "tip", "tip", ... }, ... } in the order you meet them
 ]]
 
 ns.DungeonOrder = { "Onyxia's Lair", "Barrow Deeps", "Hyjal Summit" }
 
-ns.BossTipsChecked = "Dec 11, 2026"
+ns.BossTipsChecked = "Dec 30, 2026"
 
 ns.RaidInfo = {
     ["Onyxia's Lair"] = "40 players, 1 boss, weekly lockout. Needs the Drakefire Amulet. Tuned up for Forever: tougher than Classic, "
         .. "Deep Breath reworked, elite dragonkin adds in phase 2, and she's no longer immune to Fire. World buffs drop when you zone in.",
     ["Barrow Deeps"] = "10 players, 9 bosses, weekly lockout. The first five are open in any order; the next three are behind "
-        .. "a door that needs the Brooch of the Wardens (The Watchers reputation), and Umbrinoth was added later. Nerfed Dec 10: 25% less melee damage, several bosses weaker.",
+        .. "a door that needs the Brooch of the Wardens (The Watchers reputation), and Umbrinoth is hidden: resurrect Sonya Darkhallow after killing her. Nerfed Dec 10: 25% less melee damage, several bosses weaker.",
     ["Hyjal Summit"] = "20 players, 13 bosses, weekly lockout. Bandalar first, then three wings in any order (Verdant Labyrinth, "
         .. "Undergrove, Southern Peaks), then the Rootspire finale. Nerfed Dec 10: 25% less melee damage, several bosses weaker.",
 }
@@ -52,13 +55,17 @@ ns.BossTips = {
           "Tank at the wall. Crystal Breaker knocks back and wipes threat: tanks swap after every cast and use defensives.",
           "Everyone behind him. Move as a group away from each Unstable Amethyst. Keep the raid topped up for Geode Pulse." },
         { "Del'lynar Songwood",
-          "Behind the Brooch door. No trusted guide covers this fight yet; tips will be added once one does." },
+          "Two groups of 5, a tank and healer in each. Arcane Orb: 3+ players soak it with the tank, then the other tank taunts and the other group takes the next one (500% more Orb damage for 30 sec).",
+          "Stay clear of his images and move him every 24 sec. After every 2nd Orb he sweeps the room from one side: run to the opposite side. Runic Tempest on you: 5+ yards from everyone. He gives up at 10%." },
         { "Ravus and Darlissa",
-          "Behind the Brooch door. No trusted guide covers this fight yet; tips will be added once one does." },
+          "Tank them at opposite ends of the room: close together, both hit much harder. Top everyone up before Passion Nova and stay within 30 yards of only one of them. Drop the orb puddles (Out With a Bang) along the walls.",
+          "Primal Attraction charms the farthest non-tank, who walks to the boss and dies there: slow them and hit them down to 50% health to free them. Melee stand on the far side to bait it." },
         { "Sonya Darkhallow",
-          "Behind the Brooch door; the last boss. No trusted guide covers this fight yet; tips will be added once one does." },
+          "Tank a few steps from a wall (Forceful Kick) and swap right after Shadow Strike (-95% armor). Everyone else spread out for Fan of Knives.",
+          "At 75%, 50% and 25% she vanishes for 22 sec: keep moving around the room, avoid the root traps and the pools, which stay all fight. Below 25%, kill the Avatar of Vengeance at once: she takes 99% less damage while it's up." },
         { "Umbrinoth",
-          "A ninth boss, added after the raid opened. No trusted guide covers this fight yet; tips will be added once one does." },
+          "Hidden boss: resurrect Sonya after killing her. Soak Infernal Slash together. Mark of Doom hits whoever is closest: the tank steps 3+ yards out and gets dispelled, or dies. Take the Infernal from Mark of Chaos to the edge.",
+          "Portals: imps at 80% (interrupt Phase Explosion), a Felguard at 60% (kite it), Felhunters at 40% (stun their channel), all three at 20%. Top everyone up for Cave In. Berserk at 8:30." },
     },
     ["Hyjal Summit"] = {
         { "Bandalar, Summit Guardian",
@@ -86,20 +93,25 @@ ns.BossTips = {
           "Lunar (Arcane) and Umbral (Shadow) phases. Tank with Lunar or Umbral Fire hands her over and runs out to drop it away from the raid.",
           "Dispel Lunar and Umbral Marks at the edge of the room. Top up before Starfall; don't hit her Bulwark shield; survive Lunar Cascade's knockbacks and stay out of Singularity." },
         { "Elder Minderel",
-          "Fights with Ala'ro and casts Moonfire (from Blizzard's Dec 10 notes). No trusted guide covers this fight yet." },
+          "First heal the bear Ala'ro to full; Minderel can't be hurt until then. Tank the two Huntresses apart and run from their Lunar Rage at 50%. Kill Druids of the Claw fast: stun, slow and kite them.",
+          "Then swap tanks on every Faerie Fire. Dispel poison, disease and curse right away, stay out of the Cyclone's path (it comes back), and burn him while Ala'ro has him frozen." },
         { "Tracker Stillwind",
-          "No trusted guide covers this fight yet; tips will be added once one does." },
+          "Swap tanks on every Pierce Armor (-75% armor). Move out of the Multi-Shot cone and stay out of his front. Heal up the players hit by Serrated Barb.",
+          "Every 45 sec he switches between fire and frost. In frost, leave the traps under you and stay near the middle: Howling Wind pushes you off the mountain, and standing in a triggered trap holds you in place." },
         { "Council of Thorns",
-          "No trusted guide covers this fight yet; tips will be added once one does." },
+          "Four bosses, one health pool, each tanked apart. Interrupt every Tranquility from Mave. Hold Baelin behind a pillar so his roar doesn't buff the others; a Hunter removes his Tiger's Fury with Tranquilizing Shot.",
+          "Starsong: dispel Moonfire (then leave the pool) and Insect Swarm fast. Sendariel: Paladin tank picks up the Treants; get out of Hurricane and stop hitting anything with Barkskin." },
         { "Nythus the Dreambound",
-          "No trusted guide covers this fight yet; tips will be added once one does." },
+          "Tank faces him away to one side, raid on the other. Swap every 1-2 stacks of Breath of Decay. Emerald Lightning goes to the farthest player: a couple of ranged stand 12+ yards from everyone to take it.",
+          "Free players from Crushing Brambles before the 20 sec cast ends or they die. Save cooldowns for the 10 sec stun after Unstable Dream (100% more damage). Ends at 10%." },
         { "The Wild King",
-          "The last boss. Casts Dreamfall and Convoke the Spirits (from Blizzard's Dec 10 notes). No trusted guide covers this fight yet." },
+          "Changes form every 30 sec. Raven: swap tanks on Dire Laceration, dispel the fear. Spider: cure Malignancy, break the webs. Thunder Lizard: dodge the charge and spread out for Chain Lightning.",
+          "From 85% the raid takes steady damage. From 65% spirits chase players: ranged kill them before they touch anyone. From 45% it mixes everything: keep him in the middle and out of the green pools, which heal him." },
     },
 }
 
 -- NPC IDs for the boss's 3D model on the Bosses tab (wowhead.com/forever NPC
--- database, Dec 11, 2026). Bosses made of several NPCs show the main one;
+-- database, Dec 11, 2026; Umbrinoth Dec 30). Bosses made of several NPCs show the main one;
 -- ones with no single NPC show the raid's icon instead.
 ns.BossNPC = {
     ["Onyxia, phase 1 (100% to 65%)"] = 10184,
@@ -113,6 +125,7 @@ ns.BossNPC = {
     ["Del'lynar Songwood"]       = 259911,
     ["Ravus and Darlissa"]       = 259905,
     ["Sonya Darkhallow"]         = 259912,
+    ["Umbrinoth"]                = 259913,
     ["Bandalar, Summit Guardian"] = 249790,
     ["Ancient of Decay"]         = 250076,
     ["Sylvestris Dusksong"]      = 257638,
@@ -139,7 +152,6 @@ ns.RaidIcon = {
 local RAID_BOSSES = {
     ["Onyxia"]                   = { 10184, nil, "Onyxia's Lair" },
     ["Bandalar"]                 = { 249790, nil, "Hyjal Summit" },
-    ["Umbrinoth"]                = { nil, nil, "Barrow Deeps" },
 }
 for tipName, npc in pairs(ns.BossNPC) do
     if not tipName:find("^Onyxia") and not tipName:find("^Bandalar") then

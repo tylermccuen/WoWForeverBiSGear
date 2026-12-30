@@ -15,50 +15,54 @@ ns.DataInfo = {
     lists = {
         { what = "Phase 1 lists (1st place)",    source = "wowtbc.gg T1 lists",            date = "Dec 29, 2026",
           note = "1st place per slot" },
-        { what = "Phase 1 2nd / 3rd place",      source = "Icy Veins raid lists",          date = "Dec 22, 2026",
-          note = "Icy Veins' raid pick where it differs, then its other options; Protection Warrior has none yet" },
+        { what = "Phase 1 2nd / 3rd place",      source = "Icy Veins raid lists",          date = "Dec 30, 2026",
+          note = "Icy Veins' raid pick where it differs, then its other options" },
         { what = "Pre-raid lists (1st place)",   source = "wowtbc.gg",                     date = "Dec 29, 2026" },
         { what = "Pre-raid 2nd / 3rd and Realistic", source = "Icy Veins gear guides",     date = "Dec 3, 2026",
           note = "guides last updated Nov 24, 2026" },
-        { what = "Tier list",                     source = "Icy Veins PvE tier lists",     date = "Nov 15, 2026" },
+        { what = "Enchants",                      source = "wowtbc.gg",                     date = "Dec 30, 2026",
+          note = "pre-raid and raid lists for every spec" },
+        { what = "Hit and defense targets",       source = "Method, Destructoid, Warcraft Tavern", date = "Dec 30, 2026",
+          note = "8% melee, 17% spells, 440 defense" },
+        { what = "Tier list",                     source = "Icy Veins PvE tier lists",     date = "Dec 16, 2026" },
         { what = "Hunter pets",                   source = "warcrafttavern.com, exitlag.com", date = "Nov 25, 2026" },
         { what = "Raid consumables",              source = "rankedboost.com, Wowhead",     date = "Dec 11, 2026",
           note = "adds the Natural flasks; where their recipes drop isn't confirmed yet" },
-        { what = "Raid bosses",                   source = "Method, Warcraft Tavern, Icy Veins", date = "Dec 11, 2026",
-          note = "after the Dec 10 raid tuning; 9 bosses (Umbrinoth included) still waiting on a guide" },
+        { what = "Raid bosses",                   source = "Method, Warcraft Tavern, Icy Veins", date = "Dec 30, 2026",
+          note = "every boss covered, Umbrinoth included" },
     },
     -- the short line under the Gear list
     stamp = "Updated Dec 29, 2026 · Pre-raid and Phase 1 lists",
 }
 
--- PvE tier lists by role (Icy Veins, "Pre-Raid Update", last updated Nov 15, 2026).
+-- PvE tier lists by role (Icy Veins; DPS and healers updated Dec 16, tanks Dec 10, 2026).
 -- Specs are "CLASS:Spec" keys as in the gear lists.
 ns.TierList = {
     source  = "Icy Veins PvE tier lists",
     url     = "https://www.icy-veins.com/wow-forever/tier-list-hub",
-    updated = "Nov 15, 2026",
-    note    = "Made before the Dec 4 and Dec 7 class tuning, and before any raid has been cleared. "
-           .. "Icy Veins hasn't updated it since the raids opened on Dec 9.",
+    updated = "Dec 16, 2026",
+    note    = "Based on the first week of raids. The tank list is from Dec 10. "
+           .. "Icy Veins calls the lists not final, so expect changes as more raids are logged.",
     roles = {
         { role = "DPS", tiers = {
-            { "S", { "WARRIOR:Fury", "PALADIN:Retribution", "WARLOCK:Demonology", "HUNTER:Survival",
-                     "HUNTER:Marksmanship", "HUNTER:Beast Mastery" } },
-            { "A", { "DRUID:Feral", "WARLOCK:Affliction", "MAGE:Arcane", "SHAMAN:Enhancement",
-                     "WARLOCK:Destruction", "MAGE:Fire" } },
-            { "B", { "ROGUE:Combat", "ROGUE:Assassination", "ROGUE:Subtlety", "PRIEST:Shadow" } },
-            { "C", { "SHAMAN:Elemental", "MAGE:Frost", "DRUID:Balance" } },
-            { "D", { "WARRIOR:Arms" } },
+            { "S", { "ROGUE:Subtlety", "ROGUE:Assassination", "WARLOCK:Affliction", "ROGUE:Combat",
+                     "SHAMAN:Enhancement" } },
+            { "A", { "PALADIN:Retribution", "WARRIOR:Fury", "DRUID:Balance", "PRIEST:Shadow",
+                     "DRUID:Feral", "HUNTER:Survival" } },
+            { "B", { "MAGE:Arcane", "MAGE:Fire", "SHAMAN:Elemental", "WARLOCK:Demonology",
+                     "HUNTER:Marksmanship", "HUNTER:Beast Mastery", "WARRIOR:Arms" } },
+            { "C", { "WARLOCK:Destruction" } },
+            { "D", { "MAGE:Frost" } },
         } },
         { role = "Tank", tiers = {
-            { "S", { "WARRIOR:Protection" } },
-            { "A", { "DRUID:Feral Tank" } },
-            { "B", { "PALADIN:Protection" } },
+            { "S", { "DRUID:Feral Tank" } },
+            { "A", { "WARRIOR:Protection", "PALADIN:Protection" } },
         } },
         { role = "Healer", tiers = {
-            { "S", { "PRIEST:Holy", "SHAMAN:Restoration" } },
-            { "A", { "DRUID:Restoration" } },
+            { "S", { "DRUID:Restoration", "PRIEST:Holy" } },
             { "B", { "PRIEST:Discipline" } },
-            { "C", { "PALADIN:Holy" } },
+            { "C", { "SHAMAN:Restoration" } },
+            { "F", { "PALADIN:Holy" } },
         } },
     },
 }

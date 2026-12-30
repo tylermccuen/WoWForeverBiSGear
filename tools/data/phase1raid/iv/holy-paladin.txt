@@ -1,19 +1,23 @@
 R|Head|278247|Hood of Twisted Renewal|
-R|Hands|278407|Gloves of Flourishing Grace|
+R|Hands|278923|Grips of Tortured Worlds|
 R|Neck|278913|Umbrinoth's Heart|
 R|Waist|278392|Grovemender's Cinch|
 R|Shoulder|278263|Spritewing Mantle|
 R|Legs|278967|Kilt of Eternal Devotion|
-R|Back|278317|Shroud of Vitality|
+R|Back|278917|Drape of the Black March|
 R|Feet|279496|Broodweaver's Sabatons|
 R|Chest|278422|Gloomhide Chestguard|
 R|Finger|278519|Votive Ring|
 R|Finger|278498|Astraea's Promise|
 R|Wrist|278321|Snowdrift Bindings|
+R|Trinket|270276|Cleansed Vilebranch Icon|Quest: Saving Sharpbeak (The Hinterlands)
 R|Trinket|11832|Burst of Knowledge|
-R|Weapon|278551|Matron's Call|
+R|Weapon|278985|Felbrand|
 R|Off Hand|279262|Evergreen Shield|
 R|Relic|272436|Libram of Economy|
+O|Hands|278407|Gloves of Flourishing Grace|
+O|Back|278317|Shroud of Vitality|
+O|Weapon|278551|Matron's Call|
 O|Weapon|272681|Premier High Warlord's Battle Mace|PvP: Horde Rank 14
 O|Weapon|18717|Hammer of the Grand Crusader|
 O|Weapon|276404|Masterwork Crimson Hammer|Stratholme: Crimson Hammersmith

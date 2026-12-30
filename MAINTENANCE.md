@@ -33,7 +33,7 @@ Naming: the phase on screen is called **Pre-raid** (its internal id stays 1 so s
 | 2nd / 3rd place (alternatives) | `Data/Phase1Options.lua` (`alts`) | Icy Veins WoW Forever gear guides: Complete set, Affordable set, Other Options by Slot | Generated: `python3 tools/gen_options.py` from `tools/data/icyveins/*.json` |
 | Realistic sets | `Data/Phase1Options.lua` (`realistic`) | Icy Veins "Affordable Pre-Raid Best in Slot" set | Generated (same script) |
 | Hunter quiver / ammo | `Data/Phase1.lua` (`HUNTER_AMMO`) | Standard picks, item data from the Forever databases | Hand-entered |
-| Enchants per spec | `Data/Phase1.lua` (`ENCHANTS`) | wowtbc.gg page data (`/page-data/warcraftforever/bis-list/<spec>/page-data.json`, `pre-raid.enchants`) | `tools/data/gen_enchants.py` |
+| Enchants per spec | `Data/Phase1.lua` (`ENCHANTS`) | wowtbc.gg page data (`/page-data/warcraftforever/bis-list/<spec>/page-data.json`, `pre-raid.enchants` and `t1.enchants`; the raid ones go to `RAID_ENCHANTS` in `Data/Phase2.lua`) | `tools/data/gen_enchants.py` |
 | Tier 0 pieces for Tier 0.5 quests | `Data/Phase1.lua` (`TIER0`) | kovarel.com item pages | `tools/data/gen_t0.py` |
 | Consumables per role | `Data/Phase1.lua` (`C`, `CONSUME_PROFILE`) | rankedboost.com Forever consumables guide | Hand-entered |
 | Recipes, skill, materials, recipe source | `Data/Crafting.lua` | kovarel.com item + spell pages, wowhead.com/forever | `tools/data/gen_crafting.py` |
@@ -99,7 +99,9 @@ Run the generators from the repo root, e.g. `python3 tools/data/gen_crafting.py`
 ## 4. Known gaps to fill when the data appears
 - [ ] Recipe sources still "TBD": Wild Leather Armor Kit pattern, SAF-T Ultra Precision Scope schematic, Formula: Enchant Shield - Excellent Stamina.
 - [ ] Quest givers still "TBD": Job Opening: Guard Captain of Revantusk Village, Korrak the Bloodrager, Sharing the Knowledge, Running Firewater.
-- [ ] Boss model IDs missing for 42 of 73 bosses (they fall back to the NPC ID). Fill in `disp` in `gen_bosses.py` from wowhead.com/forever/npc=ID (the page's `data-mv-display-id`).
+- [ ] Boss model IDs missing for 42 of 73 bosses (they fall back to the NPC ID). Fill in `disp` in `gen_bosses.py` from wowhead.com/forever/npc=ID (the page's `data-mv-display-id`; it only shows in a normal browser, checked Dec 30, 2026).
+- [ ] Formula sources missing: Enchant Gloves - Shadow Power, Enchant Gloves - Fire Power, Enchant Weapon - Spell Power. Databases only list Ahn'Qiraj and Molten Core, which aren't in Forever yet.
+- [ ] Protection Warrior raid alternatives for Shoulder to Trinket: only Icy Veins' own raid set is in, not its other options.
 - [ ] Demonic Rune source (shows "Auction House").
 - [ ] Merchant's Favor vendors: reputation level needed for the newer formulas (Wowhead lists only the price).
 
