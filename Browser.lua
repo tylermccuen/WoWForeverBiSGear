@@ -3950,7 +3950,9 @@ function ns.ShowTierPage(pane, guide)
     local t = ns.TierList
     if not (pane and t) then return end
     local child = pane.child
-    local w = math.max(300, (pane.scroll:GetWidth() or 700) - 4)
+    -- measured from the window: the scroll area reports 0 until the game has
+    -- drawn it once (it sits 12 in from the left and 34 from the right)
+    local w = math.max(300, (frame:GetWidth() or FULL_W) - 46 - 4)
     child:SetWidth(w)
     pane.head:SetText("|cffffd100PvE tier list|r  |cffaaaaaa" .. t.source .. "|r   |cffffffffLast updated: " .. t.updated .. "|r")
     pane.note:SetText("|cffaaaaaa" .. t.note .. " Places follow the list's order within each tier. Every spec can clear the content; the tiers are about small differences at the top.|r")

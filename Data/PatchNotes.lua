@@ -12,6 +12,7 @@ ns.PatchNotes = {
         [=[**Enchants re-checked for every spec (Dec 30):** pre-raid and Phase 1 raid lists now match wowtbc.gg's current ones. New picks include Enchant Boots - Speed, Arcanum of Rapidity, the +20 spell school glove enchants, Enchant Gloves - Superior Strength, Enchant 2H Weapon - Spellblasting for raid staves, and a shoulder enchant (Chromatic Mantle of the Dawn, Argent Dawn Exalted). The Raid Check follows the new lists, so it now looks at your shoulders too.]=],
         [=[**More 2nd and 3rd place raid picks:** Protection Warrior has them now, Discipline Priest has its own instead of sharing Holy's, and Holy Paladin, Elemental and Restoration Shaman follow Icy Veins' latest raid lists.]=],
         [=[**Tier list updated:** Icy Veins' lists after the first week of raids (DPS and healers Dec 16, tanks Dec 10).]=],
+        [=[**Fixed:** the Tier List could open squeezed into a narrow strip on the left of a wide window. It now uses the full width right away.]=],
     } },
     { version = [=[1.14.1]=], notes = {
         [=[**Fixed:** the Professions tab could open blank the first time (empty step list and details) until you clicked away and back. It now fills in right away.]=],
