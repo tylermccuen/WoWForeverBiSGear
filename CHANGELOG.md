@@ -7,7 +7,7 @@
 - **Item icons have a border in their quality colour**, and the "Done" count is now a progress bar.
 - **Easier to read:** a darker page, brighter item names and secondary text, and the window grows by itself when your UI scale is low. Pick a fixed size instead under "Browser window size" in Settings.
 - **Top picks glow:** 1st place items on the Gear tab and the top spec of each role on the Tier List have a gold glow behind the icon.
-- **Resizing:** every tab now lays itself out again as you drag the window's corner, in both directions, and the small window uses the space at the bottom.
+- **Resizing:** every tab now lays itself out again as you drag the window's corner, in both directions, and the small window uses the space at the bottom. The profession guides show one thing at a time there, with Now, Route and Recipes buttons, instead of squeezing the steps and the details together.
 - **Less clutter:** the slot picker and the filters only show on the tabs where they do something.
 - **Seasonal decorations are now off by default.** Turn them back on with the button at the top right or in Settings. If you picked one season to keep all year, it stays on.
 
