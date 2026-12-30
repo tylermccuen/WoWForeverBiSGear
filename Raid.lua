@@ -5,7 +5,8 @@ local _, ns = ...
 
     Hard targets (pass / fail), from WoW Forever guides:
       * Hit vs raid bosses: 8% melee / ranged (one weapon, special attacks),
-        17% spells (Wowhead and Icy Veins WoW Forever guides).
+        17% spells (Wowhead and Icy Veins WoW Forever guides; same numbers on
+        Method and Destructoid, Dec 30, 2026, with 27-29% for dual wield autos).
         Healers are skipped because heals can't miss.
       * Defense 440 for tanks (uncrittable vs raid bosses; warcrafttavern.com).
       * Every slot filled and every slot on the spec's enchant list enchanted.

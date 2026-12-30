@@ -98,7 +98,8 @@ def lua(s):
     return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
-# ---- 2nd / 3rd place: Icy Veins raid lists (iv/<page>.txt, checked 2026-12-22) ----
+# ---- 2nd / 3rd place: Icy Veins raid lists (iv/<page>.txt, checked 2026-12-22;
+# Protection Warrior, Discipline Priest, Holy Paladin, Elemental and Restoration Shaman 2026-12-30) ----
 raid_by_id = {}
 for fname, raid in (("loot_hyjal.txt", "Hyjal Summit"), ("loot_barrow.txt", "Barrow Deeps")):
     for line in open(os.path.join(HERE, fname)):
@@ -122,7 +123,7 @@ TIER_WORDS = SET_WORDS + ("Conviction", "Grovekeeper")
 TWO_HAND_IDS = {228166, 278229, 278664, 278671, 278477, 278228, 280206, 278217, 278478, 278427, 278202, 266153,
                 278669, 278614, 278661, 278678, 278991, 250619, 279910, 12784, 647, 272604, 272851,
                 18534, 13937, 944, 20220, 19102, 272858, 272682}
-IV_PAGE = {"discipline-priest": "holy-priest"}
+IV_PAGE = {}   # spec page -> page whose list it borrows
 
 def alt_source(iid, name, slot, ivsrc):
     if 280400 <= iid <= 281100 and any(w in name for w in TIER_WORDS):

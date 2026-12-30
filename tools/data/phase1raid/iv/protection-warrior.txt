@@ -1,0 +1,26 @@
+R|Head|280910|Greathelm of Glory|
+R|Hands|280899|Gauntlets of Glory|
+R|Neck|278475|Gorget of Remorse|
+R|Waist|278303|Shattering Star Girdle|
+R|Shoulder|280909|Pauldrons of Glory|
+R|Legs|280907|Legguards of Glory|
+R|Back|278412|Cloak of the Unerring|
+R|Feet|280906|Sabatons of Glory|
+R|Chest|280902|Breastplate of Glory|
+R|Finger|19325|Don Julio's Band|
+R|Finger|278426|Gloomrunner's Ring|
+R|Trinket|272437|Adaptive Combat Assistant|
+R|Trinket|18466|Royal Seal of Eldre'Thalas|
+R|Wrist|278549|Bracers of Royal Authority|
+R|Weapon|280207|Amalgamation Splitter|
+R|Off Hand|278216|Bulwark of Lost Seasons|
+R|Ranged|278666|Crystalstring Hornbow|
+O|Weapon|280022|Scaleguard Scimitar|Shaper's Terrace: Direhorn Matriarch
+O|Weapon|14555|Alcor's Sunrazor|World drop (binds when equipped, Auction House)
+O|Off Hand|19321|The Immovable Object|Stormpike Guard / Frostwolf Clan (Exalted)
+O|Off Hand|18499|Barrier Shield|Dire Maul North: Gordok Tribute
+O|Ranged|18323|Satyr's Bow|Dire Maul East: Zevrim Thornhoof
+O|Ranged|12651|Blackcrow|Lower Blackrock Spire: Shadow Hunter Vosh'gajin
+O|Head|278488|Thaloruun, Crown of the Wild King|
+O|Head|226860|Crown of Heroism|Dungeon Set 2 quest: Saving the Best for Last
+O|Head|226869|Faceguard of Heroism|

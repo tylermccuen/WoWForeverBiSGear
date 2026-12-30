@@ -6,6 +6,10 @@
 - **Missing quest starts filled in, with map pins:** Job Opening: Guard Captain of Revantusk Village (the Call to Arms poster in Revantusk Village), Sharing the Knowledge (the Sandy Cookbook in Silithus), Running Firewater (the Legashi Cauldron in Azshara) and Korrak the Bloodrager (Lieutenant Haggerdin). Horde players now see their own version of that last one, The Legend of Korrak from Warmaster Laggrond.
 - **Fixed:** Demonic Runes were listed as an Auction House buy, but they bind when picked up. They now show where to farm them: satyrs and demons in Felwood, Azshara, Winterspring and Dire Maul East.
 - **Fixed:** on the Gear cards, the small skull for boss drops sat on top of the item's name. It now has its own spot on the step, across from the drop chance, which also leaves more room for the boss's name.
+- **Every raid boss has tips now:** Del'lynar Songwood, Ravus and Darlissa, Sonya Darkhallow and Umbrinoth in Barrow Deeps, and Elder Minderel, Tracker Stillwind, Council of Thorns, Nythus and The Wild King in Hyjal Summit. Umbrinoth also shows its model, and how to unlock it (resurrect Sonya Darkhallow after killing her).
+- **Enchants re-checked for every spec (Dec 30):** pre-raid and Phase 1 raid lists now match wowtbc.gg's current ones. New picks include Enchant Boots - Speed, Arcanum of Rapidity, the +20 spell school glove enchants, Enchant Gloves - Superior Strength, Enchant 2H Weapon - Spellblasting for raid staves, and a shoulder enchant (Chromatic Mantle of the Dawn, Argent Dawn Exalted). The Raid Check follows the new lists, so it now looks at your shoulders too.
+- **More 2nd and 3rd place raid picks:** Protection Warrior has them now, Discipline Priest has its own instead of sharing Holy's, and Holy Paladin, Elemental and Restoration Shaman follow Icy Veins' latest raid lists.
+- **Tier list updated:** Icy Veins' lists after the first week of raids (DPS and healers Dec 16, tanks Dec 10).
 
 ## 1.14.1
 - **Fixed:** the Professions tab could open blank the first time (empty step list and details) until you clicked away and back. It now fills in right away.

@@ -688,7 +688,7 @@ check("Tier List tab: every spec once per role, with its date", function()
   for _, role in ipairs(ns.TierList.roles) do
     local inRole = {}
     for _, tier in ipairs(role.tiers) do
-      if not tier[1]:match("^[SABCD]$") then error("bad tier " .. tostring(tier[1])) end
+      if not tier[1]:match("^[SABCDF]$") then error("bad tier " .. tostring(tier[1])) end
       for _, key in ipairs(tier[2]) do
         local cls, spec = key:match("^([A-Z]+):(.+)$")
         if not (cls and ns.GetGuide(cls, spec, 1)) then error("unknown spec " .. key) end
@@ -709,7 +709,7 @@ check("Tier List tab: every spec once per role, with its date", function()
   local cards, tiles = 0, 0
   for _, c in ipairs(tp.cards or {}) do if c:IsShown() then cards = cards + 1
     for _, t in ipairs(c.tiles) do if t:IsShown() then tiles = tiles + 1 end end end end
-  if cards ~= 12 or tiles ~= 28 then error("tier cards " .. cards .. ", specs " .. tiles) end
+  if cards ~= 11 or tiles ~= 28 then error("tier cards " .. cards .. ", specs " .. tiles) end
   if not (tp.dates:GetText() or ""):find("How current the lists are", 1, true) then error("no dates under the tiers") end
   -- each role has a podium: 1st / 2nd / 3rd with trophies
   local pod = tp.podiums and tp.podiums[1]
@@ -1179,9 +1179,18 @@ check("Bosses tab: raid list, boss card with model, back to text pages", functio
   onyRow.__scripts.OnClick(onyRow)
   if not (v.tips:GetText() or ""):find("Fireballs", 1, true) then error("phase 2 tips missing") end
   if v.npcShown ~= 10184 then error("Onyxia model not set") end
-  -- a boss with no guide yet: no model of its own needed, says tips are coming
-  for _, r in ipairs(v.rows) do if r.raid == "Hyjal Summit" and r.index == 12 then r.__scripts.OnClick(r) end end
-  if (v.tipsHead:GetText() or "") ~= "Tips coming" then error("pending boss head " .. tostring(v.tipsHead:GetText())) end
+  -- Umbrinoth has tips and a model
+  local function click(raid, index) for _, r in ipairs(v.rows) do if r.raid == raid and r.index == index then r.__scripts.OnClick(r) return end end end
+  click("Barrow Deeps", 9)
+  if v.npcShown ~= 259913 or (v.tipsHead:GetText() or "") ~= "How to beat it" then error("Umbrinoth card") end
+  -- a boss with no guide yet (made up here: every raid boss has tips now) says tips are coming
+  local hyjal = ns.BossTips["Hyjal Summit"]
+  local saved = hyjal[12]
+  hyjal[12] = { saved[1], "No trusted guide covers this fight yet; tips will be added once one does." }
+  click("Hyjal Summit", 12)
+  local pending = v.tipsHead:GetText() or ""
+  hyjal[12] = saved
+  if pending ~= "Tips coming" then error("pending boss head " .. pending) end
   -- another text page on the same pane hides the boss view again
   ns.char.listMode = "about"; ns.RefreshBrowser()
   if v:IsShown() then error("boss view still shown on About") end

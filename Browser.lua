@@ -3748,7 +3748,7 @@ function ns.ShowBossPage(pane, guide)
     v.tips:SetWidth(tw)
     v.tipsChild:SetHeight((v.tips:GetStringHeight() or 100) + 10)
     if v.tipsScroll.SetVerticalScroll then v.tipsScroll:SetVerticalScroll(0) end
-    v.foot:SetText("Tips checked " .. (ns.BossTipsChecked or "?") .. ", after the Dec 10 raid tuning (Method, Warcraft Tavern, Icy Veins, Blizzard's notes).  "
+    v.foot:SetText("Tips checked " .. (ns.BossTipsChecked or "?") .. " (Method, Warcraft Tavern, Icy Veins, Destructoid, Blizzard's notes).  "
         .. "|cff33ff33*|r drops gear from your list.")
 end
 
@@ -3798,8 +3798,8 @@ local function addDataDates(add, G, W, D)
 end
 
 -- Tier List tab: the specs in cards, one card per tier, like the Gear podium
-local TIER_RGB = { S = { 1, 0.5, 0 }, A = { 0.64, 0.21, 0.93 }, B = { 0, 0.44, 0.87 }, C = { 0.12, 1, 0 }, D = { 0.62, 0.62, 0.62 } }
-local TIER_WORD = { S = "the strongest right now", A = "strong", B = "solid", C = "a step behind", D = "furthest behind" }
+local TIER_RGB = { S = { 1, 0.5, 0 }, A = { 0.64, 0.21, 0.93 }, B = { 0, 0.44, 0.87 }, C = { 0.12, 1, 0 }, D = { 0.62, 0.62, 0.62 }, F = { 0.8, 0.25, 0.2 } }
+local TIER_WORD = { S = "the strongest right now", A = "strong", B = "solid", C = "a step behind", D = "far behind", F = "furthest behind" }
 local I = "Interface\\Icons\\"
 local SPEC_ICON = {
     ["WARRIOR:Arms"] = I .. "Ability_Warrior_SavageBlow", ["WARRIOR:Fury"] = I .. "Ability_Warrior_InnerRage",

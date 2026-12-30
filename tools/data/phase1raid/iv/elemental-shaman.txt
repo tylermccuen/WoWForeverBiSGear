@@ -1,46 +1,49 @@
-R|Head|278457|Starsong Circlet
-R|Neck|278495|King's Covenant
-R|Shoulder|278959|Skyhowl Spaulder
-R|Back|278270|Decayer's Drape
-R|Chest|278236|Robe of Withered Boughs
-R|Wrist|279494|Vambraces of Echoing Stone
-R|Hands|278552|Grips of Influence
-R|Waist|279489|Starcaller Cord
-R|Legs|278414|Miststalker Leggings
-R|Feet|278301|Phasewalkers
-R|Finger|278395|Band of the Bound Wyrm
-R|Finger|275982|Warden's Signet of Brilliance
-R|Trinket|278304|Prism of Duality
-R|Trinket|272438|Weakness Analyzer
-R|Weapon|278209|Bandalar's Grasp
-R|Off Hand|278658|Crystalline Rampart
-R|Relic|23199|Totem of the Storm
-O|Head|227002|Coif of The Five Thunders
-O|Head|22267|Spellweaver's Turban
-O|Neck|22403|Nacreous Shell Necklace
-O|Neck|19426|Orb of the Darkmoon
-O|Shoulder|227003|Pauldrons of The Five Thunders
-O|Shoulder|19050|Mantle of the Timbermaw
-O|Back|272411|Arcanoweave Cloak
-O|Back|13386|Archivist Cape of Nature's Wrath
-O|Chest|280057|Robes of Dark Summons
-O|Chest|13314|Alanna's Embrace
-O|Wrist|227001|Bindings of The Five Thunders
-O|Wrist|19595|Dryad's Wrist Bindings
-O|Hands|227006|Gauntlets of The Five Thunders
-O|Hands|20133|Skyfury Gauntlets
-O|Waist|227008|Cord of The Five Thunders
-O|Waist|18405|Belt of the Archmage
-O|Legs|252486|Ironfeather Leggings
-O|Legs|252606|Pristine Scorpid Leggings
-O|Feet|227007|Slippers of The Five Thunders
-O|Feet|22240|Greaves of Withering Despair
-O|Finger|275977|Watcher's Signet of Brilliance
-O|Trinket|13968|Eye of the Beast
-O|Trinket|12930|Briarwood Reed
-O|Weapon|278454|Astralthorn Dagger
-O|Weapon|279513|Dream's Divide
-O|Off Hand|19315|Therazane's Touch
-O|Off Hand|18316|Obsidian Bauble
-O|Relic|228176|Totem of Thunder
-O|Relic|272433|Burning Totem
+R|Head|278457|Starsong Circlet|
+R|Neck|278495|King's Covenant|
+R|Shoulder|278959|Skyhowl Spaulder|
+R|Back|278270|Decayer's Drape|
+R|Chest|278307|Starshaper Vestments|
+R|Wrist|279494|Vambraces of Echoing Stone|
+R|Hands|278988|Legionmaster's Handgrips|
+R|Waist|279489|Starcaller Cord|
+R|Legs|278414|Miststalker Leggings|
+R|Feet|278301|Phasewalkers|
+R|Finger|278395|Band of the Bound Wyrm|
+R|Finger|278981|Signet of Darkhallow|
+R|Trinket|278304|Prism of Duality|
+R|Trinket|272438|Weakness Analyzer|
+R|Weapon|278209|Bandalar's Grasp|
+R|Off Hand|278658|Crystalline Rampart|
+R|Relic|23199|Totem of the Storm|
+O|Weapon|278668|The Tangleclaw|
+O|Weapon|278454|Astralthorn Dagger|
+O|Weapon|278229|Soulrip Staff|
+O|Weapon|228166|Key to the Kingdom|
+O|Off Hand|19315|Therazane's Touch|
+O|Off Hand|279262|Evergreen Shield|
+O|Relic|228176|Totem of Thunder|Crafted: Enchanting
+O|Relic|272433|Burning Totem|
+O|Head|278615|Crown of the Hollow Queen|
+O|Head|280963|Spiritcaller Headdress|
+O|Shoulder|278946|Deepburn Mantle|
+O|Shoulder|278607|Auroral Epaulets|
+O|Back|278539|Astral Veil|
+O|Back|272411|Arcanoweave Cloak|
+O|Chest|278236|Robe of Withered Boughs|
+O|Chest|278931|Breastplate of the Drowned Moon|
+O|Wrist|278943|Bracers of Elsewhere|
+O|Wrist|280208|Bracers of the Unmade King|
+O|Hands|278941|Songwood Grasps|
+O|Hands|278971|Gloves of Distant Self|
+O|Waist|278204|Wildkeeper's Cord|
+O|Waist|227008|Cord of The Five Thunders|
+O|Legs|252486|Ironfeather Leggings|
+O|Legs|278443|Leggings of Ancient Council|
+O|Feet|278274|Summitrider Footpads|
+O|Feet|278966|Footpads of Secret Trysts|
+O|Neck|278546|Shockseed Amulet|
+O|Neck|19426|Orb of the Darkmoon|
+O|Finger|275982|Warden's Signet of Brilliance|
+O|Finger|272406|Channeler's Ring|
+O|Trinket|18471|Royal Seal of Eldre'Thalas|
+O|Trinket|278975|Inverted Stopwatch|
