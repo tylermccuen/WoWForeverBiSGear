@@ -2,8 +2,8 @@ local _, ns = ...
 
 -- How consumables and enchants are made: profession, skill, recipe, where
 -- the recipe comes from, and the materials (kovarel.com and wowhead.com WoW Forever item and
--- spell pages, checked 2026-11-24). Phase independent.
-local NATURAL_FROM = "Not confirmed yet: thought to drop in the Hyjal Summit and Barrow Deeps raids. Buy the flask on the Auction House"
+-- spell pages, checked 2026-11-24; raid recipes 2026-12-30). Phase independent.
+local NATURAL_FROM = "Quest: A Useful Concoction (Mount Hyjal, Friendly with Guardians of Hyjal; pick 1 of 4 recipes)"
 ns.Crafting = {
     [6373] = { prof = "Alchemy", skill = 140, recipe = "Alchemy trainer",
         mats = { { 3356, 1, "Kingsblood" }, { 3372, 1, "Leaded Vial" }, { 6371, 2, "Fire Oil" } } },
@@ -31,8 +31,8 @@ ns.Crafting = {
         mats = { { 8925, 1, "Crystal Vial" }, { 13463, 30, "Dreamfoil" }, { 13465, 10, "Mountain Silversage" }, { 13468, 1, "Black Lotus" } } },
     [13513] = { prof = "Alchemy", skill = 300, recipe = "Recipe: Flask of Chromatic Resistance", from = "Drop: Gyth (Upper Blackrock Spire)",
         mats = { { 8925, 1, "Crystal Vial" }, { 13465, 10, "Mountain Silversage" }, { 13467, 30, "Icecap" }, { 13468, 1, "Black Lotus" } } },
-    -- Natural flasks (new with the raids, Dec 9, 2026). Their recipes bind when picked up and
-    -- no guide has confirmed where they drop yet (wowhead.com/forever, checked 2026-12-11).
+    -- Natural flasks (new with the raids, Dec 9, 2026). Their recipes bind when picked up and are a
+    -- quest reward from Aisarra Nightmeadow (wowhead.com/forever quest 96404, checked 2026-12-30).
     [274273] = { prof = "Alchemy", skill = 300, recipe = "Recipe: Flask of Natural Accuracy", from = NATURAL_FROM,
         mats = { { 248822, 1, "Death Lotus" }, { 248821, 12, "Demonsage" }, { 13464, 9, "Golden Sansam" }, { 18256, 1, "Imbued Vial" } } },
     [274274] = { prof = "Alchemy", skill = 300, recipe = "Recipe: Flask of Natural Aggression", from = NATURAL_FROM,
@@ -115,7 +115,7 @@ ns.Crafting = {
         mats = { { 16204, 14, "Illusion Dust" }, { 14344, 10, "Large Brilliant Shard" }, { 16203, 6, "Greater Eternal Essence" }, { 7082, 4, "Essence of Air" } } },
     [273600] = { prof = "Enchanting", skill = 300, recipe = "Formula: Enchant Off-Hand - Wisdom", from = "Vendor: Beneris / Alynsia (Honored, 240 Merchant's Favor)",
         mats = { { 16204, 18, "Illusion Dust" }, { 14344, 6, "Large Brilliant Shard" }, { 7080, 1, "Essence of Water" }, { 7082, 1, "Essence of Air" } } },
-    [273602] = { prof = "Enchanting", skill = 300, recipe = "Formula: Enchant Shield - Excellent Stamina",
+    [273602] = { prof = "Enchanting", skill = 300, recipe = "Formula: Enchant Shield - Excellent Stamina", from = "Quest: Dust to Dust (Mount Hyjal, Friendly with Guardians of Hyjal; pick 1 of 4 formulas)",
         mats = { { 16204, 18, "Illusion Dust" }, { 14344, 6, "Large Brilliant Shard" }, { 7076, 2, "Essence of Earth" } } },
     [273604] = { prof = "Enchanting", skill = 300, recipe = "Formula: Enchant Cloak - Agility", from = "Vendor: Beneris / Alynsia (Honored, 240 Merchant's Favor)",
         mats = { { 16204, 9, "Illusion Dust" }, { 16203, 3, "Greater Eternal Essence" }, { 7078, 1, "Essence of Fire" } } },
@@ -135,9 +135,9 @@ ns.Crafting = {
         mats = { { 11178, 5, "Large Radiant Shard" }, { 11176, 4, "Dream Dust" }, { 249391, 4, "Pyrite" }, { 249424, 4, "Rosecap" }, { 11175, 3, "Greater Nether Essence" } } },
     [273633] = { prof = "Enchanting", skill = 210, recipe = "Formula: Enchant Necklace - Agility", from = "Vendor: Beneris / Alynsia (120 Merchant's Favor)",
         mats = { { 11178, 8, "Large Radiant Shard" }, { 11176, 6, "Dream Dust" }, { 249410, 4, "Sulfuric Acid" }, { 249430, 4, "Magenta Dye" }, { 11175, 2, "Greater Nether Essence" } } },
-    [279258] = { prof = "Leatherworking", skill = 300, recipe = "Pattern: Wild Leather Armor Kit",
+    [279258] = { prof = "Leatherworking", skill = 300, recipe = "Pattern: Wild Leather Armor Kit", from = "Drop: trash mobs in Hyjal Summit and Barrow Deeps (rare; binds when picked up)",
         mats = { { 14341, 3, "Rune Thread" }, { 248825, 22, "Fel Leather" } } },
-    [279272] = { prof = "Engineering", skill = 300, recipe = "Schematic: SAF-T Ultra Precision Scope",
+    [279272] = { prof = "Engineering", skill = 300, recipe = "Schematic: SAF-T Ultra Precision Scope", from = "Drop: trash mobs in Hyjal Summit and Barrow Deeps (rare; binds when picked up)",
         mats = { { 251290, 1, "Legionite Bar" }, { 251291, 12, "Heavy Thorium Bar" } } },
     [20520] = { from = "Drop: Scholomance mobs / Auction House" },
 }

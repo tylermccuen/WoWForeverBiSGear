@@ -39,13 +39,14 @@ C = {
  250943:("Alchemy",290,"Recipe: Major Frenzy Potion",VEND%240,[(8839,2),(13466,3),(18256,1)]),
  250949:("Alchemy",280,"Recipe: Major Mender's Potion",VEND%180,[(8838,1),(13463,3),(18256,1)]),
  252487:("Leatherworking",235,"Pattern: Mystic Rugged Armor Kit","Vendor: Pawani / Daniel Stitchsong (Honored, 90 Merchant's Favor)",[(11176,2),(13444,2),(15564,1),(248824,1),(249429,1)]),
- 279258:("Leatherworking",300,"Pattern: Wild Leather Armor Kit",None,[(14341,3),(248825,22)]),
- 279272:("Engineering",300,"Schematic: SAF-T Ultra Precision Scope",None,[(251290,1),(251291,12)]),
+ 279258:("Leatherworking",300,"Pattern: Wild Leather Armor Kit","Drop: trash mobs in Hyjal Summit and Barrow Deeps (rare; binds when picked up)",[(14341,3),(248825,22)]),
+ 279272:("Engineering",300,"Schematic: SAF-T Ultra Precision Scope","Drop: trash mobs in Hyjal Summit and Barrow Deeps (rare; binds when picked up)",[(251290,1),(251291,12)]),
 }
 DROPS = { 20520:"Drop: Scholomance mobs / Auction House" }
 SPELL_ITEM = {1249057:273631,1249019:273630,1249059:273633,1249058:273632,1219587:273604,20015:273552,20025:273558,20028:273560,1220624:273606,20010:273547,1248599:273620,20011:273548,23802:273575,20009:273546,20013:273550,20012:273549,20023:273556,20024:273557,1248805:273629,20034:273566,27837:273589,23800:273573,1248757:273627,23803:273576,1219579:273600,1219581:273602}
 # Classic formulas (Wowhead WoW Forever: spell -> taught by item -> source)
 ENCH_SRC = {
+ 1219581:("Formula: Enchant Shield - Excellent Stamina","Quest: Dust to Dust (Mount Hyjal, Friendly with Guardians of Hyjal; pick 1 of 4 formulas)"),
  20009:("Formula: Enchant Bracer - Superior Spirit","World drop (Stranglethorn Vale, The Hinterlands) and chests"),
  20010:("Formula: Enchant Bracer - Superior Strength","Drop: Deadwind Warlock (Deadwind Pass)"),
  20011:("Formula: Enchant Bracer - Superior Stamina","World drop (Western Plaguelands) and chests"),

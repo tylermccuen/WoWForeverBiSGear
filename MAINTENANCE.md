@@ -97,10 +97,8 @@ Run the generators from the repo root, e.g. `python3 tools/data/gen_crafting.py`
 ---
 
 ## 4. Known gaps to fill when the data appears
-- [ ] Recipe sources still "TBD": Wild Leather Armor Kit pattern, SAF-T Ultra Precision Scope schematic, Formula: Enchant Shield - Excellent Stamina.
-- [ ] Quest givers still "TBD": Job Opening: Guard Captain of Revantusk Village, Korrak the Bloodrager, Sharing the Knowledge, Running Firewater.
+- [ ] Korrak the Bloodrager (Alliance): Forever databases confirm only the turn-in, Lieutenant Haggerdin; that he also gives the quest is from Classic. Check in game.
 - [ ] Boss model IDs missing for 42 of 73 bosses (they fall back to the NPC ID). Fill in `disp` in `gen_bosses.py` from wowhead.com/forever/npc=ID (the page's `data-mv-display-id`).
-- [ ] Demonic Rune source (shows "Auction House").
 - [ ] Merchant's Favor vendors: reputation level needed for the newer formulas (Wowhead lists only the price).
 
 ---

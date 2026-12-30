@@ -657,6 +657,18 @@ check("no item shows twice in a slot, for any spec or faction", function()
   end
   UnitFactionGroup = saved
 end)
+check("every quest has a start, every recipe a source", function()
+  for name, givers in pairs(ns.Quests) do
+    if #givers == 0 then error("no start for " .. name) end
+    for _, g in ipairs(givers) do if g[2] == "TBD" then error("TBD start for " .. name) end end
+  end
+  for id, c in pairs(ns.Crafting) do
+    if c.recipe and not c.from and not c.recipe:find("trainer") then error("no source for " .. id .. " " .. c.recipe) end
+  end
+  for _, id in ipairs({ 274273, 273602 }) do
+    if not ns.QuestsInSource(ns.Crafting[id].from) then error("recipe quest not linked for " .. id) end
+  end
+end)
 check("no gold-selling or boosting sites in shipped files", function()
   local banned = { "conquestcapped", "lfcarry", "overgear", "skycoach", "boostroom", "leprestore", "expcarry", "frostyboost", "playhub", "timesaver", "gamingcy", "boostingmarket", "metaroad", "mmonster", "virtgold" }
   local files = { "ForeverBestInSlot.toc", "CHANGELOG.md", "README.md" }

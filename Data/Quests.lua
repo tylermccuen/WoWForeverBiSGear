@@ -2,8 +2,12 @@ local _, ns = ...
 
 -- Where to pick up the quests named in the lists: name = { { side, quest giver,
 -- zone, coordinates, required level }, ... } (kovarel.com WoW Forever quest
--- pages, checked 2026-11-24).
+-- pages, checked 2026-11-24; the ones kovarel has no starter for come from other
+-- WoW Forever databases, checked 2026-12-30).
 ns.Quests = {
+    ["A Useful Concoction"] = {
+        { "Both", "Aisarra Nightmeadow (needs Friendly with Guardians of Hyjal)", "Mount Hyjal", "71.1,51.2", "60" },
+    },
     ["An Earnest Proposition"] = {
         { "Alliance", "Deliana", "Ironforge", "58.1,29.5", "58" },
         { "Horde", "Mokvar", "Orgrimmar", "35.0,38.3", "58" },
@@ -23,6 +27,9 @@ ns.Quests = {
     ["Corruption of Earth and Seed"] = {
         { "Horde", "Selendra", "Desolace", "26.9,77.7", "45" },
         { "Alliance", "Keeper Marandis", "Desolace", "63.8,10.7", "45" },
+    },
+    ["Dust to Dust"] = {
+        { "Both", "Aisarra Nightmeadow (needs Friendly with Guardians of Hyjal)", "Mount Hyjal", "71.1,51.2", "60" },
     },
     ["For The Horde!"] = {
         { "Horde", "Thrall", "Orgrimmar", "31.7,37.8", "55" },
@@ -59,7 +66,7 @@ ns.Quests = {
         { "Both", "Linken", "Un'Goro Crater", "44.7,8.1", "47" },
     },
     ["Job Opening: Guard Captain of Revantusk Village"] = {
-        { "Horde", "TBD", "", "", "46" },
+        { "Horde", "Call to Arms poster (Revantusk Village)", "The Hinterlands", "79.1,79.0", "46" },
     },
     ["Just Compensation"] = {
         { "Alliance", "Deliana", "Ironforge", "58.1,29.5", "58" },
@@ -69,7 +76,8 @@ ns.Quests = {
         { "Both", "Eva Sarkhoff", "Western Plaguelands", "70.2,73.7", "55" },
     },
     ["Korrak the Bloodrager"] = {
-        { "Alliance", "TBD", "", "", "51" },
+        { "Alliance", "Lieutenant Haggerdin", "Alterac Mountains", "39.5,81.2", "51" },
+        { "Horde", "Warmaster Laggrond (his quest is called The Legend of Korrak)", "Alterac Mountains", "62.2,59.1", "51" },
     },
     ["Lethtendris's Web"] = {
         { "Alliance", "Latronicus Moonspear", "Feralas", "30.4,46.2", "54" },
@@ -88,7 +96,7 @@ ns.Quests = {
         { "Alliance", "Marshal Maxwell", "Burning Steppes", "84.7,69.0", "55" },
     },
     ["Running Firewater"] = {
-        { "Both", "TBD", "Azshara", "", "47" },
+        { "Both", "Legashi Cauldron (after Felfire Burn, Cauldron Bubble)", "Azshara", "57.7,21.0", "47" },
     },
     ["Saving Sharpbeak"] = {
         { "Alliance", "Gryphon Master Talonaxe", "The Hinterlands", "9.8,44.5", "40" },
@@ -98,7 +106,7 @@ ns.Quests = {
         { "Horde", "Mokvar", "Orgrimmar", "35.0,38.3", "58" },
     },
     ["Sharing the Knowledge"] = {
-        { "Both", "TBD", "Silithus", "", "54" },
+        { "Both", "Sandy Cookbook (after Desert Recipe)", "Silithus", "37.9,45.3", "54" },
     },
     ["The Arcanist's Cookbook"] = {
         { "Both", "the class book (drops in any Dire Maul wing; turn in to Lorekeeper Lydros, West)", "Dire Maul", "", "54" },

@@ -1172,7 +1172,7 @@ local C = {
     MENDER    = { "Potion", 250949, "Alchemy / " .. AH, note = "Heaviest damage phase" },
     STONESHIELD = { "Potion", 13455, "Alchemy / " .. AH, note = "Heavy hits" },
     FIREPROT  = { "Potion", 13457,  "Alchemy / " .. AH, note = "Match the boss's damage school" },
-    DEMONIC   = { "Rune",   12662,  AH, note = "After a mana potion; costs health" },
+    DEMONIC   = { "Rune",   12662,  "Drop: satyrs and demons (Felwood, Azshara, Winterspring, Dire Maul East)", note = "After a mana potion; costs health. Binds when picked up, so farm your own" },
     DARK      = { "Rune",   20520,  AH, note = "Low mana; costs health" },
 }
 local CONSUME_PROFILE = {

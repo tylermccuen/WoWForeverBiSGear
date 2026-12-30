@@ -1,5 +1,11 @@
 # Forever Best In Slot
 
+## 1.14.2
+- **Natural flask recipes:** the Consumables list now shows where they come from. An alchemist gets them from the quest A Useful Concoction (Aisarra Nightmeadow, Mount Hyjal) at Friendly with the Guardians of Hyjal, picking one of the four recipes. They don't drop in the raids, as the addon guessed before.
+- **Missing recipe sources filled in:** Enchant Shield - Excellent Stamina comes from the quest Dust to Dust (also Aisarra Nightmeadow, Friendly), and the Wild Leather Armor Kit pattern and SAF-T Ultra Precision Scope schematic are rare drops from trash mobs in Hyjal Summit and Barrow Deeps.
+- **Missing quest starts filled in, with map pins:** Job Opening: Guard Captain of Revantusk Village (the Call to Arms poster in Revantusk Village), Sharing the Knowledge (the Sandy Cookbook in Silithus), Running Firewater (the Legashi Cauldron in Azshara) and Korrak the Bloodrager (Lieutenant Haggerdin). Horde players now see their own version of that last one, The Legend of Korrak from Warmaster Laggrond.
+- **Fixed:** Demonic Runes were listed as an Auction House buy, but they bind when picked up. They now show where to farm them: satyrs and demons in Felwood, Azshara, Winterspring and Dire Maul East.
+
 ## 1.14.1
 - **Fixed:** the Professions tab could open blank the first time (empty step list and details) until you clicked away and back. It now fills in right away.
 - **Fixed:** the profession sub-tabs no longer let their names spill over each other when the window is resized; a name shows only when it fits next to its icon, otherwise the tab shows just the icon.
