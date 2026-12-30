@@ -790,5 +790,22 @@ do -- mouse wheel scrolls a short, even step and stops at the ends
 end
 SlashCmdList.FOREVERCAMPFIRE("help")
 
+do
+  -- inside the gear window the page only gets its size a frame later: the
+  -- guides lay themselves out again then, instead of staying blank
+  local queued = {}
+  C_Timer = { After = function(_, fn) table.insert(queued, fn) end }
+  ns.ShowDocked(mock())
+  local again = 0
+  local saveUpdate = ns.UpdateMain
+  ns.UpdateMain = function() again = again + 1; return saveUpdate() end
+  for _, fn in ipairs(queued) do fn() end
+  ns.UpdateMain = saveUpdate
+  C_Timer = nil
+  check(#queued >= 1 and again >= 1, "docked guides lay out again on the next frame (" .. again .. ")")
+  local okF = pcall(ns.FitFooter)
+  check(okF, "footer date steps aside instead of overlapping the tick boxes")
+  ns.HideDocked()
+end
 print(fails == 0 and "ALL PASSED" or (fails .. " FAILED"))
 os.exit(fails == 0 and 0 or 1)

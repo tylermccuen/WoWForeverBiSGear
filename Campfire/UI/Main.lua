@@ -225,6 +225,7 @@ end
 local function updateTree()
   local v = currentView()
   local W = treeScroll:GetWidth()
+  f.laidW = tonumber(W) or 0
   local key = selected .. "/" .. v
   if v == "route" then
     listContent:Hide(); treeContent:Show()
@@ -457,10 +458,18 @@ function ns.LayoutTabs()
       -- inside the gear window: a row of sub-tabs along the top of the page
       t:SetPoint("TOPLEFT", f, "TOPLEFT", 12 + col * (w + 2), -6 - row * 28)
       t:SetHeight(26)
-      local small = w < 90
+      -- the name shows only when the icon and the whole name fit in the tab
+      local tw = (t.text.GetStringWidth and tonumber(t.text:GetStringWidth())) or 0
+      local small = w < math.max(90, tw + 16 + 4 + 16)
       t.text:SetShown(not small)
+      t.text:ClearAllPoints()
       t.icon:ClearAllPoints()
-      if small then t.icon:SetPoint("CENTER", 0, 0) else t.icon:SetPoint("RIGHT", t.text, "LEFT", -4, 0) end
+      if small then
+        t.icon:SetPoint("CENTER", 0, 0)
+      else
+        t.text:SetPoint("CENTER", 10, -1)
+        t.icon:SetPoint("RIGHT", t.text, "LEFT", -4, 0)
+      end
     elseif t.styled == true then
       t:SetPoint("TOPLEFT", f, "BOTTOMLEFT", 12 + col * (w + 2), 1 - row * 29)
       t:SetHeight(28)
@@ -556,11 +565,26 @@ function ns.UpdateMain()
   ns.LayoutTabs()
   if empty then updateWelcome(); return end
   local checked = ns.guides[selected] and ns.guides[selected].checked or ns.Camp.checked
-  f.source:SetText("Updated " .. (checked or "?") .. "  •  /fc for commands")
+  f.source:SetText("Updated " .. (checked or "?") .. ((f.docked == true) and "" or "  •  /fc for commands"))
+  ns.FitFooter()
   updateBars()
   updateTree()
   updateDetail()
   updateShop()
+end
+
+-- The "Updated" line sits at the right of the footer; when the window is too
+-- narrow for it next to the tick boxes it steps aside instead of overlapping.
+function ns.FitFooter()
+  if not (f and f.source and f.checks) then return end
+  local last = f.checks[#f.checks]
+  local lbl = last and last.label
+  if not (lbl and lbl:IsShown()) then return end
+  local right = lbl.GetRight and tonumber(lbl:GetRight())
+  local fr = f.GetRight and tonumber(f:GetRight())
+  local sw = f.source.GetStringWidth and tonumber(f.source:GetStringWidth())
+  if not (right and fr and sw) then return end
+  f.source:SetShown(fr - 30 - sw > right + 12)
 end
 
 ---------------------------------------------------------------------------
@@ -706,6 +730,10 @@ local function build()
   treePanel:SetBackdrop(BACKDROP)
   treePanel:SetBackdropColor(0.06, 0.06, 0.08, 0.9); treePanel:SetBackdropBorderColor(0.3, 0.3, 0.34, 1)
   treeScroll = CreateFrame("ScrollFrame", nil, treePanel, "UIPanelScrollFrameTemplate")
+  treeScroll:SetScript("OnSizeChanged", function(_, w)
+    -- a panel that was laid out at zero width (not sized yet) gets redone
+    if f.docked == true and f:IsShown() and not f.sizing and (tonumber(w) or 0) > 10 and (f.laidW or 0) <= 10 then ns.UpdateMain() end
+  end)
   treeScroll:SetPoint("TOPLEFT", 6, -6)
   treeScroll:SetPoint("BOTTOMRIGHT", -28, 6)
   -- long lists only draw the rows in view, so draw more as you scroll
@@ -939,6 +967,11 @@ function ns.ShowDocked(parent)
   f:Show()
   ns.showingDocked = false
   ns.UpdateMain()
+  -- the page's panels only get their size on the next frame, so the first
+  -- layout can come out empty: do it once more then
+  if C_Timer and C_Timer.After then
+    C_Timer.After(0, function() if ns.MainVisible() then ns.UpdateMain() end end)
+  end
 end
 
 function ns.HideDocked()

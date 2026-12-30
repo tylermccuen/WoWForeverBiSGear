@@ -1,5 +1,10 @@
 # Forever Best In Slot
 
+## 1.14.1
+- **Fixed:** the Professions tab could open blank the first time (empty step list and details) until you clicked away and back. It now fills in right away.
+- **Fixed:** the profession sub-tabs no longer let their names spill over each other when the window is resized; a name shows only when it fits next to its icon, otherwise the tab shows just the icon.
+- **Fixed:** the "Updated" date at the bottom of the profession guides no longer runs into the "AH list" box; it steps aside when there isn't room.
+
 ## 1.14.0
 - **Level tracker:** a small panel you can keep at the side of your screen while you level, with the big window closed: your XP bar (rested in blue), the time to your next level and the clock time you'd get there, the time to 60, your XP per hour and kills to level. Click its header to fold it down to the bar, drag it where you like, and right-click the header to lock it, open the Leveling tab or hide it. Turn it on with "Tracker on screen" on the Leveling tab or `/bis tracker`; it remembers where you put it and goes away at 60.
 - **Gear lists re-checked (Dec 29):** every spec's pre-raid and Phase 1 raid lists were compared against the current wowtbc.gg lists and brought up to date. Pre-raid: 85 slots changed across 26 specs, including Dungeon Set 2 pieces for Feral, Hunters, Protection Warriors and Paladins, Darkmoon Card: Maelstrom for Rogues and Arms/Fury Warriors, PvP honor pieces for Holy Paladins and Survival Hunters, and healer picks like Tempest Talisman, Shroud of the Nathrezim and Totem of Tides. Marksmanship now starts from a two-hander, with the one-hand pair as a weapon choice. Phase 1 raid: 48 slots changed across 20 specs after the December raid gear buffs, including Umbrinoth's drops in Barrow Deeps, Regent's Veil and Key to the Kingdom from Onyxia, and updated rings, ranged weapons and tier pieces. Drop locations come from the current loot tables.

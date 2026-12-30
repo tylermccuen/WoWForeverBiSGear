@@ -217,7 +217,7 @@ function ns.LayoutRecipes(content, W, col, viewTop, viewH)
   local first = math.floor(top / ROW_STEP)
   local drawKey = key .. "|" .. first
   if cv.drawn == drawKey and cv.root:IsShown() then return model.height end
-  cv.drawn = drawKey
+  cv.drawn = ((tonumber(W) or 0) > 10) and drawKey or nil   -- not sized yet: draw again next time
   reset(cv)
   for _, t in ipairs(model.texts) do text(cv, t[1], t[2], t[3], t[4], t[5]) end
   for _, bt in ipairs(model.buttons) do smallButton(cv, bt[1], bt[2], bt[3], bt[4], ns.recipeFilter == bt[5], filterFns[bt[5]]) end
@@ -349,7 +349,7 @@ function ns.LayoutCamp(content, W)
   local cv = campCv
   local key = campKey(W)
   if cv.drawn == key and cv.root:IsShown() then return cv.height end
-  cv.drawn = key
+  cv.drawn = ((tonumber(W) or 0) > 10) and key or nil   -- not sized yet: draw again next time
   reset(cv)
   local y = 10
   local cook = ns.Skill("cooking")
