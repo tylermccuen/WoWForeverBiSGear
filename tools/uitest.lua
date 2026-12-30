@@ -728,6 +728,25 @@ check("Tier List tab: every spec once per role, with its date", function()
   if not (f.dataStamp and (f.dataStamp:GetText() or ""):find("Updated", 1, true)) then error("no date stamp under the list") end
   ns.char.listMode = "ranked"; ns.RefreshBrowser()
 end)
+check("Tier List fills the window even before the game has sized its page", function()
+  local f = _G.ForeverBiSFrame
+  local tp = f.tierPane
+  local ow, oh = f:GetWidth(), f:GetHeight()
+  local real = tp.scroll.GetWidth
+  tp.scroll.GetWidth = function() return 0 end   -- what the game says on the first draw
+  ns.char.listMode = "tiers"
+  local bad
+  for _, w in ipairs({ 1114, 800 }) do
+    f:SetSize(w, 600); ns.RefreshBrowser()
+    local want = w - 50
+    for what, got in pairs({ page = tp.child:GetWidth(), podium = tp.podiums[1]:GetWidth(), tiers = tp.cards[1]:GetWidth() }) do
+      if got ~= want then bad = what .. " is " .. tostring(got) .. " wide in a " .. w .. " window, expected " .. want end
+    end
+  end
+  tp.scroll.GetWidth = real
+  f:SetSize(ow, oh); ns.char.listMode = "ranked"; ns.RefreshBrowser()
+  if bad then error(bad) end
+end)
 check("About tab with patch notes (and they match CHANGELOG.md)", function()
   local first = io.open("CHANGELOG.md"):read("a"):match("\n## ([^\n]+)")
   if not (ns.PatchNotes and ns.PatchNotes[1] and ns.PatchNotes[1].version == first) then
