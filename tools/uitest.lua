@@ -1410,6 +1410,13 @@ check("gear tab: podium cards", function()
     if not f then error("step " .. place .. " has no why tooltip") end
     f(why)
   end
+  -- no icon inside the wrapped source text (it draws over the item's name)
+  local skulls = 0
+  for _, c in ipairs(ns.PodiumCards()) do for _, st in ipairs(c.steps) do
+    if c:IsShown() and st.src:IsShown() and (st.src.__text or ""):find("|T", 1, true) then error("icon inside the source text") end
+    if c:IsShown() and st.skull:IsShown() then skulls = skulls + 1 end
+  end end
+  if skulls == 0 then error("no boss drop shows its skull") end
   ns.db.holidayTheme = "on"; ns.RefreshBrowser(); ns.SantaFlyBy(); ns.db.holidayTheme = "auto"
   ns.char.gearView = "list"
   ns.RefreshBrowser()
