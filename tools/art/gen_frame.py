@@ -18,7 +18,13 @@ SS = 8
 
 
 def save(img, name):
-    img.save(OUT + name + ".tga", compression=None)
+    """Uncompressed 32-bit TGA, rows top to bottom, no footer: the same layout
+    as the seasonal textures, which the game is known to read."""
+    r, g, b, a = img.convert("RGBA").split()
+    w, h = img.size
+    header = bytes([0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, w & 255, w >> 8, h & 255, h >> 8, 32, 40])
+    with open(OUT + name + ".tga", "wb") as f:
+        f.write(header + Image.merge("RGBA", (b, g, r, a)).tobytes())   # stored blue, green, red, alpha
 
 
 def noise(rng, size, power, lo=1):
