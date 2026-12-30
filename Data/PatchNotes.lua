@@ -2,6 +2,14 @@ local _, ns = ...
 
 -- Made by tools/gen_patchnotes.py from CHANGELOG.md. Don't edit by hand.
 ns.PatchNotes = {
+    { version = [=[1.15.0]=], notes = {
+        [=[**New look:** the window now has a stone frame with gold corners, a round portrait of the spec you're looking at, and the game's own red buttons and checkboxes, so it fits in with the rest of the game. Every tab has it, and so do the profession guides. Prefer the plain game window? Turn off "Stone and gold window style" in Settings, then `/reload`.]=],
+        [=[**Gear tab, Top 3 view:** the podium is now one tidy row per slot, with 1st place large on the left and 2nd and 3rd beside it. Rings and trinkets show both 1st place picks. Use the View button to switch between Top 3 and the list.]=],
+        [=[**Tier List:** the specs now sit in rows with their class under the name, so more fits on screen.]=],
+        [=[**Item icons have a border in their quality colour**, and the "Done" count is now a progress bar.]=],
+        [=[**Less clutter:** the slot picker and the filters only show on the tabs where they do something.]=],
+        [=[**Seasonal decorations are now off by default.** Turn them back on with the button at the top right or in Settings. If you picked one season to keep all year, it stays on.]=],
+    } },
     { version = [=[1.14.2]=], notes = {
         [=[**Natural flask recipes:** the Consumables list now shows where they come from. An alchemist gets them from the quest A Useful Concoction (Aisarra Nightmeadow, Mount Hyjal) at Friendly with the Guardians of Hyjal, picking one of the four recipes. They don't drop in the raids, as the addon guessed before.]=],
         [=[**Missing recipe sources filled in:** Enchant Shield - Excellent Stamina comes from the quest Dust to Dust (also Aisarra Nightmeadow, Friendly), and the Wild Leather Armor Kit pattern and SAF-T Ultra Precision Scope schematic are rare drops from trash mobs in Hyjal Summit and Barrow Deeps.]=],

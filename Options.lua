@@ -76,8 +76,8 @@ local function buildPanel()
         function() return ns.db.raidWithCharacter end,
         function(v) ns.db.raidWithCharacter = v; if ns.UpdateRaidCompanion then ns.UpdateRaidCompanion() end end, c5)
 
-    local c5c = checkbox(panel, "Sleek window style (type /reload after changing)",
-        "On: a flat dark window with a thin gold border and flat buttons. Off: the game's stone frame and red buttons.",
+    local c5c = checkbox(panel, "Stone and gold window style (type /reload after changing)",
+        "On: a stone window with gold corners, your spec's portrait and a dark page for the lists. Off: the game's plain window frame and tabs.",
         function() return ns.db.windowStyle ~= "classic" end,
         function(v) ns.db.windowStyle = v and "sleek" or "classic" end, c5b)
     local c5d = checkbox(panel, "Small window fades while you move",

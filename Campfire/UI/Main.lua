@@ -446,7 +446,8 @@ function ns.LayoutTabs()
     bars[1]:ClearAllPoints()
     bars[1]:SetPoint("TOPLEFT", 42, -44 - (rows - 1) * 28); bars[1]:SetPoint("TOPRIGHT", -18, -44 - (rows - 1) * 28)
   end
-  local w = math.min(150, math.floor((f:GetWidth() - 24 - gap * (perRow - 1)) / perRow))
+  local left = (f.docked == true and f.styled == true) and 46 or 12   -- docked: past the window's portrait
+  local w = math.min(150, math.floor((f:GetWidth() - 12 - left - gap * (perRow - 1)) / perRow))
   for i, key in ipairs(visible) do
     local t = tabs[key]
     t:Show()
@@ -456,7 +457,7 @@ function ns.LayoutTabs()
     local gg = ns.guides[key]
     if f.docked == true then
       -- inside the gear window: a row of sub-tabs along the top of the page
-      t:SetPoint("TOPLEFT", f, "TOPLEFT", 12 + col * (w + 2), -6 - row * 28)
+      t:SetPoint("TOPLEFT", f, "TOPLEFT", left + col * (w + 2), -6 - row * 28)
       t:SetHeight(26)
       -- the name shows only when the icon and the whole name fit in the tab
       local tw = (t.text.GetStringWidth and tonumber(t.text:GetStringWidth())) or 0
@@ -867,31 +868,27 @@ local function build()
 
   welcome = CreateFrame("Frame", nil, f, "BackdropTemplate")
   welcome:SetBackdrop(BACKDROP)
-  welcome:SetBackdropColor(0.1, 0.08, 0, 0.9); welcome:SetBackdropBorderColor(1, 0.82, 0, 1)
+  welcome:SetBackdropColor(0.06, 0.05, 0.04, 0.95); welcome:SetBackdropBorderColor(0.48, 0.38, 0.21, 1)
   welcome:SetPoint("TOPLEFT", 16, -44); welcome:SetPoint("BOTTOMRIGHT", -16, 44)
   welcome.text = welcome:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
   welcome.text:SetPoint("TOPLEFT", 15, -15); welcome.text:SetJustifyH("LEFT"); welcome.text:SetSpacing(5)
   welcome:Hide()
 
-  -- the same flat look as the gear window (shared with Browser.lua)
+  -- the same stone and gold look as the gear window (shared with Browser.lua)
   local St = root.Style
   if St and St.Enabled() then
     f.styled = true
-    St.Window(f, 34)
-    St.Close(close)
-    close:ClearAllPoints(); close:SetPoint("TOPRIGHT", -6, -7)
+    St.Window(f)
     St.Button(gear)
     for _, b in ipairs({ viewBar.route, viewBar.recipes, d.mapBtn, d.shopBtn, d.backBtn, d.autoBtn, shop.rangeNext, shop.rangeEnd }) do St.Button(b) end
-    if St.Check then St.Check(shop.parts) end
     St.Panel(treePanel)
     St.Panel(detail, St.C.panelHi)
     local accent = St.Solid(detail, "BORDER", St.C.accent)
     accent:SetPoint("TOPLEFT", 1, -1); accent:SetPoint("TOPRIGHT", -1, -1); accent:SetHeight(2)
     St.Panel(shop, St.C.bg)
-    for _, cb in ipairs(f.checks) do St.Check(cb) end
     for _, t in pairs(tabs) do
       t:SetScript("OnEnter", nil)
-      St.Tab(t)
+      St.Tab(t, { box = true })
       t.icon:SetAlpha(1)
       t.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
       t.styleIcon = t.icon
@@ -935,12 +932,14 @@ function ns.ShowDocked(parent)
     f:SetFrameStrata(parent:GetFrameStrata())
     f:SetFrameLevel(parent:GetFrameLevel() + 30)
     f:ClearAllPoints()
-    f:SetPoint("TOPLEFT", parent, "TOPLEFT", 1, -29)
-    f:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", -1, 1)
+    -- inside the window's metal frame
+    f:SetPoint("TOPLEFT", parent, "TOPLEFT", 5, -26)
+    f:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", -5, 5)
     f:SetMovable(false)
-    for _, w in ipairs({ f.titleText, f.gearButton, f.closeButton, f.dragBar, f.grip, f.styleTitle }) do
+    for _, w in ipairs({ f.titleText, f.gearButton, f.closeButton, f.dragBar, f.grip }) do
       if w then w:Hide() end
     end
+    for _, line in ipairs(f.styleEdge or {}) do line:Hide() end   -- the window has its own frame
     if f.SetBackdrop and f.GetBackdrop and f:GetBackdrop() then
       f:SetBackdrop(nil)
       local bg = f:CreateTexture(nil, "BACKGROUND", nil, -8)

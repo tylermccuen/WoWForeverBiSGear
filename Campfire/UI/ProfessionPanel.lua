@@ -73,9 +73,7 @@ local function build()
   end)
   local St = root.Style
   if St and St.Enabled() then
-    St.Window(p, 0)
-    St.Close(close)
-    close:ClearAllPoints(); close:SetPoint("TOPRIGHT", -3, -3)
+    St.Window(p)
   end
 
   p.icon = p:CreateTexture(nil, "ARTWORK")
