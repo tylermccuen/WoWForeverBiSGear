@@ -223,6 +223,10 @@ local function updateBars()
   local col = (selected ~= "camp") and collectionFor(selected) or nil
   local top = (f:GetHeight() or 500) - 44 - (g.skills[2] and 52 or 26) - 18
   local one = narrow and top < 420
+  -- The buttons hang off the steps panel in one layout and the panels hang off
+  -- the buttons in the other. Let go of all three before switching, or the game
+  -- refuses the first new anchor as a loop.
+  viewBar:ClearAllPoints(); treePanel:ClearAllPoints(); detail:ClearAllPoints()
   local pane = one and layoutOnePanel(lastBar, col) or nil
   if lastLayout ~= (one and "one" or narrow and "narrow" or "wide") then
     lastLayout = one and "one" or narrow and "narrow" or "wide"

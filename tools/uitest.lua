@@ -1,5 +1,27 @@
 -- End-to-end test of the addon UI against mocked WoW frames. Run from the addon folder: lua tools/uitest.lua
 -- Generic mock of WoW frames: every method exists; Get* return numbers, scripts are stored and can be fired.
+
+-- Anchors are tracked, and one that would make a loop is an error, as in the
+-- game ("Cannot anchor to a region dependent on it").
+local function dependsOn(region, target, seen)
+  if region == target then return true end
+  if type(region) ~= "table" or seen[region] then return false end
+  seen[region] = true
+  for _, rel in pairs(rawget(region, "__pts") or {}) do
+    if dependsOn(rel, target, seen) then return true end
+  end
+  return false
+end
+local function setAnchor(self, point, rel)
+  if type(rel) ~= "table" then rel = nil end   -- (its parent: can't loop)
+  if rel and dependsOn(rel, self, {}) then
+    error("SetPoint(" .. tostring(point) .. "): cannot anchor to a region dependent on it", 3)
+  end
+  local pts = rawget(self, "__pts")
+  if not pts then pts = {}; rawset(self, "__pts", pts) end
+  pts[point] = rel
+end
+
 local function mock(name)
   local o = {__scripts={}, __shown=false, __name=name, __w=720, __h=540}
   return setmetatable(o, {__index=function(t,k)
@@ -22,6 +44,9 @@ local function mock(name)
     if k=="GetStringWidth" then return function(self) return 6 * #(self.__text or "") end end
     if k=="SetParent" then return function(self, p) self.__parent = p end end
     if k=="GetParent" then return function(self) return self.__parent end end
+    if k=="ClearAllPoints" then return function(self) self.__pts = nil end end
+    if k=="SetPoint" then return function(self, point, rel) setAnchor(self, point, rel) end end
+    if k=="SetAllPoints" then return function(self, rel) self.__pts = nil; setAnchor(self, "TOPLEFT", rel); setAnchor(self, "BOTTOMRIGHT", rel) end end
     if k:match("^Create") then return function(self) return mock(k) end end
     if k:match("^Get") or k:match("^Is") then return function() return nil end end
     return function(self) return self end
@@ -1479,5 +1504,30 @@ check("resizing: pages follow the window, no column headers on them", function()
   f:SetSize(1000, 540); ns.char.listMode = "tiers"; ns.RefreshBrowser()
   f:SetSize(400, 400); if ns.char.listMode ~= "ranked" then error("Tier List shown in mini") end
   f:SetSize(1000, 540); if ns.char.listMode ~= "tiers" then error("Tier List didn't come back") end
+  ns.char.listMode = "ranked"; f:SetSize(ow, oh); ns.RefreshBrowser()
+end)
+
+check("professions: every size, tab and view, in any order", function()
+  local f, cf = _G.ForeverBiSFrame, ns.Campfire
+  if not f:IsShown() then ns.ToggleBrowser() end
+  local ow, oh = f:GetWidth(), f:GetHeight()
+  cf.db.showAll = true
+  ns.char.listMode = "professions"; ns.RefreshBrowser()
+  local pf = _G.ForeverCampfireFrame
+  local sizes = { small = { 390, 330 }, tall = { 390, 700 }, wide = { 950, 520 } }
+  local seen = 0
+  for _, key in ipairs({ "fishcook", "alchemy", "camp" }) do
+    for a in pairs(sizes) do for b in pairs(sizes) do
+      for _, size in ipairs({ a, b, a }) do
+        pf:SetSize(sizes[size][1], sizes[size][2])   -- (the mock's docked frame doesn't follow the window)
+        cf.ShowMain(key)
+        if not pf:IsShown() then error("guides not shown") end
+        cf.NavView(); cf.NavView(); cf.NavNow(); cf.ToggleShop(); cf.UpdateMain(); cf.ToggleShop(); cf.UpdateMain()
+        seen = seen + 1
+      end
+    end end
+  end
+  if seen ~= 81 then error("only " .. seen .. " layouts checked") end
+  cf.db.showAll = false
   ns.char.listMode = "ranked"; f:SetSize(ow, oh); ns.RefreshBrowser()
 end)
