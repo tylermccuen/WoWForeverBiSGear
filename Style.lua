@@ -314,8 +314,9 @@ function S.TabIcon(t, icon)
     end
 end
 
--- selected: lighter, white text. enabled false: greyed out.
-function S.SetTab(t, selected, enabled)
+-- selected: lighter, white text. enabled false: greyed out, and not clickable
+-- unless clickable is true.
+function S.SetTab(t, selected, enabled, clickable)
     if not (t and t.styled == true) then return end
     t.styleSelected = selected
     t.styleEnabled = enabled ~= false
@@ -334,5 +335,9 @@ function S.SetTab(t, selected, enabled)
         t.styleIcon:SetDesaturated(enabled == false)
         t.styleIcon:SetAlpha((selected and 1) or (enabled == false and 0.4) or 0.8)
     end
-    if t.Enable then if enabled == false then t:Disable() else t:Enable() end end
+    -- Only when it changes: turning off the button under the mouse runs its OnLeave.
+    if t.Enable then
+        local on = enabled ~= false or clickable == true
+        if t:IsEnabled() ~= on then if on then t:Enable() else t:Disable() end end
+    end
 end

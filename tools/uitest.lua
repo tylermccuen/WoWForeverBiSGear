@@ -44,6 +44,22 @@ local function mock(name)
     if k=="GetStringWidth" then return function(self) return 6 * #(self.__text or "") end end
     if k=="SetParent" then return function(self, p) self.__parent = p end end
     if k=="GetParent" then return function(self) return self.__parent end end
+    -- As in the game: turning off the button under the mouse runs its OnLeave, and
+    -- turning it back on runs its OnEnter. HOVERED is the button under the mouse.
+    if k=="HookScript" then return function(self, ev, fn)
+      local old = self.__scripts[ev]
+      self.__scripts[ev] = old and function(...) old(...); fn(...) end or fn
+    end end
+    if k=="IsEnabled" then return function(self) return not self.__off end end
+    if k=="Disable" then return function(self)
+      if HOVERED == self and self.__scripts.OnLeave then self.__scripts.OnLeave(self) end
+      self.__off = true
+    end end
+    if k=="Enable" then return function(self)
+      local was = self.__off; self.__off = false
+      if was and HOVERED == self and self.__scripts.OnEnter then self.__scripts.OnEnter(self) end
+    end end
+    if k=="SetEnabled" then return function(self, on) if on then self:Enable() else self:Disable() end end end
     if k=="ClearAllPoints" then return function(self) self.__pts = nil end end
     if k=="SetPoint" then return function(self, point, rel) setAnchor(self, point, rel) end end
     if k=="SetAllPoints" then return function(self, rel) self.__pts = nil; setAnchor(self, "TOPLEFT", rel); setAnchor(self, "BOTTOMRIGHT", rel) end end
@@ -1551,5 +1567,33 @@ check("about page: shows the release's version number", function()
     if not f.previewPane.text:GetText():find(want, 1, true) then error("expected: " .. want) end
   end
   C_AddOns = old
+  ns.char.listMode = oldMode; ns.RefreshBrowser()
+end)
+
+check("the mouse resting on any button while the window refreshes", function()
+  local f, cf = _G.ForeverBiSFrame, ns.Campfire
+  if not f:IsShown() then ns.ToggleBrowser() end
+  cf.db.showAll = true   -- every profession's tab, learned or not
+  local oldMode = ns.char.listMode
+  local buttons = 0
+  for _, mode in ipairs({ "professions", "ranked", "tiers", "about" }) do
+    ns.char.listMode = mode; ns.RefreshBrowser()
+    for i = 1, #ALLFRAMES do
+      local b = ALLFRAMES[i]
+      if b.__scripts.OnLeave and b.__scripts.OnClick and b:IsShown() then
+        HOVERED = b; buttons = buttons + 1
+        local ok, err = pcall(function() ns.RefreshBrowser(); if mode == "professions" then cf.UpdateMain() end end)
+        HOVERED = nil
+        if not ok then error(mode .. " tab: " .. tostring(err):sub(1, 200)) end
+      end
+    end
+  end
+  if buttons < 20 then error("only " .. buttons .. " buttons tried") end
+  -- guides for professions you haven't learned stay clickable, to plan ahead
+  ns.char.listMode = "professions"; ns.RefreshBrowser()
+  for _, b in ipairs(ALLFRAMES) do
+    if b.styled == true and b.icon and b.text and b:IsShown() and not b:IsEnabled() then error("a profession tab can't be clicked") end
+  end
+  cf.db.showAll = false
   ns.char.listMode = oldMode; ns.RefreshBrowser()
 end)

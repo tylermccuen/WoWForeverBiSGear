@@ -1,6 +1,7 @@
 # Forever Best In Slot
 
 ## 1.15.1
+- **Fixed:** a "C stack overflow" error on the Professions tab when the mouse was over a profession you haven't learned while the window refreshed.
 - **Fixed:** the About tab said "version development build" instead of the addon's version number.
 
 ## 1.15.0

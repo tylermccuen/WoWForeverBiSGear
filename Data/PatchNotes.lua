@@ -3,6 +3,7 @@ local _, ns = ...
 -- Made by tools/gen_patchnotes.py from CHANGELOG.md. Don't edit by hand.
 ns.PatchNotes = {
     { version = [=[1.15.1]=], notes = {
+        [=[**Fixed:** a "C stack overflow" error on the Professions tab when the mouse was over a profession you haven't learned while the window refreshed.]=],
         [=[**Fixed:** the About tab said "version development build" instead of the addon's version number.]=],
     } },
     { version = [=[1.15.0]=], notes = {
