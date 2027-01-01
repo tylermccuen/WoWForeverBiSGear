@@ -2,6 +2,9 @@ local _, ns = ...
 
 -- Made by tools/gen_patchnotes.py from CHANGELOG.md. Don't edit by hand.
 ns.PatchNotes = {
+    { version = [=[1.15.1]=], notes = {
+        [=[**Fixed:** the About tab said "version development build" instead of the addon's version number.]=],
+    } },
     { version = [=[1.15.0]=], notes = {
         [=[**New look:** the window now has a stone frame with gold corners, a round portrait of the spec you're looking at, and the game's own red buttons and checkboxes, so it fits in with the rest of the game. Every tab has it, and so do the profession guides. Prefer the plain game window? Turn off "Stone and gold window style" in Settings, then `/reload`.]=],
         [=[**Gear tab, Top 3 view:** the podium is now one tidy row per slot, with 1st place large on the left and 2nd and 3rd beside it. Rings and trinkets show both 1st place picks. Use the View button to switch between Top 3 and the list.]=],

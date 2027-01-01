@@ -1531,3 +1531,25 @@ check("professions: every size, tab and view, in any order", function()
   cf.db.showAll = false
   ns.char.listMode = "ranked"; f:SetSize(ow, oh); ns.RefreshBrowser()
 end)
+check("about page: shows the release's version number", function()
+  -- The packager swaps its version keyword for the real number in every file, so
+  -- code that compares with the keyword itself ends up comparing with the release.
+  for line in io.lines("ForeverBestInSlot.toc") do
+    local path = line:gsub("\r", ""):gsub("\\", "/")
+    if path:match("^[^#].*%.lua$") then
+      local file = assert(io.open(path, "rb")); local src = file:read("a"); file:close()
+      if src:find("@project%-version@") then error(path .. " holds the packager's version keyword") end
+    end
+  end
+  local f = _G.ForeverBiSFrame
+  if not f:IsShown() then ns.ToggleBrowser() end
+  local old, oldMode, version = C_AddOns, ns.char.listMode, nil
+  C_AddOns = setmetatable({ GetAddOnMetadata = function() return version end }, { __index = old })
+  ns.char.listMode = "about"
+  for v, want in pairs({ ["1.15.0"] = "version 1.15.0", ["@project" .. "-version@"] = "version development build" }) do
+    version = v; ns.RefreshBrowser()
+    if not f.previewPane.text:GetText():find(want, 1, true) then error("expected: " .. want) end
+  end
+  C_AddOns = old
+  ns.char.listMode = oldMode; ns.RefreshBrowser()
+end)

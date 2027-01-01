@@ -3836,7 +3836,8 @@ function ns.ShowAboutPage(pane)
     local G, W, D = "|cffffd100", "|cffffffff", "|cffd6cdb8"
     local meta = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata
     local version = meta and meta(ns.name, "Version") or "?"
-    if version == "@project-version@" then version = "development build" end
+    -- (not the packager's whole keyword: it would be swapped for the version here too)
+    if version:sub(1, 1) == "@" then version = "development build" end
     local out = {}
     local function add(s) table.insert(out, s) end
     add(G .. "Forever Best In Slot|r  " .. D .. "version " .. version .. "|r")
