@@ -19,12 +19,12 @@ local accountDefaults = {
     minimap          = { hide = false, angle = 200 },
     linkPreset       = "wowhead_forever",
     customTemplate   = "https://www.wowhead.com/forever/item={id}",
-    windowScale      = 1,
+    windowScale      = "auto",      -- or a number (Settings)
     compactWithCharacter = true,    -- shrink the browser next to the character window
     raidWithCharacter = true,       -- raid check panel next to the character window
-    windowStyle      = "sleek",     -- "sleek" (flat dark panel) or "classic" (the game's stone frame)
-    holidayTheme     = "auto",
-    miniFade         = true,        -- the mini window (dragged narrow) fades while you move      -- "auto" (day before Thanksgiving - Jan 2), "on" or "off"
+    windowStyle      = "sleek",     -- "sleek" (stone and gold, Style.lua) or "classic" (the game's plain frame)
+    holidayTheme     = "off",       -- "auto" (follows the seasons), a season's key, or "off"
+    miniFade         = true,        -- the mini window (dragged narrow) fades while you move
 }
 
 local charDefaults = {
@@ -36,7 +36,7 @@ local charDefaults = {
     listMode      = "ranked",       -- "ranked" (Gear tab: 1st / 2nd / 3rd place), "enchants", "consumables" or "raid"
                                     -- ("bis" and "realistic" still work but have no tab)
     expandedSlots = {},             -- Gear list: slots opened to show their 2nd / 3rd place
-    gearView      = "list",         -- Gear tab: "list" rows or "podium" cards
+    gearView      = "podium",       -- Gear tab: "podium" (Top 3 cards) or "list" rows
     hideDone      = false,          -- hide slots where the BiS or Realistic item is owned
     savedSpecs    = {},             -- up to 5 "CLASS:Spec" picks for quick switching
     bankItems     = {},
@@ -124,6 +124,17 @@ ns.FireEvent = dispatch   -- used by tools/uitest.lua
 ns.On("ADDON_LOADED", function(_, name)
     if name ~= ADDON then return end
     ForeverBiSDB = applyDefaults(ForeverBiSDB or {}, accountDefaults)
+    -- the stone and gold look (1.15.0) starts without the seasonal decorations:
+    -- "auto" was the old default, so turn it off once. A season someone picked stays.
+    if not ForeverBiSDB.stoneLook then
+        ForeverBiSDB.stoneLook = true
+        if ForeverBiSDB.holidayTheme == "auto" then ForeverBiSDB.holidayTheme = "off" end
+    end
+    -- the old default size (1) follows the UI scale now
+    if not ForeverBiSDB.autoScale then
+        ForeverBiSDB.autoScale = true
+        if ForeverBiSDB.windowScale == 1 then ForeverBiSDB.windowScale = "auto" end
+    end
     ForeverBiSCharDB = applyDefaults(ForeverBiSCharDB or {}, charDefaults)
     ns.db = ForeverBiSDB
     ns.char = ForeverBiSCharDB

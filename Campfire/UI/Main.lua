@@ -49,6 +49,7 @@ end
 
 function ns.ShowInfo(info)
   ns.detailInfo = info
+  ns.smallPane = "now"
   ns.UpdateMain()
 end
 
@@ -154,12 +155,48 @@ end
 
 function ns.SelectStep(step)
   ns.selectedStep = step
+  ns.smallPane = "now"
   ns.UpdateMain()
 end
 
 ---------------------------------------------------------------------------
 -- Header (skill bars)
 ---------------------------------------------------------------------------
+local lastLayout
+
+-- Small window: too low to stack the steps and the details, so one shows at a
+-- time, with buttons to switch: Now, Route, Recipes. Returns which one shows.
+local function layoutOnePanel(lastBar, col)
+  local camp = selected == "camp"
+  local info = ns.detailInfo
+  local pane = ns.smallPane or "now"
+  if camp and not info then pane = "tree" end          -- the camp list has no "now" step
+  if shop:IsShown() == true then pane = "now" end      -- the plan lies over the details
+  viewBar:SetParent(f)
+  viewBar:SetFrameLevel(treePanel:GetFrameLevel() + 2)
+  viewBar:ClearAllPoints()
+  viewBar:SetPoint("TOPLEFT", lastBar, "BOTTOMLEFT", -26, -8)
+  viewBar:SetPoint("RIGHT", f, "RIGHT", -16, 0)
+  local bar = not camp or info ~= nil      -- the camp list alone needs no buttons
+  viewBar:SetHeight(bar and 26 or 1)
+  viewBar.route:SetShown(bar)
+  viewBar.now:SetShown(not camp)
+  viewBar.recipes:SetShown(col ~= nil)
+  local n = camp and 1 or (col and 3 or 2)
+  local w = math.floor(((f:GetWidth() or 350) - 32 - 6 * (n - 1)) / n)
+  for _, b in ipairs({ viewBar.now, viewBar.route, viewBar.recipes }) do b:SetWidth(w) end
+  viewBar.route:ClearAllPoints()
+  if camp then viewBar.route:SetPoint("LEFT", 0, 0) else viewBar.route:SetPoint("LEFT", viewBar.now, "RIGHT", 6, 0) end
+  for _, p in ipairs({ treePanel, detail }) do
+    p:ClearAllPoints()
+    p:SetPoint("TOPLEFT", viewBar, "BOTTOMLEFT", 0, -6)
+    p:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -16, 14)
+  end
+  treePanel:SetShown(pane == "tree")
+  detail:SetShown(pane == "now")
+  return pane
+end
+
 local function updateBars()
   local g = ns.guides[selected] or { skills = { "cooking" }, icon = CAMP_ICON }
   for i = 1, 2 do
@@ -183,13 +220,37 @@ local function updateBars()
   end
   local lastBar = g.skills[2] and bars[2] or bars[1]
   local narrow = ns.MainNarrow()
-  treePanel:ClearAllPoints()
-  treePanel:SetPoint("TOPLEFT", lastBar, "BOTTOMLEFT", -26, -10)
-  detail:ClearAllPoints()
-  if narrow then
+  local col = (selected ~= "camp") and collectionFor(selected) or nil
+  local top = (f:GetHeight() or 500) - 44 - (g.skills[2] and 52 or 26) - 18
+  local one = narrow and top < 420
+  -- The buttons hang off the steps panel in one layout and the panels hang off
+  -- the buttons in the other. Let go of all three before switching, or the game
+  -- refuses the first new anchor as a loop.
+  viewBar:ClearAllPoints(); treePanel:ClearAllPoints(); detail:ClearAllPoints()
+  local pane = one and layoutOnePanel(lastBar, col) or nil
+  if lastLayout ~= (one and "one" or narrow and "narrow" or "wide") then
+    lastLayout = one and "one" or narrow and "narrow" or "wide"
+    lastGuideShown = nil   -- the steps moved: scroll back to the current one
+  end
+  if not one then
+    treePanel:Show(); detail:Show()
+    viewBar:SetParent(treePanel)
+    viewBar:SetFrameLevel(treePanel:GetFrameLevel() + 2)
+    viewBar:ClearAllPoints()
+    viewBar:SetPoint("TOPLEFT", treePanel, "TOPLEFT", 8, -6); viewBar:SetPoint("TOPRIGHT", treePanel, "TOPRIGHT", -8, -6)
+    viewBar:SetHeight(26)
+    viewBar.now:Hide(); viewBar.route:Show(); viewBar.recipes:Show()
+    viewBar.route:ClearAllPoints(); viewBar.route:SetPoint("LEFT", 0, 0)
+    viewBar.route:SetWidth(120); viewBar.recipes:SetWidth(150)
+    treePanel:ClearAllPoints()
+    treePanel:SetPoint("TOPLEFT", lastBar, "BOTTOMLEFT", -26, -10)
+    detail:ClearAllPoints()
+  end
+  if one then
+    -- (laid out above)
+  elseif narrow then
     -- small window: the steps above, the step's details below
     treePanel:SetPoint("RIGHT", f, "RIGHT", -16, 0)
-    local top = (f:GetHeight() or 500) - 44 - (g.skills[2] and 52 or 26) - 18
     treePanel:SetHeight(math.max(120, math.floor(top * 0.45)))
     detail:SetPoint("TOPLEFT", treePanel, "BOTTOMLEFT", 0, -8)
     detail:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -16, 14)
@@ -203,12 +264,23 @@ local function updateBars()
   if f.source then f.source:SetShown(not narrow) end
 
   -- Route / Recipes switch for guides with a collection
-  local col = (selected ~= "camp") and collectionFor(selected) or nil
-  viewBar:SetShown(col ~= nil)
+  viewBar:SetShown(one or col ~= nil)
   treeScroll:ClearAllPoints()
-  treeScroll:SetPoint("TOPLEFT", treePanel, "TOPLEFT", 6, col and -36 or -6)
+  treeScroll:SetPoint("TOPLEFT", treePanel, "TOPLEFT", 6, (col and not one) and -36 or -6)
   treeScroll:SetPoint("BOTTOMRIGHT", treePanel, "BOTTOMRIGHT", -28, 6)
-  if col then
+  if one then
+    -- which button is lit: Now only for the current step, not another one you picked
+    local lit = pane == "tree" and (currentView() == "recipes" and "recipes" or "route")
+      or (currentView() == "route" and not ns.selectedStep) and "now" or nil
+    for _, k in ipairs({ "now", "route", "recipes" }) do
+      if k == lit then viewBar[k]:LockHighlight() else viewBar[k]:UnlockHighlight() end
+    end
+  end
+  if one then
+    viewBar.now:SetText("Now")
+    viewBar.route:SetText(selected == "camp" and "Camping list" or "Route")
+    viewBar.recipes:SetText("Recipes")
+  elseif col then
     local v = currentView()
     local have, total = ns.CollectionCounts(col)
     local scanned = ns.char.known and ns.char.known[col.skill]
@@ -245,10 +317,21 @@ local function updateTree()
     end
     listContent:SetHeight(h)
   end
-  if lastGuideShown ~= key then
+  if lastGuideShown ~= key and f.laidW > 50 then   -- (no size yet on the very first draw)
     lastGuideShown = key
     local target = (v == "route") and math.max(0, (ns.treeCurrentY or 0) - 80) or 0
-    if treeScroll.SetVerticalScroll then pcall(treeScroll.SetVerticalScroll, treeScroll, target) end
+    if treeScroll.SetVerticalScroll then
+      pcall(treeScroll.SetVerticalScroll, treeScroll, target)
+      -- the scroll range only follows the new layout on the next frame, so the
+      -- first try can stop short (or leave an old position past the end)
+      if C_Timer and C_Timer.After then
+        C_Timer.After(0, function()
+          if lastGuideShown ~= key or not treeScroll.GetVerticalScrollRange then return end
+          local range = tonumber((treeScroll:GetVerticalScrollRange())) or 0
+          pcall(treeScroll.SetVerticalScroll, treeScroll, math.max(0, math.min(range, target)))
+        end)
+      end
+    end
   end
 end
 
@@ -446,7 +529,8 @@ function ns.LayoutTabs()
     bars[1]:ClearAllPoints()
     bars[1]:SetPoint("TOPLEFT", 42, -44 - (rows - 1) * 28); bars[1]:SetPoint("TOPRIGHT", -18, -44 - (rows - 1) * 28)
   end
-  local w = math.min(150, math.floor((f:GetWidth() - 24 - gap * (perRow - 1)) / perRow))
+  local left = (f.docked == true and f.styled == true) and 46 or 12   -- docked: past the window's portrait
+  local w = math.min(150, math.floor((f:GetWidth() - 12 - left - gap * (perRow - 1)) / perRow))
   for i, key in ipairs(visible) do
     local t = tabs[key]
     t:Show()
@@ -456,7 +540,7 @@ function ns.LayoutTabs()
     local gg = ns.guides[key]
     if f.docked == true then
       -- inside the gear window: a row of sub-tabs along the top of the page
-      t:SetPoint("TOPLEFT", f, "TOPLEFT", 12 + col * (w + 2), -6 - row * 28)
+      t:SetPoint("TOPLEFT", f, "TOPLEFT", left + col * (w + 2), -6 - row * 28)
       t:SetHeight(26)
       -- the name shows only when the icon and the whole name fit in the tab
       local tw = (t.text.GetStringWidth and tonumber(t.text:GetStringWidth())) or 0
@@ -709,7 +793,7 @@ local function build()
     t.text:SetText(g.name)
     t.text:SetPoint("CENTER", 9, -1)
     t.icon:SetPoint("RIGHT", t.text, "LEFT", -4, 0)
-    t:SetScript("OnClick", function() ns.selectedStep = nil; ns.detailInfo = nil; ns.ShowMain(key) end)
+    t:SetScript("OnClick", function() ns.selectedStep = nil; ns.detailInfo = nil; ns.smallPane = "now"; ns.ShowMain(key) end)
     t:SetScript("OnEnter", function(self) if key ~= selected then self:SetBackdropBorderColor(1, 0.82, 0, 0.9) end end)
     t:SetScript("OnLeave", function() ns.LayoutTabs() end)
     -- icon-only in the small window: the name on hover
@@ -753,12 +837,22 @@ local function build()
 
   viewBar = CreateFrame("Frame", nil, treePanel)
   viewBar:SetPoint("TOPLEFT", 8, -6); viewBar:SetPoint("TOPRIGHT", -8, -6); viewBar:SetHeight(26)
+  viewBar.now = button(viewBar, "Now", 100)   -- only in the small window
+  viewBar.now:SetPoint("LEFT", 0, 0); viewBar.now:Hide()
+  viewBar.now:SetScript("OnClick", function() ns.views[selected] = "route"; ns.detailInfo = nil; ns.SelectStep(nil) end)
+  local function toList(view)
+    if selected ~= "camp" then ns.views[selected] = view end
+    ns.detailInfo = nil
+    ns.smallPane = "tree"
+    if ns.MainNarrow() then shop:Hide(); lastGuideShown = nil end
+    ns.UpdateMain()
+  end
   viewBar.route = button(viewBar, "Route", 120)
   viewBar.route:SetPoint("LEFT", 0, 0)
-  viewBar.route:SetScript("OnClick", function() ns.views[selected] = "route"; ns.detailInfo = nil; ns.UpdateMain() end)
+  viewBar.route:SetScript("OnClick", function() toList("route") end)
   viewBar.recipes = button(viewBar, "Recipes", 150)
   viewBar.recipes:SetPoint("LEFT", viewBar.route, "RIGHT", 6, 0)
-  viewBar.recipes:SetScript("OnClick", function() ns.views[selected] = "recipes"; ns.detailInfo = nil; ns.UpdateMain() end)
+  viewBar.recipes:SetScript("OnClick", function() toList("recipes") end)
   tip(viewBar.recipes, "Recipe collection", "Every learnable recipe, which ones you know, and where to get the rest.")
 
   -- Right: the detail panel
@@ -867,31 +961,27 @@ local function build()
 
   welcome = CreateFrame("Frame", nil, f, "BackdropTemplate")
   welcome:SetBackdrop(BACKDROP)
-  welcome:SetBackdropColor(0.1, 0.08, 0, 0.9); welcome:SetBackdropBorderColor(1, 0.82, 0, 1)
+  welcome:SetBackdropColor(0.06, 0.05, 0.04, 0.95); welcome:SetBackdropBorderColor(0.48, 0.38, 0.21, 1)
   welcome:SetPoint("TOPLEFT", 16, -44); welcome:SetPoint("BOTTOMRIGHT", -16, 44)
   welcome.text = welcome:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
   welcome.text:SetPoint("TOPLEFT", 15, -15); welcome.text:SetJustifyH("LEFT"); welcome.text:SetSpacing(5)
   welcome:Hide()
 
-  -- the same flat look as the gear window (shared with Browser.lua)
+  -- the same stone and gold look as the gear window (shared with Browser.lua)
   local St = root.Style
   if St and St.Enabled() then
     f.styled = true
-    St.Window(f, 34)
-    St.Close(close)
-    close:ClearAllPoints(); close:SetPoint("TOPRIGHT", -6, -7)
+    St.Window(f)
     St.Button(gear)
-    for _, b in ipairs({ viewBar.route, viewBar.recipes, d.mapBtn, d.shopBtn, d.backBtn, d.autoBtn, shop.rangeNext, shop.rangeEnd }) do St.Button(b) end
-    if St.Check then St.Check(shop.parts) end
+    for _, b in ipairs({ viewBar.now, viewBar.route, viewBar.recipes, d.mapBtn, d.shopBtn, d.backBtn, d.autoBtn, shop.rangeNext, shop.rangeEnd }) do St.Button(b) end
     St.Panel(treePanel)
     St.Panel(detail, St.C.panelHi)
     local accent = St.Solid(detail, "BORDER", St.C.accent)
     accent:SetPoint("TOPLEFT", 1, -1); accent:SetPoint("TOPRIGHT", -1, -1); accent:SetHeight(2)
-    St.Panel(shop, St.C.bg)
-    for _, cb in ipairs(f.checks) do St.Check(cb) end
+    St.Panel(shop, { St.C.bg[1], St.C.bg[2], St.C.bg[3], 1 })   -- solid: it lies over the step details
     for _, t in pairs(tabs) do
       t:SetScript("OnEnter", nil)
-      St.Tab(t)
+      St.Tab(t, { box = true })
       t.icon:SetAlpha(1)
       t.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
       t.styleIcon = t.icon
@@ -935,12 +1025,14 @@ function ns.ShowDocked(parent)
     f:SetFrameStrata(parent:GetFrameStrata())
     f:SetFrameLevel(parent:GetFrameLevel() + 30)
     f:ClearAllPoints()
-    f:SetPoint("TOPLEFT", parent, "TOPLEFT", 1, -29)
-    f:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", -1, 1)
+    -- inside the window's metal frame
+    f:SetPoint("TOPLEFT", parent, "TOPLEFT", 5, -26)
+    f:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", -5, 5)
     f:SetMovable(false)
-    for _, w in ipairs({ f.titleText, f.gearButton, f.closeButton, f.dragBar, f.grip, f.styleTitle }) do
+    for _, w in ipairs({ f.titleText, f.gearButton, f.closeButton, f.dragBar, f.grip }) do
       if w then w:Hide() end
     end
+    for _, line in ipairs(f.styleEdge or {}) do line:Hide() end   -- the window has its own frame
     if f.SetBackdrop and f.GetBackdrop and f:GetBackdrop() then
       f:SetBackdrop(nil)
       local bg = f:CreateTexture(nil, "BACKGROUND", nil, -8)
@@ -993,6 +1085,7 @@ function ns.NavTab(delta)
   for i, k in ipairs(keys) do if k == selected then idx = i end end
   idx = (idx - 1 + delta) % #keys + 1
   ns.selectedStep = nil; ns.detailInfo = nil
+  ns.smallPane = "now"
   ns.ShowMain(keys[idx])
 end
 
@@ -1034,6 +1127,7 @@ end
 function ns.NavNow()
   if not isOpen() then ns.ShowMain(); return end
   ns.selectedStep = nil; ns.detailInfo = nil
+  ns.smallPane = "now"
   ns.UpdateMain()
   if currentView() == "route" then scrollTo((ns.treeCurrentY or 0) - 80) end
 end
@@ -1058,6 +1152,7 @@ function ns.NavView()
   if not collectionFor(selected) then return end
   ns.views[selected] = (currentView() == "route") and "recipes" or "route"
   ns.detailInfo = nil
+  ns.smallPane = "tree"
   ns.UpdateMain()
 end
 

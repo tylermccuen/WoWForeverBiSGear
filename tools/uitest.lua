@@ -1,5 +1,27 @@
 -- End-to-end test of the addon UI against mocked WoW frames. Run from the addon folder: lua tools/uitest.lua
 -- Generic mock of WoW frames: every method exists; Get* return numbers, scripts are stored and can be fired.
+
+-- Anchors are tracked, and one that would make a loop is an error, as in the
+-- game ("Cannot anchor to a region dependent on it").
+local function dependsOn(region, target, seen)
+  if region == target then return true end
+  if type(region) ~= "table" or seen[region] then return false end
+  seen[region] = true
+  for _, rel in pairs(rawget(region, "__pts") or {}) do
+    if dependsOn(rel, target, seen) then return true end
+  end
+  return false
+end
+local function setAnchor(self, point, rel)
+  if type(rel) ~= "table" then rel = nil end   -- (its parent: can't loop)
+  if rel and dependsOn(rel, self, {}) then
+    error("SetPoint(" .. tostring(point) .. "): cannot anchor to a region dependent on it", 3)
+  end
+  local pts = rawget(self, "__pts")
+  if not pts then pts = {}; rawset(self, "__pts", pts) end
+  pts[point] = rel
+end
+
 local function mock(name)
   local o = {__scripts={}, __shown=false, __name=name, __w=720, __h=540}
   return setmetatable(o, {__index=function(t,k)
@@ -22,6 +44,9 @@ local function mock(name)
     if k=="GetStringWidth" then return function(self) return 6 * #(self.__text or "") end end
     if k=="SetParent" then return function(self, p) self.__parent = p end end
     if k=="GetParent" then return function(self) return self.__parent end end
+    if k=="ClearAllPoints" then return function(self) self.__pts = nil end end
+    if k=="SetPoint" then return function(self, point, rel) setAnchor(self, point, rel) end end
+    if k=="SetAllPoints" then return function(self, rel) self.__pts = nil; setAnchor(self, "TOPLEFT", rel); setAnchor(self, "BOTTOMRIGHT", rel) end end
     if k:match("^Create") then return function(self) return mock(k) end end
     if k:match("^Get") or k:match("^Is") then return function() return nil end end
     return function(self) return self end
@@ -75,6 +100,7 @@ local function check(label, fn)
   local ok, err = pcall(fn)
   print((ok and "OK   " or "FAIL ") .. label .. (ok and "" or ("  -> " .. tostring(err))))
 end
+ns.char.gearView = "list"   -- (the Top 3 cards have their own check at the end)
 check("open browser", function() ns.ToggleBrowser() end)
 local win = _G.ForeverBiSFrame
 local function visibleRows()
@@ -711,12 +737,9 @@ check("Tier List tab: every spec once per role, with its date", function()
     for _, t in ipairs(c.tiles) do if t:IsShown() then tiles = tiles + 1 end end end end
   if cards ~= 11 or tiles ~= 28 then error("tier cards " .. cards .. ", specs " .. tiles) end
   if not (tp.dates:GetText() or ""):find("How current the lists are", 1, true) then error("no dates under the tiers") end
-  -- each role has a podium: 1st / 2nd / 3rd with trophies
-  local pod = tp.podiums and tp.podiums[1]
-  if not (pod and pod:IsShown()) then error("no DPS podium") end
+  -- the specs keep the list's order
   local first = ns.TierList.roles[1].tiers[1][2][1]
-  if (pod.steps[1].tile.class .. ":" .. pod.steps[1].tile.spec) ~= first then error("1st place isn't the list's first spec") end
-  if not (pod.steps[1].trophy:IsShown() and pod.steps[3].tile:IsShown()) then error("podium steps missing") end
+  if (tp.cards[1].tiles[1].class .. ":" .. tp.cards[1].tiles[1].spec) ~= first then error("1st tile isn't the list's first spec") end
   -- clicking a spec opens its gear
   local tile = tp.cards[1].tiles[1]
   tile.__scripts.OnClick(tile)
@@ -739,7 +762,7 @@ check("Tier List fills the window even before the game has sized its page", func
   for _, w in ipairs({ 1114, 800 }) do
     f:SetSize(w, 600); ns.RefreshBrowser()
     local want = w - 50
-    for what, got in pairs({ page = tp.child:GetWidth(), podium = tp.podiums[1]:GetWidth(), tiers = tp.cards[1]:GetWidth() }) do
+    for what, got in pairs({ page = tp.child:GetWidth(), tiers = tp.cards[1]:GetWidth() }) do
       if got ~= want then bad = what .. " is " .. tostring(got) .. " wide in a " .. w .. " window, expected " .. want end
     end
   end
@@ -1423,7 +1446,7 @@ check("gear tab: quiver / ammo follow the bow or gun", function()
   if gun ~= "Quiver1=19320 Quiver2=2663 Ammo1=13377" then error("gun quiver places wrong: " .. gun) end
 end)
 
-check("gear tab: podium cards", function()
+check("gear tab: Top 3 cards", function()
   if not _G.ForeverBiSFrame:IsShown() then ns.ToggleBrowser() end
   ns.char.selectedClass, ns.char.selectedSpec, ns.char.listMode = "WARRIOR", "Fury", "ranked"
   ns.char.gearView = "podium"
@@ -1445,8 +1468,66 @@ check("gear tab: podium cards", function()
     if c:IsShown() and st.skull:IsShown() then skulls = skulls + 1 end
   end end
   if skulls == 0 then error("no boss drop shows its skull") end
+  -- rings and trinkets: you wear two, so both 1st place picks show
+  local pairs2 = 0
+  for _, c in ipairs(ns.PodiumCards()) do
+    local st = c.steps[1]
+    if c:IsShown() and st.pair[2].btn:IsShown() then
+      pairs2 = pairs2 + 1
+      if st.btn:IsShown() then error("single and paired 1st place both shown") end
+      if st.pair[1].btn.data == st.pair[2].btn.data then error("the same item twice") end
+    end
+  end
+  if pairs2 == 0 then error("no slot shows two 1st place picks") end
   ns.db.holidayTheme = "on"; ns.RefreshBrowser(); ns.SantaFlyBy(); ns.db.holidayTheme = "auto"
   ns.char.gearView = "list"
   ns.RefreshBrowser()
   if _G.ForeverBiSFrame.podiumOn or visibleRows() == 0 then error("list view didn't come back") end
+end)
+
+check("resizing: pages follow the window, no column headers on them", function()
+  local f = _G.ForeverBiSFrame
+  if not f:IsShown() then ns.ToggleBrowser() end
+  local ow, oh = f:GetWidth(), f:GetHeight()
+  local pages = { { "about", f.previewPane }, { "tiers", f.tierPane }, { "bosses" }, { "raid" } }
+  for _, p in ipairs(pages) do
+    f:SetSize(1000, 540)
+    ns.char.listMode = p[1]; ns.RefreshBrowser()
+    for _, w in ipairs({ 960, 1300, 700, 1200 }) do
+      f:SetSize(w, 540)
+      for k, h in pairs(f.headers) do if h:IsShown() then error(p[1] .. ": header '" .. k .. "' shows at " .. w) end end
+      local got = p[2] and p[2].child:GetWidth()
+      if got and (got < w - 70 or got > w) then error(p[1] .. ": page is " .. got .. " wide in a " .. w .. " window") end
+    end
+  end
+  -- the Tier List comes back after a trip through the mini window
+  f:SetSize(1000, 540); ns.char.listMode = "tiers"; ns.RefreshBrowser()
+  f:SetSize(400, 400); if ns.char.listMode ~= "ranked" then error("Tier List shown in mini") end
+  f:SetSize(1000, 540); if ns.char.listMode ~= "tiers" then error("Tier List didn't come back") end
+  ns.char.listMode = "ranked"; f:SetSize(ow, oh); ns.RefreshBrowser()
+end)
+
+check("professions: every size, tab and view, in any order", function()
+  local f, cf = _G.ForeverBiSFrame, ns.Campfire
+  if not f:IsShown() then ns.ToggleBrowser() end
+  local ow, oh = f:GetWidth(), f:GetHeight()
+  cf.db.showAll = true
+  ns.char.listMode = "professions"; ns.RefreshBrowser()
+  local pf = _G.ForeverCampfireFrame
+  local sizes = { small = { 390, 330 }, tall = { 390, 700 }, wide = { 950, 520 } }
+  local seen = 0
+  for _, key in ipairs({ "fishcook", "alchemy", "camp" }) do
+    for a in pairs(sizes) do for b in pairs(sizes) do
+      for _, size in ipairs({ a, b, a }) do
+        pf:SetSize(sizes[size][1], sizes[size][2])   -- (the mock's docked frame doesn't follow the window)
+        cf.ShowMain(key)
+        if not pf:IsShown() then error("guides not shown") end
+        cf.NavView(); cf.NavView(); cf.NavNow(); cf.ToggleShop(); cf.UpdateMain(); cf.ToggleShop(); cf.UpdateMain()
+        seen = seen + 1
+      end
+    end end
+  end
+  if seen ~= 81 then error("only " .. seen .. " layouts checked") end
+  cf.db.showAll = false
+  ns.char.listMode = "ranked"; f:SetSize(ow, oh); ns.RefreshBrowser()
 end)

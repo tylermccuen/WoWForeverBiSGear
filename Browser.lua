@@ -10,6 +10,19 @@ local WIDTH, HEIGHT = 1040, 540          -- default size
 local MIN_W, MIN_H, MAX_W, MAX_H = 360, 320, 1500, 1100   -- drag it narrow for the mini window
 local headerSource, headerAvoid        -- "WHERE TO GET IT" / "ENCHANT" headers
 
+-- The window's scale. "auto" makes up for a low UI scale (common with UI addons
+-- on 1080p), which would leave the small text hard to read.
+function ns.WindowScale()
+    local s = ns.db.windowScale
+    if type(s) == "number" then return s end
+    local _, screenH = 0, nil
+    if GetPhysicalScreenSize then _, screenH = GetPhysicalScreenSize() end
+    local ui = UIParent and UIParent:GetEffectiveScale()
+    if not (screenH and ui and ui > 0) then return 1 end
+    local pixels = screenH / 768 * ui           -- screen pixels per unit
+    return math.max(1, math.min(1.4, math.floor(1.2 / pixels * 20 + 0.5) / 20))
+end
+
 -- the most the window can be and still fit on screen (in the window's own scale)
 local function screenLimit()
     local ui = (UIParent and UIParent:GetEffectiveScale()) or 1
@@ -34,7 +47,7 @@ local COMPACT_W = 660   -- width beside the character window
 -- The layout follows the width you drag the window to: narrower than FULL_W
 -- the columns condense (like beside the character window); narrower than
 -- MINI_W it's the mini window, for browsing while you walk somewhere.
-local FULL_W, MINI_W = 900, 620
+local FULL_W, MINI_W = 940, 620
 local function isNarrow()
     return frame and (frame.compact or (frame:GetWidth() or FULL_W) < FULL_W) and true or false
 end
@@ -204,6 +217,11 @@ function ns.LayoutHeaders()
     if not frame or not frame.headers then return end
     local H = frame.headers
     local L = columnLayout(scrollChild:GetWidth())
+    -- the other tabs (Leveling, Tier List...) have no columns
+    if not frame.listScroll:IsShown() then
+        for _, h in pairs(H) do h:Hide() end
+        return
+    end
     local mode = frame.layoutMode or "ranked"
     local gear = mode == "bis" or mode == "realistic" or mode == "ranked"
     local crafting = mode == "consumables" or mode == "enchants"
@@ -226,7 +244,7 @@ function ns.LayoutHeaders()
     -- sorting: gear tabs (all columns), Enchants / Consumables (item, skill, where)
     for _, h in pairs(H) do
         if h.sortKey then h:EnableMouse(gear or (crafting and h.sortKey ~= "drop")) end
-        if frame.podiumOn then h:Hide() end   -- podium cards have no columns
+        if frame.podiumOn then h:Hide() end   -- the Top 3 cards have no columns
     end
 end
 
@@ -259,6 +277,20 @@ end
 
 local classButton, specButton, phaseButton, listTabs, slotButton, missingCheck, altCheck, altLabel, doneCheck, doneLabel, countText, viewButton
 
+-- "Done 3 / 16" on a small bar at the top right of the page; no numbers hides it
+local function setCount(label, have, total)
+    if not countText then return end
+    local bar = frame.progress
+    bar:SetShown(label ~= nil)
+    if not label then countText:SetText("") return end
+    countText:SetText(string.format("%s %d / %d", label, have, total))
+    local part = total > 0 and math.min(1, have / total) or 0
+    bar.fill:SetShown(part > 0)
+    bar.fill:SetWidth(math.max(1, (bar:GetWidth() - 2) * part))
+    local done = part >= 1
+    bar.fill:SetColorTexture(done and 0.12 or 0.55, done and 0.5 or 0.4, done and 0.12 or 0.08, 1)
+end
+
 local OWNED_ICON = {
     equipped = "|TInterface\\RaidFrame\\ReadyCheck-Ready:16:16|t Equipped",
     bag      = "|TInterface\\Buttons\\Button-Backpack-Up:16:16|t In bags",
@@ -271,7 +303,7 @@ end
 
 local function classColorHex(class)
     local c = C_ClassColor and C_ClassColor.GetClassColor(class)
-    if c and c.GenerateHexColor then return "|c" .. c:GenerateHexColor() end
+    if c and c.GenerateHexColor then return ns.Style.Bright("|c" .. c:GenerateHexColor()) end
     return "|cffffffff"
 end
 
@@ -382,12 +414,12 @@ local function enchantCell(row, data)
     if row.avoid.SetMaxLines then row.avoid:SetMaxLines(2) end
     local id = data.enchantID
     if not id then
-        row.avoid:SetText(data.craftTab and "|cff666666-|r" or "")
+        row.avoid:SetText(data.craftTab and "|cff9c9482-|r" or "")
         return
     end
     local name = C_Item.GetItemNameByID and C_Item.GetItemNameByID(id)
     if name then setEnchantText(row, data, name) return end
-    row.avoid:SetText("|cff999999...|r")
+    row.avoid:SetText("|cffc9c0ab...|r")
     ns.WithItem(id, function(item)
         local loaded = item and item.GetItemName and item:GetItemName()
         if loaded and row.enchantID == id then setEnchantText(row, data, loaded) end
@@ -492,6 +524,9 @@ function ns.UpdateSpecBar()
     local bar = frame.specBar
     local list = ns.GetMySpecList()
     local selCls, selSpec = ns.char.selectedClass, ns.char.selectedSpec
+    if frame.portrait then
+        frame.portrait.icon:SetTexture(ns.SPEC_ICON[(selCls or "") .. ":" .. (selSpec or "")] or classIcon(selCls or "WARRIOR"))
+    end
     for i = 1, ns.MAX_SAVED_SPECS + 1 do
         local b = bar.buttons[i]
         local f = list[i]
@@ -598,122 +633,21 @@ local function createSpecBar()
 end
 
 ----------------------------------------------------------------------
--- Sleek window style: a flat dark panel with a thin gold border and flat
--- buttons and tabs, in place of the stone frame and red buttons
+-- Stone and gold window style (Style.lua): the game's frame and buttons, a
+-- stone background with a dark page on it, gold corners and a spec portrait
 ----------------------------------------------------------------------
-
-local function solid(parent, layer, c, sub)
-    local t = parent:CreateTexture(nil, layer, nil, sub or 0)
-    t:SetColorTexture(c[1], c[2], c[3], c[4] or 1)
-    return t
-end
-
--- 1px lines on all four sides, inset by `inset`
-local function outline(parent, c, inset, layer)
-    inset = inset or 0
-    local top = solid(parent, layer or "BORDER", c)
-    top:SetPoint("TOPLEFT", inset, -inset); top:SetPoint("TOPRIGHT", -inset, -inset); top:SetHeight(1)
-    local bottom = solid(parent, layer or "BORDER", c)
-    bottom:SetPoint("BOTTOMLEFT", inset, inset); bottom:SetPoint("BOTTOMRIGHT", -inset, inset); bottom:SetHeight(1)
-    local left = solid(parent, layer or "BORDER", c)
-    left:SetPoint("TOPLEFT", inset, -inset); left:SetPoint("BOTTOMLEFT", inset, inset); left:SetWidth(1)
-    local right = solid(parent, layer or "BORDER", c)
-    right:SetPoint("TOPRIGHT", -inset, -inset); right:SetPoint("BOTTOMRIGHT", -inset, inset); right:SetWidth(1)
-end
-
-local function hideTemplateArt(f)
-    for _, r in ipairs({ f:GetRegions() }) do
-        if r.GetObjectType and r:GetObjectType() == "Texture" then r:SetAlpha(0) end
-    end
-end
-
-local function hline(parent, y, c)
-    local t = solid(parent, "BORDER", c or ns.Style.C.line)
-    t:SetPoint("TOPLEFT", 2, y); t:SetPoint("TOPRIGHT", -2, y); t:SetHeight(1)
-    return t
-end
-
 local function skinFrame(f)
-    ns.Style.Window(f, 22)
-    hline(f, -60)                    -- under the buttons
-    local foot = solid(f, "BORDER", ns.Style.C.line)
-    foot:SetPoint("BOTTOMLEFT", 2, 42); foot:SetPoint("BOTTOMRIGHT", -2, 42); foot:SetHeight(1)
+    ns.Style.Window(f, { 8, 58, 8, 42 })
+    f.corners = ns.Style.Corners(f)
+    f.portrait = ns.Style.Portrait(f)
 end
+
+-- where the pickers and the mini window's title start: past the portrait
+local function leftX() return (frame and frame.sleek) and 50 or 14 end
 
 local function skinButton(b, opts)
     if not b then return end
     ns.Style.Button(b, opts)
-end
-
-----------------------------------------------------------------------
--- Treasure gleam around 1st place items: a soft breathing gold glow
--- and two small, slow twinkles
-----------------------------------------------------------------------
-local SPARK_SPOTS = {   -- point on the icon, x, y, size, delay
-    { "TOPRIGHT", -2, -2, 9, 0 }, { "BOTTOMLEFT", 2, 2, 7, 1.6 },
-}
-
-function ns.CreateSparkle(parent, anchor)
-    local f = CreateFrame("Frame", nil, parent)
-    f:SetAllPoints(anchor)
-    f:SetFrameLevel(parent:GetFrameLevel() + 3)
-    f.groups = {}
-    -- soft golden halo glowing out from behind the icon (drawn on the
-    -- parent so it sits under the icon art instead of washing over it)
-    local glow = parent:CreateTexture(nil, "ARTWORK", nil, 7)
-    glow:SetTexture(ns.TEXTURES .. "halo")
-    glow:SetBlendMode("ADD")
-    glow:SetPoint("CENTER", anchor, "CENTER")
-    glow:SetSize(64, 64)
-    glow:Hide()
-    f.glow = glow
-    -- the glow stays steady (no fading); only the little stars twinkle
-    for _, s in ipairs(SPARK_SPOTS) do
-        local t = f:CreateTexture(nil, "OVERLAY", nil, 7)
-        t:SetTexture(ns.TEXTURES .. "sparkle")
-        t:SetBlendMode("ADD")
-        t:SetSize(s[4], s[4])
-        t:SetPoint("CENTER", f, s[1], s[2], s[3])
-        t:SetAlpha(0)
-        local sg = t:CreateAnimationGroup()
-        sg:SetLooping("REPEAT")
-        local fadeIn = sg:CreateAnimation("Alpha")
-        fadeIn:SetFromAlpha(0); fadeIn:SetToAlpha(0.85); fadeIn:SetDuration(0.6)
-        fadeIn:SetOrder(1); fadeIn:SetStartDelay(s[5])
-        local turn = sg:CreateAnimation("Rotation")
-        turn:SetDegrees(-45); turn:SetDuration(0.6)
-        turn:SetOrder(1); turn:SetStartDelay(s[5])
-        local fadeOut = sg:CreateAnimation("Alpha")
-        fadeOut:SetFromAlpha(0.85); fadeOut:SetToAlpha(0); fadeOut:SetDuration(0.8)
-        fadeOut:SetOrder(2)
-        local rest = sg:CreateAnimation("Alpha")
-        rest:SetFromAlpha(0); rest:SetToAlpha(0); rest:SetDuration(2.2)
-        rest:SetOrder(3)
-        table.insert(f.groups, sg)
-    end
-    f:Hide()
-    return f
-end
-
-function ns.ShowSparkle(f, on, iconSize)
-    if not f then return end
-    if on then
-        -- the gold ring sits on the icon's edge and fades out within a few pixels
-        f.glow:SetSize((iconSize or 32) * 2.1, (iconSize or 32) * 2.1)
-        f.glow:SetAlpha(1)
-        f.glow:Show()
-        f:Show()
-        -- restart every time: WoW can stop an animation while its card is
-        -- hidden and still report it as playing, which left the glow dark
-        for _, g in ipairs(f.groups) do
-            g:Stop()
-            g:Play()
-        end
-    else
-        for _, g in ipairs(f.groups) do g:Stop() end
-        f.glow:Hide()
-        f:Hide()
-    end
 end
 
 ----------------------------------------------------------------------
@@ -732,7 +666,7 @@ local function sourceClick(self, row)
         MenuUtil.CreateContextMenu(self, function(_, root)
             root:CreateTitle("Pin on map")
             for _, p in ipairs(pins) do
-                root:CreateButton(p.giver .. "  |cffaaaaaa(" .. p.quest .. ", " .. p.zone .. ")|r",
+                root:CreateButton(p.giver .. "  |cffd6cdb8(" .. p.quest .. ", " .. p.zone .. ")|r",
                     function() ns.PinOnMap(p.zone, p.coords, p.giver) end)
             end
         end)
@@ -740,7 +674,7 @@ local function sourceClick(self, row)
 end
 
 local function sourceEnter(self, row)
-    -- podium cards add where it drops and how often
+    -- the Top 3 cards add where it drops and how often
     local function extra()
         if row.dungeonName and row.dungeonName ~= "" then
             GameTooltip:AddDoubleLine("Dungeon", row.dungeonName, 0.8, 0.8, 0.8, 1, 1, 1)
@@ -871,6 +805,7 @@ local function createRow(i)
     icon:SetPoint("LEFT", 4, 0)
     icon.tex = icon:CreateTexture(nil, "ARTWORK")
     icon.tex:SetAllPoints()
+    icon.border = ns.Style.IconBorder(icon, icon, 2)
     icon:SetScript("OnEnter", function(self)
         if not row.itemID then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -954,7 +889,6 @@ local function createRow(i)
     row.branchH:SetSize(9, 1)
     row.branchH:SetPoint("TOPLEFT", 12, -ROW_HEIGHT / 2)
     row.branchV:Hide(); row.branchH:Hide()
-    row.sparkle = ns.CreateSparkle(row, icon)
 
     -- "+2 more" / "Hide": opens a slot's 2nd and 3rd place (Gear tab)
     local more = CreateFrame("Button", nil, row)
@@ -993,7 +927,7 @@ local function createRow(i)
     row.slot:SetPoint("BOTTOMLEFT", icon, "BOTTOMRIGHT", 6, 1)
     row.slot:SetWidth(250)
     row.slot:SetJustifyH("LEFT")
-    row.slot:SetTextColor(0.65, 0.65, 0.65)
+    row.slot:SetTextColor(0.79, 0.75, 0.67)
     row.slot:SetWordWrap(false)
 
     row.source = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
@@ -1122,7 +1056,6 @@ local function createRow(i)
         GameTooltip:Show()
     end)
     done:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    if frame.sleek then ns.Style.Check(done) end
     row.done = done
 
     row.owned = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -1174,7 +1107,7 @@ local function createRow(i)
             root:CreateTitle("Keep on hand")
             local rec = ns.ConsumeRecommended[s.kind] or 5
             for _, n in ipairs({ 1, 2, 3, 5, 10, 15, 20, 40 }) do
-                root:CreateRadio(n .. (n == rec and "  |cffaaaaaa(recommended)|r" or ""),
+                root:CreateRadio(n .. (n == rec and "  |cffd6cdb8(recommended)|r" or ""),
                     function() return s.target == n end,
                     function() ns.SetConsumeTarget(s.id, n); ns.RefreshBrowser() end)
             end
@@ -1233,8 +1166,6 @@ local function fillRow(row, data)
     row.icon:ClearAllPoints()
     row.icon:SetPoint("LEFT", iconX, 0)
     row.icon:SetSize(data.isAlt and 26 or 32, data.isAlt and 26 or 32)
-    -- sparkle is saved for the podium cards; list rows stay calm
-    ns.ShowSparkle(row.sparkle, false)
     if data.extraCount and ns.char.showAlts == false then
         local open = ns.char.expandedSlots and ns.char.expandedSlots[data.slot]
         row.more.text:SetText(open and "Hide" or ("+" .. data.extraCount .. " more"))
@@ -1258,14 +1189,15 @@ local function fillRow(row, data)
 
     layoutRow(row)
     row.icon.tex:SetTexture(C_Item.GetItemIconByID(data.id) or 134400)
-    row.name:SetText("|cff888888Loading item " .. data.id .. "...|r")
+    ns.Style.SetIconQuality(row.icon.border, data.id)
+    row.name:SetText("|cffbdb49fLoading item " .. data.id .. "...|r")
     local slotText = data.slot
     if data.isPre then slotText = "|cffffd100For T0.5 quest|r  " .. slotText
     elseif data.isExtra then slotText = "|cffd0d0d0" .. (ns.PLACE_NAMES[data.place] or "") .. " place|r  " .. slotText
     elseif data.isAlt then slotText = "|cff8fb8ffAlternative|r  " .. slotText end
     if row.place and not data.isAlt and row.paired then slotText = slotText .. "  |cffffd100wear 2|r" end
     if data.weaponChoice then
-        slotText = slotText .. (data.slot == "Two Hand" and "  |cffaaaaaa(instead of one-handers)|r" or "  |cffaaaaaa(instead of a two-hander)|r")
+        slotText = slotText .. (data.slot == "Two Hand" and "  |cffd6cdb8(instead of one-handers)|r" or "  |cffd6cdb8(instead of a two-hander)|r")
     end
     if data.isNew then slotText = "|cff1eff00NEW|r  " .. slotText end
     if data.faction then slotText = slotText .. "  |cffffd100(" .. data.faction .. ")|r" end
@@ -1277,7 +1209,7 @@ local function fillRow(row, data)
         local c = data.craft
         if c.prof then
             src = "|cffffd100" .. c.prof .. (c.skill and (" " .. c.skill) or "") .. "|r"
-            local TBD = "|cff999999TBD|r"
+            local TBD = "|cffc9c0abTBD|r"
             if c.recipe then
                 src = src .. "  " .. c.recipe .. ": " .. (c.from or TBD)
             else
@@ -1302,16 +1234,16 @@ local function fillRow(row, data)
         local c = data.craft
         if c and c.prof then
             row.dungeon:SetText("|cffffd100" .. c.prof .. "|r" .. (c.skill and ("\n|cffffffff" .. c.skill .. "|r") or ""))
-            src = c.from or (c.recipe and "|cff999999TBD|r") or "|cff999999Recipe: TBD|r"
+            src = c.from or (c.recipe and "|cffc9c0abTBD|r") or "|cffc9c0abRecipe: TBD|r"
         else
-            row.dungeon:SetText("|cff999999None|r")
+            row.dungeon:SetText("|cffc9c0abNone|r")
             src = (c and c.from) or data.source or ""
         end
     else
         row.dungeon:SetText("")
     end
     local rate = ns.DropChance(data.id, data.source)
-    row.drop:SetText(rate and ns.FormatChance(rate) or "|cff666666-|r")
+    row.drop:SetText(rate and ns.FormatChance(rate) or "|cff9c9482-|r")
     if onQuest then src = "|cff33ff33" .. src .. "  (On quest)|r" end
     -- a Dungeon Journal boss: skull icon, click to view it
     local boss = ns.FindBoss and ns.FindBoss(data.craft and data.craft.from or data.source)
@@ -1329,9 +1261,9 @@ local function fillRow(row, data)
         -- Enchants / Consumables: one fact per line, like the materials
         -- ("Vendor: Beneris / Alynsia" / "120 Merchant's Favor" / "Agility +5")
         src = ns.SourceLines(src)
-        if note then src = src .. "\n|cffaaaaaa" .. note .. "|r" end
+        if note then src = src .. "\n|cffd6cdb8" .. note .. "|r" end
     elseif note and not data.isPre then
-        src = src .. "  |cffaaaaaa(" .. note .. ")|r"
+        src = src .. "  |cffd6cdb8(" .. note .. ")|r"
     end
     if row.source.SetMaxLines then row.source:SetMaxLines(tallCell and 6 or 2) end
     row.source:SetText(ns.AnnotateCost(src))
@@ -1354,10 +1286,10 @@ local function fillRow(row, data)
         local target, custom = ns.ConsumeTarget(data.id, data.slot)
         row.stock = { id = data.id, kind = data.slot, bags = bags, total = total, target = target, custom = custom }
         if target == 0 then
-            ownedText = "|cff888888" .. total .. "|r"
+            ownedText = "|cffbdb49f" .. total .. "|r"
         else
             local color = total >= target and "|cff33ff33" or (total > 0 and "|cffffd100" or "|cffff5555")
-            ownedText = color .. total .. "|r |cffaaaaaa/ " .. target .. "|r"
+            ownedText = color .. total .. "|r |cffd6cdb8/ " .. target .. "|r"
         end
     end
     row.haveHit:SetShown(row.stock ~= nil)
@@ -1397,7 +1329,8 @@ local function fillRow(row, data)
         row.itemLink = item:GetItemLink()
         row.itemName = item:GetItemName()
         row.icon.tex:SetTexture(item:GetItemIcon())
-        local text = (row.itemLink or row.itemName or ""):gsub("[%[%]]", "")
+        ns.Style.SetIconQuality(row.icon.border, data.id)
+        local text = ns.Style.Bright(row.itemLink or row.itemName or ""):gsub("[%[%]]", "")
         if row.isPre then text = "|cffffd100Needs:|r " .. text
         elseif row.isAlt and not row.isExtra then text = "|cff8fb8ffAlt:|r " .. text end
         row.name:SetText(text)
@@ -1406,13 +1339,11 @@ local function fillRow(row, data)
 end
 
 ----------------------------------------------------------------------
--- Podium view (Gear tab): one card per slot with 2nd, 1st and 3rd place
--- standing on podium steps
+-- Top 3 view (Gear tab): a row per slot with 1st place large on the left and
+-- 2nd and 3rd beside it (under it when there's little room)
 ----------------------------------------------------------------------
-local CARD_W, CARD_H, CARD_GAP = 300, 198, 10
-local STEP_H = { 40, 32, 26 }                     -- block height by place (tall enough for the trophy)
-local STEP_COLOR = { { 1, 0.78, 0.2 }, { 0.78, 0.82, 0.86 }, { 0.8, 0.5, 0.26 } }
-local STEP_ORDER = { 2, 1, 3 }                    -- left to right
+local CARD_W, CARD_H, CARD_GAP = 460, 88, 4      -- two across from 2 x CARD_W; stacked under CARD_STACK
+local CARD_STACK, CARD_STACK_H = 430, 156
 local podiumCards = {}
 
 local function podiumItemEnter(self)
@@ -1427,7 +1358,7 @@ local function podiumItemEnter(self)
     if dungeon ~= "" then GameTooltip:AddDoubleLine("Dungeon", dungeon, 0.8, 0.8, 0.8, 1, 1, 1) end
     if boss ~= "" then GameTooltip:AddDoubleLine("Boss / source", boss, 0.8, 0.8, 0.8, 1, 1, 1) end
     local rate = ns.DropChance(d.id, d.source)
-    if rate then GameTooltip:AddDoubleLine("Drop", ns.FormatChance(rate) .. "  |cffaaaaaa" .. ns.DropMood(rate) .. "|r", 0.8, 0.8, 0.8, 1, 1, 1) end
+    if rate then GameTooltip:AddDoubleLine("Drop", ns.FormatChance(rate) .. "  |cffd6cdb8" .. ns.DropMood(rate) .. "|r", 0.8, 0.8, 0.8, 1, 1, 1) end
     local dn = ns.NoteWithoutStats(d.note)
     if dn then GameTooltip:AddLine(dn, 0.67, 0.67, 0.67, true) end
     local where = ({ equipped = "You have it equipped", bag = "It's in your bags", bank = "It's in your bank" })[ns.Owned[d.id]]
@@ -1440,7 +1371,8 @@ end
 
 local function edge(card, a, b, w, h)
     local t = card:CreateTexture(nil, "BORDER")
-    t:SetColorTexture(1, 0.82, 0, 0.18)
+    local c = ns.Style.C.line
+    t:SetColorTexture(c[1], c[2], c[3], 1)
     t:SetPoint(a, card, a)
     t:SetPoint(b, card, b)
     if w then t:SetWidth(w) else t:SetHeight(h) end
@@ -1452,6 +1384,7 @@ local function makeItemButton(card, size)
     btn:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     btn.tex = btn:CreateTexture(nil, "ARTWORK")
     btn.tex:SetAllPoints()
+    btn.border = ns.Style.IconBorder(btn, btn, size > 30 and 3 or 2)
     btn.own = btn:CreateTexture(nil, "OVERLAY", nil, 7)
     btn.own:SetTexture("Interface\\RaidFrame\\ReadyCheck-Ready")
     btn.own:SetSize(14, 14)
@@ -1466,7 +1399,7 @@ local function makeItemButton(card, size)
     return btn
 end
 
--- "Why this place?": hovering a podium step explains the ranking from what we
+-- "Why this place?": hovering a place's number explains the ranking from what we
 -- know for sure: which guide ranked it, how its stats compare with the place
 -- next to it, and how hard it is to get.
 local function howToGet(d)
@@ -1753,57 +1686,42 @@ end
 
 ns.PodiumWhyEnter = podiumWhyEnter   -- (tools/uitest.lua)
 
--- Twinkles: little stars that fade in and out over a card you've earned a
--- place on, and over that place's step. Animation groups, so no per-frame cost.
--- bright enough to show on their own step: silver goes pure white, bronze a warm orange
-local TWINKLE_COLOR = { { 1, 0.85, 0.35 }, { 1, 1, 1 }, { 1, 0.55, 0.2 } }
-local function makeTwinkle(parent, delay)
-    local t = parent:CreateTexture(nil, "OVERLAY")
-    t:SetTexture(ns.TEXTURES .. "sparkle")
-    t:SetBlendMode("ADD")
-    t:SetAlpha(0)
-    local g = t:CreateAnimationGroup()
-    g:SetLooping("REPEAT")
-    local wait = g:CreateAnimation("Alpha"); wait:SetFromAlpha(0); wait:SetToAlpha(0); wait:SetDuration(delay); wait:SetOrder(1)
-    local up = g:CreateAnimation("Alpha"); up:SetFromAlpha(0); up:SetToAlpha(1); up:SetDuration(0.5); up:SetOrder(2)
-    local spin = g:CreateAnimation("Rotation"); spin:SetDegrees(90); spin:SetDuration(1); spin:SetOrder(2)
-    local down = g:CreateAnimation("Alpha"); down:SetFromAlpha(1); down:SetToAlpha(0); down:SetDuration(0.5); down:SetOrder(3)
-    t.anim = g
-    return t
+-- One place in a card: icon, name, where it comes from and the drop chance.
+-- big: 1st place's large version.
+local function makePlace(card, big)
+    local st = {}
+    st.btn = makeItemButton(card, big and 40 or 26)
+    st.glow = ns.Style.Glow(card, st.btn, big and 92 or 58)
+    st.name = card:CreateFontString(nil, "OVERLAY", big and "GameFontNormal" or "GameFontNormalSmall")
+    st.name:SetJustifyH("LEFT")
+    st.name:SetWordWrap(big)
+    if big and st.name.SetMaxLines then st.name:SetMaxLines(2) end
+    -- boss / quest: click for details. Boss drops have a small skull in front,
+    -- as its own texture: an icon inside wrapped text gets drawn a line too high.
+    st.skull = card:CreateTexture(nil, "OVERLAY")
+    st.skull:SetTexture("Interface\\TargetingFrame\\UI-TargetingFrame-Skull")
+    st.skull:SetSize(12, 12)
+    st.skull:Hide()
+    st.src = card:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    st.src:SetJustifyH("LEFT")
+    st.src:SetJustifyV("TOP")
+    st.src:SetWordWrap(big)
+    if big and st.src.SetMaxLines then st.src:SetMaxLines(2) end
+    st.src:SetTextColor(0.92, 0.88, 0.8)
+    st.srcHit = CreateFrame("Button", nil, card)
+    st.srcHit:SetPoint("TOPLEFT", st.src, "TOPLEFT", -14, 1)
+    st.srcHit:SetPoint("BOTTOMRIGHT", st.src, "BOTTOMRIGHT", 2, -1)
+    st.srcHit:SetScript("OnClick", function(self) sourceClick(self, st) end)
+    st.srcHit:SetScript("OnEnter", function(self) sourceEnter(self, st) end)
+    st.srcHit:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    st.rateTag = card:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    st.rateTag:SetJustifyH("RIGHT")
+    return st
 end
 
-local function setTwinkles(card, e)
-    -- only 1st place sparkles: it's the reward for getting the best item
-    local place = e.ownedPlace == 1 and 1 or nil
-    if not card.twinkles then
-        card.twinkles = {}
-        for k = 1, 9 do card.twinkles[k] = makeTwinkle(card, 0.4 + (k % 5) * 0.55) end
-    end
-    for k, t in ipairs(card.twinkles) do
-        if place then
-            local c = TWINKLE_COLOR[place]
-            if ns.HolidayOn() and k % 3 == 0 then t:SetVertexColor(1, 1, 1) else t:SetVertexColor(c[1], c[2], c[3]) end
-            -- gold adds light; on silver / bronze a normal blend keeps the star visible
-            t:SetBlendMode(place == 1 and "ADD" or "BLEND")
-            -- silver and bronze stars are a touch bigger: they don't glow as much as gold
-            local size = place == 1 and math.random(7, 13) or math.random(10, 16)
-            t:SetSize(size, size)
-            t:ClearAllPoints()
-            local st = card.steps[place]
-            if k <= 4 and st and st.block then
-                -- on the step you've earned
-                t:SetPoint("CENTER", st.block, "BOTTOMLEFT", math.random(6, math.max(8, math.floor((st.block:GetWidth() or 80) - 6))), math.random(4, 22))
-            else
-                -- around the card
-                t:SetPoint("CENTER", card, "TOPLEFT", math.random(10, math.max(12, math.floor((card:GetWidth() or 300) - 10))), -math.random(10, 120))
-            end
-            t:Show()
-            if not t.anim:IsPlaying() then t.anim:Play() end
-        else
-            t.anim:Stop()
-            t:Hide()
-        end
-    end
+local function placeShown(st, on)
+    for _, r in ipairs({ st.btn, st.name, st.src, st.rateTag }) do r:SetShown(on) end
+    if not on then st.btn.data = nil; st.srcHit:Hide(); st.skull:Hide() end
 end
 
 local function createCard(i)
@@ -1811,95 +1729,34 @@ local function createCard(i)
     card:SetSize(CARD_W, CARD_H)
     card.bg = card:CreateTexture(nil, "BACKGROUND")
     card.bg:SetAllPoints()
-    card.bg:SetColorTexture(0, 0, 0, 0.35)
     edge(card, "TOPLEFT", "TOPRIGHT", nil, 1); edge(card, "BOTTOMLEFT", "BOTTOMRIGHT", nil, 1)
     edge(card, "TOPLEFT", "BOTTOMLEFT", 1); edge(card, "TOPRIGHT", "BOTTOMRIGHT", 1)
     card.title = card:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    card.title:SetPoint("TOPLEFT", 10, -8)
-    card.wear = card:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    card.wear:SetPoint("TOPRIGHT", -10, -9)
-    card.wear:SetTextColor(1, 0.82, 0)
+    card.title:SetPoint("TOPLEFT", 10, -7)
     card.steps = {}
     for place = 1, 3 do
-        local st = {}
-        st.block = card:CreateTexture(nil, "ARTWORK")
-        st.block:SetHeight(STEP_H[place])
-        st.num = card:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-        st.num:SetPoint("CENTER", st.block, "CENTER", 0, 0)
-        st.num:SetText(place)
-        st.num:SetTextColor(0.15, 0.1, 0.05)
-        -- drop chance on the step itself
-        st.rateTag = card:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-        st.rateTag:SetPoint("RIGHT", st.block, "RIGHT", -5, 0)
-        st.rateTag:SetTextColor(1, 0.95, 0.85)
-        -- boss drops: a small skull on the step, across from the drop chance. It is
-        -- its own texture because an icon inside the wrapped source text gets drawn
-        -- a line too high, on top of the item's name.
-        st.skull = card:CreateTexture(nil, "OVERLAY")
-        st.skull:SetTexture("Interface\\TargetingFrame\\UI-TargetingFrame-Skull")
-        st.skull:SetSize(12, 12)
-        st.skull:SetPoint("LEFT", st.block, "LEFT", 5, 0)
-        st.skull:Hide()
-        -- boss / quest: brighter, up to two lines, click for details
-        st.src = card:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-        st.src:SetPoint("BOTTOM", st.block, "TOP", 0, 3)
-        st.src:SetHeight(22)
-        st.src:SetJustifyH("CENTER")
-        st.src:SetJustifyV("BOTTOM")
-        st.src:SetWordWrap(true)
-        if st.src.SetMaxLines then st.src:SetMaxLines(2) end
-        st.src:SetTextColor(0.85, 0.82, 0.74)
-        st.srcHit = CreateFrame("Button", nil, card)
-        st.srcHit:SetPoint("TOPLEFT", st.src, "TOPLEFT", -2, 2)
-        st.srcHit:SetPoint("BOTTOMRIGHT", st.src, "BOTTOMRIGHT", 2, -2)
-        st.srcHit:SetScript("OnClick", function(self) sourceClick(self, st) end)
-        st.srcHit:SetScript("OnEnter", function(self) sourceEnter(self, st) end)
-        st.srcHit:SetScript("OnLeave", function() GameTooltip:Hide() end)
-        st.name = card:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-        st.name:SetPoint("BOTTOM", st.src, "TOP", 0, 1)
-        st.name:SetJustifyH("CENTER")
-        st.name:SetWordWrap(true)
-        if st.name.SetMaxLines then st.name:SetMaxLines(2) end
-        local size = place == 1 and 44 or 30   -- 1st place stands out
-        local btn = makeItemButton(card, size)
-        btn:SetPoint("BOTTOM", st.name, "TOP", 0, 3)
-        st.btn = btn
+        local st = makePlace(card, place == 1)
         if place == 1 then
-            -- rings / trinkets: the second 1st place pick stands beside the first
-            st.btn2 = makeItemButton(card, 38)
-            st.btn2:SetPoint("BOTTOM", st.name, "TOP", 21, 3)
-            st.btn2:Hide()
+            -- rings / trinkets: you wear two, so both 1st place picks show, one
+            -- under the other
+            st.pair = { makePlace(card, false), makePlace(card, false) }
+        else
+            st.num = card:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+            st.num:SetText(place)
         end
-        -- the trophy stands on its step, in place of the number
-        st.trophy = card:CreateTexture(nil, "OVERLAY")
-        local tsz = ({ 32, 26, 22 })[place]
-        st.trophy:SetSize(tsz, tsz)
-        st.trophy:SetPoint("CENTER", st.block, "CENTER", 0, 0)
-        if place == 1 then
-            st.trophyBright = card:CreateTexture(nil, "OVERLAY")
-            st.trophyBright:SetAllPoints(st.trophy)
-            st.trophyBright:SetBlendMode("ADD")
-            st.trophyBright:SetAlpha(0.3)
-            st.starGlow = card:CreateTexture(nil, "OVERLAY")
-            st.starGlow:SetTexture(ns.TEXTURES .. "halo")
-            st.starGlow:SetBlendMode("ADD")
-            st.starGlow:SetVertexColor(1, 0.9, 0.4)
-            st.starGlow:SetSize(22, 22)
-            st.starGlow:SetPoint("CENTER", st.trophy, "TOP", 0, -3)
-            st.starGlow:SetAlpha(0.75)
-        end
-        if place == 1 then
-            st.sparkle = ns.CreateSparkle(card, btn)
-        end
-        -- hover the numbered step: why it is in this place
+        -- hover the slot's name (1st) or the number (2nd, 3rd): why it is in this place
         st.why = CreateFrame("Frame", nil, card)
-        st.why:SetAllPoints(st.block)
+        if place == 1 then
+            st.why:SetPoint("TOPLEFT", card.title, "TOPLEFT", -4, 4); st.why:SetPoint("BOTTOMRIGHT", card.title, "BOTTOMRIGHT", 4, -4)
+        else
+            st.why:SetSize(20, 30)
+            st.why:SetPoint("CENTER", st.num, "CENTER")
+        end
         st.why:EnableMouse(true)
         st.why.card, st.why.place = card, place
         st.why:SetScript("OnEnter", podiumWhyEnter)
         st.why:SetScript("OnLeave", function() GameTooltip:Hide() end)
-        st.empty = card:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-        st.empty:SetPoint("BOTTOM", st.block, "TOP", 0, 8)
+        st.empty = card:CreateFontString(nil, "OVERLAY", "ForeverBiSMutedSmall")
         st.empty:SetText("No " .. ns.PLACE_NAMES[place] .. " pick")
         card.steps[place] = st
     end
@@ -1907,154 +1764,138 @@ local function createCard(i)
     return card
 end
 
+-- put a place's icon at x, y (from the card's top left) with its texts in w
+local function setPlace(card, st, x, y, w, big)
+    local size = big and 40 or 26
+    local rateW = (st.rateTag:GetText() or "") ~= "" and 36 or 0
+    st.btn:ClearAllPoints()
+    st.btn:SetPoint("TOPLEFT", card, "TOPLEFT", x, -y)
+    local tx, tw = x + size + 8, w - size - 8
+    st.name:ClearAllPoints()
+    st.name:SetPoint("TOPLEFT", card, "TOPLEFT", tx, -(big and y - 2 or y))
+    st.name:SetWidth(math.max(20, tw - rateW))
+    local skull = st.skull:IsShown() and 15 or 0
+    st.src:ClearAllPoints()
+    st.src:SetPoint("TOPLEFT", st.name, "BOTTOMLEFT", skull, -2)
+    st.src:SetWidth(math.max(20, tw - skull - (big and 0 or rateW)))
+    st.skull:ClearAllPoints()
+    st.skull:SetPoint("TOPRIGHT", st.src, "TOPLEFT", -3, 0)
+    st.rateTag:ClearAllPoints()
+    st.rateTag:SetPoint("TOPRIGHT", card, "TOPLEFT", x + w, -y)
+end
+
 local function layoutPodium()
     local w = scrollChild:GetWidth() or CARD_W
     local cols = math.max(1, math.floor((w + CARD_GAP) / (CARD_W + CARD_GAP)))
     local cw = math.floor((w - (cols - 1) * CARD_GAP) / cols)
-    local side = math.floor((cw - 28) * 0.31)
-    local mid = cw - 28 - 2 * side
-    local xs = { [2] = 10, [1] = 10 + side + 4, [3] = 10 + side + 4 + mid + 4 }
-    local ws = { [2] = side, [1] = mid, [3] = side }
+    local stacked = cw < CARD_STACK
+    local ch = stacked and CARD_STACK_H or CARD_H
+    local leftW = stacked and cw - 20 or math.floor((cw - 20) * 0.48)
+    local rightX = stacked and 10 or 10 + leftW + 12
     local shown = 0
     for _, card in ipairs(podiumCards) do
         if card:IsShown() then
             local col, rowN = shown % cols, math.floor(shown / cols)
             card:ClearAllPoints()
-            card:SetPoint("TOPLEFT", col * (cw + CARD_GAP), -rowN * (CARD_H + CARD_GAP))
-            card:SetWidth(cw)
-            for place, st in ipairs(card.steps) do
-                st.block:ClearAllPoints()
-                st.block:SetPoint("BOTTOMLEFT", card, "BOTTOMLEFT", xs[place], 8)
-                st.block:SetWidth(ws[place])
-                st.src:SetWidth(ws[place] - 2)
-                st.name:SetWidth(ws[place] - 2)
+            card:SetPoint("TOPLEFT", col * (cw + CARD_GAP), -rowN * (ch + CARD_GAP))
+            card:SetSize(cw, ch)
+            local first = card.steps[1]
+            setPlace(card, first, 13, 32, leftW - 3, true)
+            setPlace(card, first.pair[1], 12, 24, leftW - 2)
+            setPlace(card, first.pair[2], 12, 55, leftW - 2)
+            first.empty:ClearAllPoints(); first.empty:SetPoint("TOPLEFT", 12, -36)
+            for place = 2, 3 do
+                local st = card.steps[place]
+                local y = (stacked and 86 or 12) + (place - 2) * 37
+                st.num:ClearAllPoints(); st.num:SetPoint("LEFT", card, "TOPLEFT", rightX, -(y + 13))
+                setPlace(card, st, rightX + 20, y, cw - rightX - 20 - 10)
+                st.empty:ClearAllPoints(); st.empty:SetPoint("LEFT", st.num, "RIGHT", 10, 0)
             end
             shown = shown + 1
         end
     end
-    return math.ceil(shown / cols) * (CARD_H + CARD_GAP)
+    return math.ceil(shown / cols) * (ch + CARD_GAP)
 end
 
-local function fillItemButton(st, btn, d, nameKey)
+local function fillPlace(st, d)
+    placeShown(st, d ~= nil)
+    st.glow:SetShown(d ~= nil and d.place == 1)
+    if not d then return end
+    st.token = (st.token or 0) + 1
+    local token, btn = st.token, st.btn
     btn.data, btn.link = d, nil
     btn.tex:SetTexture(C_Item.GetItemIconByID(d.id) or 134400)
+    ns.Style.SetIconQuality(btn.border, d.id)
     btn.own:SetShown(ns.Owned[d.id] ~= nil)
-    local token = st.token
+    st.name:SetText("|cffbdb49f...|r")
     ns.WithItem(d.id, function(item)
         if st.token ~= token then return end
-        if not item then st[nameKey] = "|cffff5555Item " .. d.id .. "|r"
-        else
-            btn.link = item:GetItemLink()
-            btn.tex:SetTexture(item:GetItemIcon())
-            local text = (btn.link or item:GetItemName() or ""):gsub("[%[%]]", "")
-            st[nameKey] = text
-        end
-        st.name:SetText(st.names2 and ((st.n1 or "...") .. "\n" .. (st.n2 or "...")) or st.n1)
+        if not item then st.name:SetText("|cffff5555Item " .. d.id .. "|r") return end
+        btn.link = item:GetItemLink()
+        btn.tex:SetTexture(item:GetItemIcon())
+        ns.Style.SetIconQuality(btn.border, d.id)
+        st.name:SetText((ns.Style.Bright(btn.link or item:GetItemName() or ""):gsub("[%[%]]", "")))
     end)
+    local dungeon, bossText = ns.SplitSource(d.source)
+    local rate = ns.DropChance(d.id, d.source)
+    local from = d.craft and d.craft.from or d.source
+    st.boss = ns.FindBoss and ns.FindBoss(from) or nil
+    st.quests = (not st.boss) and ns.QuestsInSource and ns.QuestsInSource(from) or nil
+    st.questInLog = (not st.boss) and ns.QuestInLog and ns.QuestInLog(from) or nil
+    st.dungeonName, st.dropRate = dungeon, rate and ns.FormatChance(rate) or nil
+    local text = bossText ~= "" and bossText or dungeon
+    -- not a boss: say where (e.g. "Dire Maul East: Trash Drop (satyrs)")
+    local general = { Crafted = true, Reputation = true, ["World Drop"] = true, Quest = true, [""] = true }
+    if st.boss and dungeon ~= "" and bossText ~= "" then text = bossText .. ", " .. dungeon
+    elseif bossText ~= "" and not general[dungeon] and not bossText:find("^Quest: ") then
+        text = dungeon .. ": " .. bossText
+    end
+    local isQuest = text:find("^Quest: ") ~= nil
+    if isQuest then text = text:sub(8) end
+    if isQuest or st.quests or st.questInLog then text = "|cffffd100Quest:|r " .. text end
+    st.rateTag:SetText(rate and ns.FormatChance(rate) or "")
+    st.src:SetText(ns.AnnotateCost(text))
+    st.skull:SetShown(st.boss ~= nil)
+    st.srcHit:SetShown((st.boss or st.quests or st.questInLog) ~= nil)
 end
 
--- d2: the second 1st place pick for rings / trinkets (both are worn)
-local function fillStep(card, st, place, d, holiday, d2)
-    local on = d ~= nil
-    -- a deeper shade of gold / silver / bronze, so the trophy on it stands out
-    local c = STEP_COLOR[place]
-    st.block:SetColorTexture(c[1] * 0.55, c[2] * 0.55, c[3] * 0.55, on and 0.95 or 0.18)
-    st.num:SetShown(false)
-    st.src:SetShown(on); st.name:SetShown(on); st.btn:SetShown(on); st.trophy:SetShown(on)
-    if st.trophyBright and not on then st.trophyBright:Hide(); st.starGlow:Hide() end
-    st.empty:SetShown(not on)
-    local two = on and d2 ~= nil and st.btn2 ~= nil
-    if st.btn2 then
-        st.btn2:SetShown(two)
-        st.btn:ClearAllPoints()
-        st.btn:SetPoint("BOTTOM", st.name, "TOP", two and -21 or 0, 3)
-        st.btn:SetSize(two and 38 or 44, two and 38 or 44)
-        if not two then st.btn2.data = nil end
-    end
-    if st.sparkle then ns.ShowSparkle(st.sparkle, on, two and 38 or 44) end
-    if not on or two then st.rateTag:SetText("") end
-    if not on then st.btn.data = nil; st.srcHit:Hide(); st.skull:Hide() return end
-    st.trophy:ClearAllPoints()
-    st.trophy:SetPoint("CENTER", st.block, "CENTER", 0, 0)
-    st.trophy:SetTexture(ns.PlaceIcon(place))
-    if st.trophyBright then
-        st.trophyBright:SetTexture(ns.PlaceIcon(place))
-        st.trophyBright:Show()
-        st.starGlow:SetShown(ns.HolidayOn())
-    end
-    st.token = (st.token or 0) + 1
-    st.names2, st.n1, st.n2 = two, nil, nil
-    if two then
-        st.src:SetText("Wear both")
-        if st.sparkle2 == nil then st.sparkle2 = ns.CreateSparkle(card, st.btn2) end
-    else
-        local dungeon, bossText = ns.SplitSource(d.source)
-        local rate = ns.DropChance(d.id, d.source)
-        local from = d.craft and d.craft.from or d.source
-        st.boss = ns.FindBoss and ns.FindBoss(from) or nil
-        st.quests = (not st.boss) and ns.QuestsInSource and ns.QuestsInSource(from) or nil
-        st.questInLog = (not st.boss) and ns.QuestInLog and ns.QuestInLog(from) or nil
-        st.dungeonName, st.dropRate = dungeon, rate and ns.FormatChance(rate) or nil
-        local text = bossText ~= "" and bossText or dungeon
-        -- not a boss: say where (e.g. "Dire Maul East: Trash Drop (satyrs)")
-        local general = { Crafted = true, Reputation = true, ["World Drop"] = true, Quest = true, [""] = true }
-        if not st.boss and bossText ~= "" and not general[dungeon] and not bossText:find("^Quest: ") then
-            text = dungeon .. ": " .. bossText
-        end
-        local isQuest = text:find("^Quest: ") ~= nil
-        if isQuest then text = text:sub(8) end
-        if isQuest or st.quests or st.questInLog then text = "|cffffd100Quest:|r " .. text end
-        st.rateTag:SetText(rate and ns.FormatChance(rate) or "")
-        st.src:SetText(ns.AnnotateCost(text))
-    end
-    st.skull:SetShown(not two and st.boss ~= nil)
-    local clickable = not two and (st.boss or st.quests or st.questInLog) ~= nil
-    st.srcHit:SetShown(on and clickable)
-    if st.sparkle2 then ns.ShowSparkle(st.sparkle2, two, 38) end
-    st.name:SetText("|cff888888...|r")
-    fillItemButton(st, st.btn, d, "n1")
-    if two then fillItemButton(st, st.btn2, d2, "n2") end
-end
-
--- slots: { { slot =, places = { [1] = row, [2] = row, [3] = row }, done = bool }, ... }
+-- slots: { { slot =, places = { [1] = row, [2] = row, [3] = row }, second = row, done = bool }, ... }
+-- second: the other 1st place pick for rings / trinkets (both are worn)
 local function fillPodium(slots)
     ns._podiumSlots = slots   -- (tools/uitest.lua)
-    local holiday = ns.HolidayOn()
     for i, e in ipairs(slots) do
         local card = podiumCards[i] or createCard(i)
         card:Show()
-        card.title:SetText(e.slot .. (e.weaponChoice and (e.slot == "Two Hand"
-            and "  |cffaaaaaa(instead of one-handers)|r" or "  |cffaaaaaa(instead of a two-hander)|r") or ""))
+        card.title:SetText(e.slot .. (ns.PAIRED_SLOTS[e.slot] and "  |cffd8ccb0wear two|r" or "")
+            .. (e.weaponChoice and (e.slot == "Two Hand"
+            and "  |cffd6cdb8(instead of one-handers)|r" or "  |cffd6cdb8(instead of a two-hander)|r") or ""))
         card.entry = e
-        card.wear:SetText(ns.PAIRED_SLOTS[e.slot] and "wear 2" or "")
-        for place = 1, 3 do
-            fillStep(card, card.steps[place], place, e.places[place], holiday, place == 1 and e.second or nil)
+        local two = e.places[1] ~= nil and e.second ~= nil
+        for place, st in ipairs(card.steps) do
+            local d = e.places[place]
+            st.empty:SetShown(d == nil)
+            if place == 1 then
+                fillPlace(st, not two and d or nil)
+                fillPlace(st.pair[1], two and d or nil)
+                fillPlace(st.pair[2], two and e.second or nil)
+            else
+                fillPlace(st, d)
+            end
         end
-        card:SetAlpha(1)   -- finished slots keep full color; the green tick shows they are done
+        -- the best place you own tints the row gold, silver or bronze
         local tint = e.ownedPlace and PLACE_TINT[e.ownedPlace]
-        if tint then card.bg:SetColorTexture(tint[1], tint[2], tint[3], tint[4] + 0.06)
-        else card.bg:SetColorTexture(0, 0, 0, 0.35) end
+        if tint then card.bg:SetColorTexture(tint[1], tint[2], tint[3], tint[4] + 0.04)
+        else card.bg:SetColorTexture(0.17, 0.14, 0.09, 0.5) end
         celebrateIfNewlyDone((ns.char.selectedClass or "") .. ":" .. (ns.char.selectedSpec or "") .. "|card|" .. e.slot, e.done, card)
-        setTwinkles(card, e)
-        card:Show()
     end
-    for i = #slots + 1, #podiumCards do
-        podiumCards[i]:Hide()
-        local st1 = podiumCards[i].steps[1]
-        if st1.sparkle then ns.ShowSparkle(st1.sparkle, false) end
-        if st1.sparkle2 then ns.ShowSparkle(st1.sparkle2, false) end
-    end
+    for i = #slots + 1, #podiumCards do podiumCards[i]:Hide() end
     scrollChild:SetHeight(math.max(1, layoutPodium()))
 end
 
 function ns.PodiumCards() return podiumCards end   -- for tools/uitest.lua
 
 local function hidePodium()
-    for _, card in ipairs(podiumCards) do
-        card:Hide()
-        if card.steps[1].sparkle then ns.ShowSparkle(card.steps[1].sparkle, false) end
-        if card.steps[1].sparkle2 then ns.ShowSparkle(card.steps[1].sparkle2, false) end
-    end
+    for _, card in ipairs(podiumCards) do card:Hide() end
 end
 
 ----------------------------------------------------------------------
@@ -2069,6 +1910,7 @@ function ns.RefreshBrowser()
     local pp = frame.previewPane
     if pp and pp.bossView and ns.char.listMode ~= "bosses" then pp.bossView:Hide(); pp.scroll:Show() end
     ns.HideLevelingBar(pp)
+    frame.relayout = nil
     if ns.char.listMode ~= "professions" and ns.Campfire and ns.Campfire.HideDocked then ns.Campfire.HideDocked() end
     -- under 60 the Leveling tab comes first (once), and Raid Check and Bosses
     -- wait for 60; at 60 the Leveling tab goes away
@@ -2092,7 +1934,8 @@ function ns.RefreshBrowser()
 
     ns.UpdateSpecBar()
     phaseButton:SetText(ns.PhaseLabel(phase))
-    classButton:SetText(classColorHex(ns.char.selectedClass) .. className(ns.char.selectedClass) .. "|r")
+    classButton:SetText(frame.sleek and className(ns.char.selectedClass)   -- class colours don't read well on red
+        or (classColorHex(ns.char.selectedClass) .. className(ns.char.selectedClass) .. "|r"))
     specButton:SetText(ns.char.selectedSpec or "")
     slotButton:SetText("Slot: " .. (ns.char.selectedSlot or "All"))
     -- An upcoming phase's planning page replaces the list
@@ -2104,8 +1947,9 @@ function ns.RefreshBrowser()
         frame.listScroll:Hide()
         frame.raidPane:Hide()
         for _, h in pairs(frame.headers or {}) do h:Hide() end
-        countText:SetText("")
-        ns.ShowPreview(frame.previewPane, preview)
+        setCount()
+        frame.relayout = function() ns.ShowPreview(frame.previewPane, preview) end   -- again on every resize
+        frame.relayout()
         frame.previewPane:Show()
         return
     end
@@ -2116,7 +1960,7 @@ function ns.RefreshBrowser()
         local cf = ns.Campfire
         if cf and cf.ShowDocked then
             ns.UpdateListTabs("professions", guide)
-            countText:SetText("")
+            setCount()
             cf.ShowDocked(frame)
             if frame.grip then frame.grip:SetFrameLevel(frame:GetFrameLevel() + 40) end
             return
@@ -2129,8 +1973,9 @@ function ns.RefreshBrowser()
         frame.listScroll:Hide()
         frame.raidPane:Hide()
         for _, h in pairs(frame.headers or {}) do h:Hide() end
-        countText:SetText("")
-        ns.ShowLevelingPage(frame.previewPane)
+        setCount()
+        frame.relayout = function() ns.ShowLevelingPage(frame.previewPane) end   -- again on every resize
+        frame.relayout()
         frame.previewPane:Show()
         return
     end
@@ -2140,21 +1985,27 @@ function ns.RefreshBrowser()
         frame.listScroll:Hide()
         frame.raidPane:Hide()
         for _, h in pairs(frame.headers or {}) do h:Hide() end
-        countText:SetText("")
+        setCount()
         ns.ShowBossPage(frame.previewPane, guide)
         frame.previewPane:Show()
         return
     end
     -- Tier List tab: strongest specs by role, with the list's date (not in the mini window)
-    if ns.char.listMode == "tiers" and isMini() then ns.char.listMode = "ranked" end
+    -- shrinking to mini shows the Gear tab instead; growing again brings the list back
+    if ns.char.listMode == "tiers" and isMini() then ns.char.listMode = "ranked"; frame.tiersWaiting = true
+    elseif frame.tiersWaiting and not isMini() then
+        frame.tiersWaiting = nil
+        if ns.char.listMode == "ranked" then ns.char.listMode = "tiers" end
+    end
     if ns.char.listMode == "tiers" then
         ns.UpdateListTabs("tiers", guide)
         frame.listScroll:Hide()
         frame.raidPane:Hide()
         for _, h in pairs(frame.headers or {}) do h:Hide() end
-        countText:SetText("")
+        setCount()
         frame.previewPane:Hide()
-        ns.ShowTierPage(frame.tierPane, guide)
+        frame.relayout = function() ns.ShowTierPage(frame.tierPane, guide) end   -- again on every resize
+        frame.relayout()
         frame.tierPane:Show()
         return
     end
@@ -2164,8 +2015,9 @@ function ns.RefreshBrowser()
         frame.listScroll:Hide()
         frame.raidPane:Hide()
         for _, h in pairs(frame.headers or {}) do h:Hide() end
-        countText:SetText("")
-        ns.ShowAboutPage(frame.previewPane)
+        setCount()
+        frame.relayout = function() ns.ShowAboutPage(frame.previewPane) end   -- again on every resize
+        frame.relayout()
         frame.previewPane:Show()
         return
     end
@@ -2178,9 +2030,10 @@ function ns.RefreshBrowser()
         frame.listScroll:Hide()
         frame.raidPane:Hide()
         for _, h in pairs(frame.headers or {}) do h:Hide() end
-        countText:SetText("")
+        setCount()
         local _, mySpec = ns.GetActiveSpec()
-        ns.ShowPetPage(frame.previewPane, mySpec)
+        frame.relayout = function() ns.ShowPetPage(frame.previewPane, mySpec) end   -- again on every resize
+        frame.relayout()
         frame.previewPane:Show()
         return
     end
@@ -2189,7 +2042,7 @@ function ns.RefreshBrowser()
         ns.UpdateListTabs("raid", guide)
         frame.listScroll:Hide()
         for _, h in pairs(frame.headers or {}) do h:Hide() end
-        countText:SetText("")
+        setCount()
         frame.raidPane:Show()
         frame.raidPane.view.refresh()
         return
@@ -2210,8 +2063,7 @@ function ns.RefreshBrowser()
     elseif ns.char.listMode == "consumables" and guide.consumables then mode = "consumables" end
     local gearList = mode == "bis" or mode == "realistic" or mode == "ranked"
     frame.podiumOn = mode == "ranked" and ns.char.gearView == "podium"
-    viewButton:SetShown(mode == "ranked" and not isNarrow())
-    viewButton:SetText(frame.podiumOn and "View: Podium" or "View: List")
+    viewButton:SetText(frame.podiumOn and "View: Top 3" or "View: List")
     local realistic = mode == "realistic"
     ns.UpdateListTabs(mode, guide)
     -- (headers are set in ns.LayoutHeaders)
@@ -2221,21 +2073,10 @@ function ns.RefreshBrowser()
         if onSize then onSize(frame, frame:GetWidth(), frame:GetHeight()) end
     end
     ns.LayoutHeaders()
-    -- alternatives belong to the BiS list; "hide finished slots" to the gear lists
     altLabel:SetText(mode == "ranked" and "2nd & 3rd" or "Alternatives")
-    if mode ~= "bis" and mode ~= "ranked" then altCheck:Disable(); altLabel:SetAlpha(0.4) else altCheck:Enable(); altLabel:SetAlpha(1) end
-    if mode == "consumables" then doneCheck:Disable(); doneLabel:SetAlpha(0.4) else doneCheck:Enable(); doneLabel:SetAlpha(1) end
     missingCheck:SetChecked(ns.char.missingOnly)
     altCheck:SetChecked(ns.char.showAlts ~= false)
     doneCheck:SetChecked(ns.char.hideDone)
-    -- podium cards always show every place, so "2nd & 3rd" hides there and
-    -- "Hide finished" moves up next to "Missing only"
-    if not isNarrow() then
-        altCheck:SetShown(not frame.podiumOn)
-        altLabel:SetShown(not frame.podiumOn)
-        doneCheck:ClearAllPoints()
-        doneCheck:SetPoint("LEFT", frame.podiumOn and frame.mcLabel or altLabel, "RIGHT", 10, 0)
-    end
 
     -- Done slots. Each main row has a key ("Head#1", "Finger#2"...) that is the
     -- same in the BiS and Realistic lists, so a slot can be done with a piece
@@ -2465,7 +2306,7 @@ function ns.RefreshBrowser()
         scrollChild:SetHeight(math.max(1, y))
     end
 
-    countText:SetText(string.format(mode == "consumables" and "Stocked %d / %d" or "Done %d / %d", have, total))
+    setCount(mode == "consumables" and "Stocked" or "Done", have, total)
     -- say how many finished slots are tucked away, so nothing seems missing
     local nHidden = 0
     for _ in pairs(hiddenSlots) do nHidden = nHidden + 1 end
@@ -2586,7 +2427,7 @@ local function phaseMenu(owner)
         for _, p in ipairs(ns.PreviewList or {}) do
             if not ns.Phases[p.id] then
                 if not any then root:CreateDivider(); root:CreateTitle("Coming up"); any = true end
-                root:CreateRadio(p.label .. " - " .. (p.subtitle or "coming soon") .. "  |cffaaaaaa(planning)|r",
+                root:CreateRadio(p.label .. " - " .. (p.subtitle or "coming soon") .. "  |cffd6cdb8(planning)|r",
                     function() return ns.char.previewPhase == p.id end,
                     function() ns.char.previewPhase = p.id; ns.RefreshBrowser() end)
             end
@@ -2610,7 +2451,8 @@ local LIST_TABS = {
 
 local TAB_X = 12
 local function TAB_Y() return (frame and frame.sleek) and 1 or 2 end
-local function TAB_GAP() return (frame and frame.sleek) and 2 or 3 end
+local function TAB_GAP() return (frame and frame.sleek) and 1 or 3 end
+local TAB_PAD, TAB_H = 26, 27
 
 local function createListTabs()
     listTabs = {}
@@ -2621,11 +2463,10 @@ local function createListTabs()
             tab = CreateFrame("Button", name, frame)
             tab:SetText(info.text)
             ns.Style.Tab(tab)
-            ns.Style.TabIcon(tab, info.icon)
             local fs = tab:GetFontString()
             local tw = (fs and fs.GetStringWidth and fs:GetStringWidth()) or 60
             if type(tw) ~= "number" or tw <= 0 then tw = 60 end
-            tab:SetSize(math.floor(tw + 40), 26)
+            tab:SetSize(math.floor(tw + TAB_PAD), TAB_H)
         else
             local ok
             ok, tab = pcall(CreateFrame, "Button", name, frame, "PanelTabButtonTemplate")
@@ -2640,11 +2481,12 @@ local function createListTabs()
         if i == 1 then
             tab:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", TAB_X, TAB_Y())
         else
-            tab:SetPoint("LEFT", listTabs[i - 1], "RIGHT", TAB_GAP(), 0)
+            tab:SetPoint("TOPLEFT", listTabs[i - 1], "TOPRIGHT", TAB_GAP(), 0)
         end
         tab:SetScript("OnClick", function()
             if info.action then ns.OpenProfessions() return end
             ns.char.listMode = info.mode
+            frame.tiersWaiting = nil
             ns.char.previewPhase = nil   -- leave the planning page
             if PlaySound and SOUNDKIT and SOUNDKIT.IG_CHARACTER_INFO_TAB then pcall(PlaySound, SOUNDKIT.IG_CHARACTER_INFO_TAB) end
             ns.RefreshBrowser()
@@ -2674,15 +2516,17 @@ local function setTabLabels(mini)
         if tab.styled == true then
             if mini then
                 tab:SetText("")
-                tab:SetSize(34, 26)
-                if type(tab.styleIcon) == "table" then tab.styleIcon:ClearAllPoints(); tab.styleIcon:SetPoint("CENTER", 0, 0) end
+                tab:SetSize(34, TAB_H)
+                ns.Style.TabIcon(tab, info.icon)
+                tab.styleIcon:ClearAllPoints(); tab.styleIcon:SetPoint("CENTER", 0, 1); tab.styleIcon:Show()
             else
                 tab:SetText(info.text)
                 local fs = tab:GetFontString()
                 local tw = (fs and fs.GetStringWidth and fs:GetStringWidth()) or 60
                 if type(tw) ~= "number" or tw <= 0 then tw = 60 end
-                tab:SetSize(math.floor(tw + 40), 26)
-                ns.Style.TabIcon(tab, info.icon)
+                tab:SetSize(math.floor(tw + TAB_PAD), TAB_H)
+                if type(tab.styleIcon) == "table" then tab.styleIcon:Hide() end
+                if fs and fs.ClearAllPoints then fs:ClearAllPoints(); fs:SetPoint("CENTER", 0, 1) end
             end
         else
             tab:SetText(mini and (SHORT_TAB[info.text] or info.text) or info.text)
@@ -2705,18 +2549,23 @@ function ns.ApplyWindowMode()
     -- a short title on the left, no footer buttons, icon tabs
     phaseButton:SetShown(not mini)
     classButton:ClearAllPoints()
-    if mini then classButton:SetPoint("TOPLEFT", 14, -32) else classButton:SetPoint("LEFT", phaseButton, "RIGHT", 6, 0) end
+    if mini then classButton:SetPoint("TOPLEFT", leftX(), -32) else classButton:SetPoint("LEFT", phaseButton, "RIGHT", 6, 0) end
     classButton:SetWidth(mini and 96 or 110)
     specButton:SetWidth(mini and 104 or 115)
     slotButton:SetWidth(mini and 84 or 95)
     for _, b in ipairs(frame.footerBits or {}) do b:SetShown(not mini) end
+    -- mini has no footer, so the page reaches down to where it was
+    local bottom = mini and 18 or 42
+    frame.listScroll:SetPoint("BOTTOMRIGHT", -32, bottom + 2)
+    for _, p in ipairs({ frame.raidPane, frame.previewPane, frame.tierPane }) do p:SetPoint("BOTTOMRIGHT", 0, bottom - 2) end
+    if frame.stylePage then frame.stylePage:SetPoint("BOTTOMRIGHT", -8, bottom) end
     local title = frame.titleText
     if title then
         title:ClearAllPoints()
         if mini then
-            title:SetPoint("TOPLEFT", 12, -5); title:SetText("Forever BiS")
+            title:SetPoint("TOPLEFT", leftX(), -5); title:SetText("Forever BiS")
         else
-            title:SetPoint("TOP", 0, -5); title:SetText(ns.title .. "  -  WoW Forever")
+            title:SetPoint("TOP", 0, -5); title:SetText(ns.title)
         end
     end
     setTabLabels(mini)
@@ -2724,9 +2573,28 @@ function ns.ApplyWindowMode()
     if changed then ns.RefreshBrowser() end
 end
 
+-- The slot picker and filters only show on the tabs they work on
+local function showListTools(mode)
+    local gear = mode == "ranked" or mode == "bis" or mode == "realistic"
+    local list = gear or mode == "enchants" or mode == "consumables"
+    local wide = not isNarrow()
+    local cards = mode == "ranked" and ns.char.gearView == "podium"
+    slotButton:SetShown(list)
+    missingCheck:SetShown(list and wide); frame.mcLabel:SetShown(list and wide)
+    -- alternatives belong to the gear lists; the Top 3 cards always show every place
+    local alts = (mode == "ranked" or mode == "bis") and not cards
+    altCheck:SetShown(alts and wide); altLabel:SetShown(alts and wide)
+    local done = gear or mode == "enchants"
+    doneCheck:SetShown(done and wide); doneLabel:SetShown(done and wide)
+    doneCheck:ClearAllPoints()
+    doneCheck:SetPoint("LEFT", alts and altLabel or frame.mcLabel, "RIGHT", 10, 0)
+    viewButton:SetShown(mode == "ranked" and wide)
+end
+
 -- Highlight the tab for the list on screen; grey out lists this spec lacks
 function ns.UpdateListTabs(mode, guide)
     if not listTabs then return end
+    showListTools(mode)
     local have = { ranked = true, bis = true, realistic = guide and guide.realistic ~= nil,
                    enchants = guide and guide.enchants ~= nil, consumables = guide and guide.consumables ~= nil,
                    raid = true, pet = true, about = true, bosses = true, tiers = true, professions = true, leveling = true }
@@ -2743,7 +2611,7 @@ function ns.UpdateListTabs(mode, guide)
             local prev
             for j = i - 1, 1, -1 do if listTabs[j]:IsShown() then prev = listTabs[j] break end end
             tab:ClearAllPoints()
-            if prev then tab:SetPoint("LEFT", prev, "RIGHT", TAB_GAP(), 0)
+            if prev then tab:SetPoint("TOPLEFT", prev, "TOPRIGHT", TAB_GAP(), 0)
             else tab:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", TAB_X, TAB_Y()) end
         end
         if tab.styled == true then
@@ -2907,6 +2775,7 @@ function ns.UpdateHolidayDecor()
     local key = ns.ThemeKey and ns.ThemeKey() or nil
     local on = key ~= nil
     if on and not frame.holiday then frame.holiday = createHolidayDecor() end
+    if frame.stampPill then frame.stampPill:SetShown(on) end   -- only needed over the footer scene
     local w = frame:GetWidth() or 0
     local d = frame.holiday
     if d then
@@ -2914,11 +2783,12 @@ function ns.UpdateHolidayDecor()
         d:SetShown(on)
         -- fill the title bar on both sides of the title (and its holly)
         local titleW = (frame.titleText and frame.titleText:GetStringWidth()) or 200
-        local leftW = math.max(0, math.floor(w / 2 - titleW / 2 - 22 - 10 - 4))
+        local left0 = frame.sleek and 48 or 4   -- past the portrait
+        local leftW = math.max(0, math.floor(w / 2 - titleW / 2 - 22 - 10 - left0))
         local rightX = math.floor(w / 2 + titleW / 2 + 10)
         local rightW = math.max(0, math.floor(w - LIGHT_RIGHT_GAP - rightX))
         for _, t in ipairs(d.lights) do
-            local x, tw = 4, leftW
+            local x, tw = left0, leftW
             if t.side == "right" then x, tw = rightX, rightW end
             t:ClearAllPoints()
             t:SetPoint("TOPLEFT", frame, "TOPLEFT", x, -2)
@@ -2971,7 +2841,7 @@ local function createFrame()
     frame:RegisterForDrag("LeftButton")
     frame:SetScript("OnDragStart", frame.StartMoving)
     frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
-    frame:SetScale(ns.db.windowScale or 1)
+    frame:SetScale(ns.WindowScale())
     frame:SetResizable(true)
     if frame.SetResizeBounds then
         frame:SetResizeBounds(MIN_W, MIN_H, MAX_W, MAX_H)
@@ -2987,6 +2857,7 @@ local function createFrame()
     end
     -- the raid panel by the character window gives way while the browser is open
     local function sync()
+        if frame:IsShown() then frame:SetScale(ns.WindowScale()) end   -- the UI scale may have changed
         if ns.UpdateRaidCompanion then ns.UpdateRaidCompanion() end
         ns.UpdateCompact()   -- (on hide: leave compact mode so the next open is normal size)
     end
@@ -2995,12 +2866,12 @@ local function createFrame()
 
     local title = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     title:SetPoint("TOP", 0, -5)
-    title:SetText(ns.title .. "  -  WoW Forever")
+    title:SetText(ns.title)
     frame.titleText = title
 
     phaseButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
     phaseButton:SetSize(90, 24)
-    phaseButton:SetPoint("TOPLEFT", 14, -32)
+    phaseButton:SetPoint("TOPLEFT", leftX(), -32)
     phaseButton:SetScript("OnClick", phaseMenu)
 
     classButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
@@ -3066,7 +2937,7 @@ local function createFrame()
     doneLabel:SetPoint("LEFT", doneCheck, "RIGHT", 2, 0)
     doneLabel:SetText("Hide finished")
 
-    -- Gear tab: list rows or podium cards
+    -- Gear tab: list rows or Top 3 cards
     viewButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
     viewButton:SetSize(110, 22)
     viewButton:SetPoint("LEFT", doneLabel, "RIGHT", 14, 0)
@@ -3078,7 +2949,7 @@ local function createFrame()
         GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
         GameTooltip:AddLine("Switch view")
         GameTooltip:AddLine("List: one row per item with dungeon, boss and drop chance.", 1, 1, 1, true)
-        GameTooltip:AddLine("Podium: a card per slot with 1st, 2nd and 3rd place side by side.", 1, 1, 1, true)
+        GameTooltip:AddLine("Top 3: a row per slot with 1st place first, and 2nd and 3rd beside it.", 1, 1, 1, true)
         GameTooltip:Show()
     end)
     viewButton:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -3086,7 +2957,7 @@ local function createFrame()
     -- holiday theme switch: click for on / off, right-click for automatic
     local holidayButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
     holidayButton:SetSize(26, 22)
-    holidayButton:SetPoint("LEFT", viewButton, "RIGHT", 6, 0)
+    holidayButton:SetPoint("TOPRIGHT", -12, -33)
     holidayButton:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     holidayButton.icon = holidayButton:CreateTexture(nil, "OVERLAY")
     holidayButton.icon:SetTexture(ns.TEXTURES .. "holly")
@@ -3125,8 +2996,18 @@ local function createFrame()
     frame.holidayButton = holidayButton
     frame.wideOnly = { missingCheck, mcLabel, altCheck, altLabel, doneCheck, doneLabel, holidayButton }   -- "where to get it" stays
 
-    countText = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    countText:SetPoint("TOPRIGHT", -40, -62)
+    local progress = CreateFrame("Frame", nil, frame)
+    progress:SetSize(130, 14)
+    progress:SetPoint("TOPRIGHT", -34, -61)
+    local pbg = progress:CreateTexture(nil, "BACKGROUND")
+    pbg:SetAllPoints()
+    pbg:SetColorTexture(0.03, 0.025, 0.02, 1)
+    progress.fill = progress:CreateTexture(nil, "BORDER")
+    progress.fill:SetPoint("TOPLEFT", 1, -1); progress.fill:SetPoint("BOTTOMLEFT", 1, 1)
+    ns.Style.Outline(progress, ns.Style.C.buttonEdge, 0, "ARTWORK")
+    countText = progress:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    countText:SetPoint("CENTER", 0, 0)
+    frame.progress = progress
 
     -- column headers
     -- column headers; the gear tabs' headers sort the list when clicked
@@ -3178,7 +3059,7 @@ local function createFrame()
     raidPane:SetPoint("TOPLEFT", 0, -44)
     raidPane:SetPoint("BOTTOMRIGHT", 0, 40)
     raidPane:Hide()
-    raidPane.view = ns.CreateRaidView(raidPane, -12, 4, 600)
+    raidPane.view = ns.CreateRaidView(raidPane, -20, 4, 600)
     frame.raidPane = raidPane
 
     -- Upcoming phase planning page
@@ -3212,7 +3093,7 @@ local function createFrame()
     tierPane.note:SetPoint("RIGHT", tierPane, "RIGHT", -34, 0)
     tierPane.note:SetJustifyH("LEFT")
     local tScroll = CreateFrame("ScrollFrame", nil, tierPane, "UIPanelScrollFrameTemplate")
-    tScroll:SetPoint("TOPLEFT", 12, -66)
+    tScroll:SetPoint("TOPLEFT", tierPane.note, "BOTTOMLEFT", -4, -8)
     tScroll:SetPoint("BOTTOMRIGHT", -34, 6)
     local tChild = CreateFrame("Frame", nil, tScroll)
     tChild:SetSize(600, 400)
@@ -3220,9 +3101,6 @@ local function createFrame()
     tierPane.dates = tChild:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     tierPane.dates:SetJustifyH("LEFT"); tierPane.dates:SetSpacing(3)
     tierPane.child, tierPane.scroll = tChild, tScroll
-    tierPane:SetScript("OnSizeChanged", function(self)
-        if self:IsShown() then ns.ShowTierPage(self, currentGuide()) end
-    end)
     frame.tierPane = tierPane
     scrollChild = CreateFrame("Frame", nil, scroll)
     scrollChild:SetSize(savedWidth() - 46, 1)
@@ -3315,6 +3193,7 @@ local function createFrame()
         if self.sourceText then self.sourceText:SetWidth(w - 240) end
         ns.UpdateHolidayDecor()
         ns.LayoutHeaders()
+        if self.relayout and self:IsShown() then self.relayout() end
         for _, row in ipairs(rows) do
             if row:IsShown() then layoutRow(row) end
         end
@@ -3323,7 +3202,7 @@ local function createFrame()
     scroll:SetScrollChild(scrollChild)
 
     -- footer
-    frame.sourceText = frame:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    frame.sourceText = frame:CreateFontString(nil, "OVERLAY", "ForeverBiSMutedSmall")
     frame.sourceText:SetPoint("BOTTOMLEFT", 16, 12)
     frame.sourceText:SetWidth(savedWidth() - 240)
     frame.sourceText:SetHeight(26)
@@ -3336,7 +3215,7 @@ local function createFrame()
     -- above the holiday footer scene, on a dark pill so it stays readable
     local stampHit = CreateFrame("Frame", nil, frame)
     stampHit:SetFrameLevel(frame:GetFrameLevel() + 25)
-    frame.dataStamp = stampHit:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    frame.dataStamp = stampHit:CreateFontString(nil, "OVERLAY", "ForeverBiSMutedSmall")
     frame.dataStamp:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 18, 18)
     frame.dataStamp:SetJustifyH("LEFT")
     frame.dataStamp:SetText(ns.DataInfo and ns.DataInfo.stamp or "")
@@ -3344,6 +3223,7 @@ local function createFrame()
     stampHit:SetPoint("BOTTOMRIGHT", frame.dataStamp, "BOTTOMRIGHT", 6, -3)
     if frame.sleek then
         local pill = stampHit:CreateTexture(nil, "BACKGROUND")
+        frame.stampPill = pill
         pill:SetAllPoints()
         pill:SetColorTexture(0, 0, 0, 0.55)
     end
@@ -3394,11 +3274,6 @@ local function createFrame()
         title:SetFontObject("GameFontNormal")
         for _, b in ipairs({ phaseButton, classButton, specButton, slotButton }) do skinButton(b, { menu = true }) end
         for _, b in ipairs({ viewButton, holidayButton, guideLink, settings }) do skinButton(b) end
-        for _, cb in ipairs({ missingCheck, altCheck, doneCheck }) do ns.Style.Check(cb) end
-        if type(frame.CloseButton) == "table" then
-            ns.Style.Close(frame.CloseButton)
-            frame.CloseButton:ClearAllPoints(); frame.CloseButton:SetPoint("TOPRIGHT", -3, -3)
-        end
     end
     frame:SetScript("OnShow", function() ns.RefreshOwned(); ns.RefreshBrowser() end)
     -- apply the saved size to the columns once
@@ -3416,10 +3291,10 @@ local function daysUntil(d)
 end
 
 function ns.ShowPreview(pane, p)
-    local w = math.max(300, (pane:GetWidth() or 640) - 60)
+    local w = math.max(300, (frame:GetWidth() or FULL_W) - 60)   -- (a pane's own width lags behind while resizing)
     pane.child:SetWidth(w)
     pane.text:SetWidth(w)
-    local G, W, D = "|cffffd100", "|cffffffff", "|cffaaaaaa"
+    local G, W, D = "|cffffd100", "|cffffffff", "|cffd6cdb8"
     local out = {}
     local function add(s) table.insert(out, s) end
     local days = daysUntil(p.opens)
@@ -3541,7 +3416,7 @@ local function createBossView(pane)
         end
     end)
     stage.model = model
-    stage.hint = stage:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    stage.hint = stage:CreateFontString(nil, "OVERLAY", "ForeverBiSMutedSmall")
     stage.hint:SetPoint("BOTTOM", 0, 6)
     stage.hint:SetText("drag to turn")
     v.stage = stage
@@ -3562,7 +3437,7 @@ local function createBossView(pane)
     v.drops = text("GameFontHighlightSmall", { 0.3, 1, 0.3 })
     v.drops:SetPoint("TOPLEFT", v.name, "BOTTOMLEFT", 0, -8)
     v.drops:SetPoint("RIGHT", card, "RIGHT", -14, 0)
-    v.info = text("GameFontHighlightSmall", { 0.7, 0.7, 0.74 })
+    v.info = text("GameFontHighlightSmall", { 0.84, 0.8, 0.71 })
     v.info:SetPoint("TOPLEFT", v.drops, "BOTTOMLEFT", 0, -8)
     v.info:SetPoint("RIGHT", card, "RIGHT", -14, 0)
     v.info:SetSpacing(3)
@@ -3574,7 +3449,7 @@ local function createBossView(pane)
     v.tipsHead = th
     local ts = CreateFrame("ScrollFrame", nil, card, "UIPanelScrollFrameTemplate")
     ts:SetPoint("TOPLEFT", th, "BOTTOMLEFT", 0, -8)
-    ts:SetPoint("BOTTOMRIGHT", -30, 30)
+    ts:SetPoint("BOTTOMRIGHT", -30, 30)   -- (ShowBossPage: above the source line)
     local tc = CreateFrame("Frame", nil, ts)
     tc:SetSize(300, 10)
     ts:SetScrollChild(tc)
@@ -3582,7 +3457,7 @@ local function createBossView(pane)
     v.tips:SetPoint("TOPLEFT"); v.tips:SetJustifyH("LEFT"); v.tips:SetJustifyV("TOP")
     v.tips:SetSpacing(6)
     v.tipsScroll, v.tipsChild = ts, tc
-    v.foot = text("GameFontDisableSmall")
+    v.foot = text("ForeverBiSMutedSmall")
     v.foot:SetPoint("BOTTOMLEFT", 12, 10)
     v.foot:SetPoint("RIGHT", card, "RIGHT", -14, 0)
 
@@ -3629,8 +3504,11 @@ function ns.ShowBossPage(pane, guide)
     v:Show()
     -- mini window: a narrower list, and the card without the model
     local mini = isMini()
-    v.list:SetWidth(mini and 130 or BOSS_LIST_W)
+    v.list:SetWidth(mini and 150 or BOSS_LIST_W)
     v.stage:SetShown(not mini)
+    -- the source line wraps to two lines in a narrow window; mini has no room for it
+    v.foot:SetShown(not mini)
+    v.tipsScroll:SetPoint("BOTTOMRIGHT", -30, mini and 10 or isNarrow() and 44 or 30)
     v.raid:ClearAllPoints()
     if mini then v.raid:SetPoint("TOPLEFT", v.card, "TOPLEFT", 12, -14)
     else v.raid:SetPoint("TOPLEFT", v.stage, "TOPRIGHT", 16, -2) end
@@ -3649,8 +3527,7 @@ function ns.ShowBossPage(pane, guide)
 
     -- the list
     local n, y = 0, 0
-    local listW = (v.listScroll.GetWidth and v.listScroll:GetWidth()) or (BOSS_LIST_W - 30)
-    if type(listW) ~= "number" or listW < 50 then listW = BOSS_LIST_W - 30 end
+    local listW = (mini and 150 or BOSS_LIST_W) - 28   -- the list less its margins and scroll bar
     v.listChild:SetWidth(listW)
     for _, raid in ipairs(order) do
         local bosses = ns.BossTips[raid] or {}
@@ -3663,7 +3540,7 @@ function ns.ShowBossPage(pane, guide)
         r.text:ClearAllPoints(); r.text:SetPoint("LEFT", r.icon, "RIGHT", 6, 0); r.text:SetPoint("RIGHT", r.mark, "LEFT", -4, 0)
         r.text:SetFontObject("GameFontNormal")
         r.text:SetText(raid)
-        r.mark:SetText("|cff888888" .. #bosses .. "|r")
+        r.mark:SetText("|cffbdb49f" .. #bosses .. "|r")
         local on = raid == selRaid and selIdx == 0
         r.sel:SetShown(on); r.bar:SetShown(on)
         r:Show()
@@ -3675,12 +3552,12 @@ function ns.ShowBossPage(pane, guide)
             r:ClearAllPoints(); r:SetPoint("TOPLEFT", 0, -y); r:SetPoint("RIGHT", v.listChild, "RIGHT", 0, 0)
             r:SetHeight(BOSS_ROW_H)
             r.icon:Hide()
-            r.text:ClearAllPoints(); r.text:SetPoint("LEFT", 28, 0); r.text:SetPoint("RIGHT", r.mark, "LEFT", -4, 0)
+            r.text:ClearAllPoints(); r.text:SetPoint("LEFT", mini and 8 or 28, 0); r.text:SetPoint("RIGHT", r.mark, "LEFT", -4, 0)
             r.text:SetFontObject("GameFontHighlightSmall")
             local pending = noTipsYet(b)
-            r.text:SetText((pending and "|cff8a8a8a" or "") .. b[1] .. (pending and "|r" or ""))
+            r.text:SetText((pending and "|cffbdb49f" or "") .. b[1] .. (pending and "|r" or ""))
             local mine = drops[ns.BossSourceName(b[1])]
-            r.mark:SetText(mine and "|cff33ff33*|r" or (pending and "|cff666666soon|r" or ""))
+            r.mark:SetText(mine and "|cff33ff33*|r" or (pending and "|cff9c9482soon|r" or ""))
             on = raid == selRaid and i == selIdx
             r.sel:SetShown(on); r.bar:SetShown(on)
             r:Show()
@@ -3692,7 +3569,7 @@ function ns.ShowBossPage(pane, guide)
     v.listChild:SetHeight(math.max(10, y))
 
     -- the card
-    local G, D = "|cffffd100", "|cffaaaaaa"
+    local G, D = "|cffffd100", "|cffd6cdb8"
     local bosses = ns.BossTips[selRaid] or {}
     local b = selIdx > 0 and bosses[selIdx] or nil
     local model, icon = v.stage.model, v.stage.icon
@@ -3797,8 +3674,8 @@ local function addDataDates(add, G, W, D)
     if client then add(D .. "Your game client: " .. client .. ". If there's been a big patch since these dates, some picks may be out of date.|r") end
 end
 
--- Tier List tab: the specs in cards, one card per tier, like the Gear podium
-local TIER_RGB = { S = { 1, 0.5, 0 }, A = { 0.64, 0.21, 0.93 }, B = { 0, 0.44, 0.87 }, C = { 0.12, 1, 0 }, D = { 0.62, 0.62, 0.62 }, F = { 0.8, 0.25, 0.2 } }
+-- Tier List tab: the specs in cards, one card per tier
+local TIER_RGB = { S = { 1, 0.5, 0 }, A = { 0.78, 0.49, 1 }, B = { 0.3, 0.65, 1 }, C = { 0.12, 1, 0 }, D = { 0.75, 0.75, 0.75 }, F = { 0.8, 0.25, 0.2 } }
 local TIER_WORD = { S = "the strongest right now", A = "strong", B = "solid", C = "a step behind", D = "far behind", F = "furthest behind" }
 local I = "Interface\\Icons\\"
 local SPEC_ICON = {
@@ -3822,29 +3699,24 @@ local SPEC_ICON = {
     ["DRUID:Feral Tank"] = I .. "Ability_Racial_BearForm", ["DRUID:Restoration"] = I .. "Spell_Nature_HealingTouch",
 }
 ns.SPEC_ICON = SPEC_ICON
-local TILE_W, TILE_H, TIER_ROW_H, BADGE_W = 104, 70, 84, 46
+local TILE_W, TILE_H, TIER_ROW_H, BADGE_W = 166, 38, 46, 52
 
 local function tierTile(parent)
     local t = CreateFrame("Button", nil, parent)
     t:SetSize(TILE_W, TILE_H)
     t.icon = t:CreateTexture(nil, "ARTWORK")
-    t.icon:SetSize(36, 36)
-    t.icon:SetPoint("TOP", 0, -4)
+    t.icon:SetSize(32, 32)
+    t.icon:SetPoint("LEFT", 3, 0)
     t.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
-    t.ring = t:CreateTexture(nil, "OVERLAY")
-    t.ring:SetPoint("TOPLEFT", t.icon, -3, 3); t.ring:SetPoint("BOTTOMRIGHT", t.icon, 3, -3)
-    t.ring:SetColorTexture(1, 0.82, 0, 0.9)
-    t.ring:SetDrawLayer("BACKGROUND")
-    t.name = t:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    t.name:SetPoint("TOP", t.icon, "BOTTOM", 0, -3)
-    t.name:SetWidth(TILE_W - 4)
-    t.name:SetJustifyH("CENTER")
-    t.name:SetWordWrap(true)
-    if t.name.SetMaxLines then t.name:SetMaxLines(2) end
-    t.mine = t:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    t.mine:SetPoint("BOTTOM", t.icon, "TOP", 0, 1)
-    t.mine:SetText("you")
-    t.mine:SetTextColor(1, 0.82, 0)
+    t.ring = ns.Style.IconBorder(t, t.icon, 3)
+    t.glow = ns.Style.Glow(t, t.icon, 76)
+    t.name = t:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    t.name:SetPoint("BOTTOMLEFT", t.icon, "RIGHT", 8, 1)
+    t.name:SetPoint("RIGHT", t, "RIGHT", -2, 0)
+    t.name:SetJustifyH("LEFT")
+    t.name:SetWordWrap(false)
+    t.sub = t:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    t.sub:SetPoint("TOPLEFT", t.icon, "RIGHT", 8, -2)
     t:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
     local hl = t:GetHighlightTexture()
     if hl then hl:SetAllPoints(t.icon) end
@@ -3872,78 +3744,16 @@ local function tierCard(parent)
     card.bg:SetColorTexture(0, 0, 0, 0.35)
     edge(card, "TOPLEFT", "TOPRIGHT", nil, 1); edge(card, "BOTTOMLEFT", "BOTTOMRIGHT", nil, 1)
     edge(card, "TOPLEFT", "BOTTOMLEFT", 1); edge(card, "TOPRIGHT", "BOTTOMRIGHT", 1)
-    -- the tier's letter on a coloured block, like a podium step
+    -- the tier's letter in its colour, on a darker block
     card.badge = card:CreateTexture(nil, "ARTWORK")
     card.badge:SetPoint("TOPLEFT", 1, -1); card.badge:SetPoint("BOTTOMLEFT", 1, 1)
     card.badge:SetWidth(BADGE_W)
-    card.tint = card:CreateTexture(nil, "BACKGROUND", nil, 1)
-    card.tint:SetPoint("TOPLEFT", BADGE_W, 0); card.tint:SetPoint("BOTTOMRIGHT")
+    card.badge:SetColorTexture(0, 0, 0, 0.45)
     card.letter = card:CreateFontString(nil, "OVERLAY", "GameFont_Gigantic")
     if not card.letter:GetFont() then card.letter:SetFontObject("GameFontNormalHuge") end
     card.letter:SetPoint("CENTER", card.badge, "CENTER", 0, 0)
-    card.letter:SetTextColor(0.1, 0.07, 0.03)
     card.tiles = {}
     return card
-end
-
--- top 3 of each role on a podium with trophies, like a Gear card
-local PODIUM_H = 150
-local function tierPodium(parent)
-    local card = CreateFrame("Frame", nil, parent)
-    card:SetHeight(PODIUM_H)
-    card.bg = card:CreateTexture(nil, "BACKGROUND")
-    card.bg:SetAllPoints()
-    card.bg:SetColorTexture(0, 0, 0, 0.35)
-    edge(card, "TOPLEFT", "TOPRIGHT", nil, 1); edge(card, "BOTTOMLEFT", "BOTTOMRIGHT", nil, 1)
-    edge(card, "TOPLEFT", "BOTTOMLEFT", 1); edge(card, "TOPRIGHT", "BOTTOMRIGHT", 1)
-    card.title = card:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    card.title:SetPoint("TOPLEFT", 10, -8)
-    card.steps = {}
-    for place = 1, 3 do
-        local st = {}
-        st.block = card:CreateTexture(nil, "ARTWORK")
-        st.block:SetHeight(STEP_H[place])
-        local c = STEP_COLOR[place]
-        st.block:SetColorTexture(c[1] * 0.55, c[2] * 0.55, c[3] * 0.55, 0.95)
-        st.trophy = card:CreateTexture(nil, "OVERLAY")
-        local tsz = ({ 32, 26, 22 })[place]
-        st.trophy:SetSize(tsz, tsz)
-        st.trophy:SetPoint("CENTER", st.block, "CENTER", 0, 0)
-        st.tier = card:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-        st.tier:SetPoint("BOTTOM", st.block, "TOP", 0, 3)
-        st.name = card:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-        st.name:SetPoint("BOTTOM", st.tier, "TOP", 0, 1)
-        st.name:SetJustifyH("CENTER")
-        st.name:SetWordWrap(true)
-        if st.name.SetMaxLines then st.name:SetMaxLines(2) end
-        local size = place == 1 and 44 or 30
-        st.tile = tierTile(card)
-        st.tile:SetSize(size + 8, size + 8)
-        st.tile.icon:SetSize(size, size)
-        st.tile.icon:ClearAllPoints(); st.tile.icon:SetPoint("CENTER")
-        st.tile.name:Hide()
-        st.tile.mine:ClearAllPoints(); st.tile.mine:SetPoint("BOTTOM", st.tile.icon, "TOP", 0, 1)
-        st.tile:SetPoint("BOTTOM", st.name, "TOP", 0, 2)
-        if place == 1 then st.sparkle = ns.CreateSparkle(card, st.tile.icon) end
-        card.steps[place] = st
-    end
-    return card
-end
-
-local function layoutTierPodium(card, w)
-    card:SetWidth(w)
-    local cw = math.min(w, 520)
-    local x0 = math.floor((w - cw) / 2)
-    local side = math.floor((cw - 28) * 0.31)
-    local mid = cw - 28 - 2 * side
-    local xs = { [2] = x0 + 10, [1] = x0 + 10 + side + 4, [3] = x0 + 10 + side + 4 + mid + 4 }
-    local ws = { [2] = side, [1] = mid, [3] = side }
-    for place, st in ipairs(card.steps) do
-        st.block:ClearAllPoints()
-        st.block:SetPoint("BOTTOMLEFT", card, "BOTTOMLEFT", xs[place], 8)
-        st.block:SetWidth(ws[place])
-        st.name:SetWidth(ws[place] - 2)
-    end
 end
 
 function ns.ShowTierPage(pane, guide)
@@ -3954,8 +3764,8 @@ function ns.ShowTierPage(pane, guide)
     -- drawn it once (it sits 12 in from the left and 34 from the right)
     local w = math.max(300, (frame:GetWidth() or FULL_W) - 46 - 4)
     child:SetWidth(w)
-    pane.head:SetText("|cffffd100PvE tier list|r  |cffaaaaaa" .. t.source .. "|r   |cffffffffLast updated: " .. t.updated .. "|r")
-    pane.note:SetText("|cffaaaaaa" .. t.note .. " Places follow the list's order within each tier. Every spec can clear the content; the tiers are about small differences at the top.|r")
+    pane.head:SetText("|cffffd100PvE tier list|r  |cffd6cdb8" .. t.source .. "|r   |cffffffffLast updated: " .. t.updated .. "|r")
+    pane.note:SetText("|cffd6cdb8" .. t.note .. " Places follow the list's order within each tier. Every spec can clear the content; the tiers are about small differences at the top.|r")
     local _, myClass = UnitClass("player")
     local _, mySpec = ns.GetActiveSpec()
     local myKey = myClass and mySpec and (myClass .. ":" .. mySpec)
@@ -3964,7 +3774,6 @@ function ns.ShowTierPage(pane, guide)
     pane.titles = pane.titles or {}
     for _, c in ipairs(pane.cards) do c:Hide() end
     for _, f in ipairs(pane.titles) do f:Hide() end
-    for _, f in ipairs(pane.podiums or {}) do f:Hide() end
     local y, ci, ti = 0, 0, 0
     local perRow = math.max(1, math.floor((w - BADGE_W - 16) / TILE_W))
     for _, role in ipairs(t.roles) do
@@ -3975,49 +3784,17 @@ function ns.ShowTierPage(pane, guide)
         title:SetText(role.role)
         title:Show()
         y = y + 24
-        -- podium: the role's top three, in the list's order
-        pane.podiums = pane.podiums or {}
-        local pod = pane.podiums[ti]
-        if not pod then pod = tierPodium(child); pane.podiums[ti] = pod end
-        pod:ClearAllPoints(); pod:SetPoint("TOPLEFT", 0, -y)
-        layoutTierPodium(pod, w)
-        pod.title:SetText("Top 3 " .. role.role)
-        local order = {}
-        for _, tier in ipairs(role.tiers) do for _, key in ipairs(tier[2]) do table.insert(order, { key = key, tier = tier[1] }) end end
-        for place, st in ipairs(pod.steps) do
-            local e = order[place]
-            local on = e ~= nil
-            st.tile:SetShown(on); st.name:SetShown(on); st.tier:SetShown(on); st.trophy:SetShown(on)
-            if st.sparkle then ns.ShowSparkle(st.sparkle, on, 44) end
-            if on then
-                local cls, spec = e.key:match("^([A-Z]+):(.+)$")
-                local tile = st.tile
-                tile.class, tile.spec, tile.tier, tile.role = cls, spec, e.tier, role.role
-                tile.label = classColorHex(cls) .. spec .. " " .. className(cls) .. "|r"
-                tile.icon:SetTexture(SPEC_ICON[e.key] or 134400)
-                tile.ring:SetShown(e.key == myKey or e.key == shownKey)
-                tile.ring:SetColorTexture(1, 0.82, 0, e.key == myKey and 0.95 or 0.4)
-                tile.mine:SetShown(e.key == myKey)
-                st.name:SetText(tile.label)
-                local rgb = TIER_RGB[e.tier] or { 1, 1, 1 }
-                st.tier:SetText(e.tier .. " tier")
-                st.tier:SetTextColor(rgb[1], rgb[2], rgb[3])
-                st.trophy:SetTexture(ns.PlaceIcon(place))
-            end
-        end
-        pod:Show()
-        y = y + PODIUM_H + 6
+        local place = 0   -- counts through the role's tiers: the 1st spec glows
         for _, tier in ipairs(role.tiers) do
             ci = ci + 1
             local card = pane.cards[ci]
             if not card then card = tierCard(child); pane.cards[ci] = card end
             local rgb = TIER_RGB[tier[1]] or { 0.6, 0.6, 0.6 }
-            card.badge:SetColorTexture(rgb[1], rgb[2], rgb[3], 0.85)
-            card.tint:SetColorTexture(rgb[1], rgb[2], rgb[3], 0.08)
             card.letter:SetText(tier[1])
+            card.letter:SetTextColor(rgb[1], rgb[2], rgb[3])
             local n = #tier[2]
             local rowsN = math.max(1, math.ceil(n / perRow))
-            local h = rowsN * TIER_ROW_H + 4
+            local h = rowsN * TIER_ROW_H + 8
             card:ClearAllPoints(); card:SetPoint("TOPLEFT", 0, -y); card:SetSize(w, h)
             for _, tile in ipairs(card.tiles) do tile:Hide() end
             for k, key in ipairs(tier[2]) do
@@ -4027,13 +3804,15 @@ function ns.ShowTierPage(pane, guide)
                 tile.class, tile.spec, tile.tier, tile.role = cls, spec, tier[1], role.role
                 tile.label = classColorHex(cls) .. spec .. " " .. className(cls) .. "|r"
                 tile.icon:SetTexture(SPEC_ICON[key] or 134400)
-                tile.name:SetText(tile.label)
-                tile.ring:SetShown(key == myKey or key == shownKey)
-                tile.ring:SetColorTexture(1, 0.82, 0, key == myKey and 0.95 or 0.4)
-                tile.mine:SetShown(key == myKey)
+                tile.name:SetText(classColorHex(cls) .. spec .. "|r")
+                tile.sub:SetText(className(cls) .. (key == myKey and "  |cffffd100(you)|r" or ""))
+                local rc = (key == myKey or key == shownKey) and ns.Style.C.accent or ns.Style.C.buttonEdge
+                tile.ring:SetVertexColor(rc[1], rc[2], rc[3])
+                place = place + 1
+                tile.glow:SetShown(place == 1)
                 local col, row = (k - 1) % perRow, math.floor((k - 1) / perRow)
                 tile:ClearAllPoints()
-                tile:SetPoint("TOPLEFT", BADGE_W + 8 + col * TILE_W, -(10 + row * TIER_ROW_H))
+                tile:SetPoint("TOPLEFT", BADGE_W + 8 + col * TILE_W, -(8 + row * TIER_ROW_H))
                 tile:Show()
             end
             card:Show()
@@ -4043,7 +3822,7 @@ function ns.ShowTierPage(pane, guide)
     end
     -- the dates, under the cards
     local out = {}
-    addDataDates(function(line) table.insert(out, line) end, "|cffffd100", "|cffffffff", "|cffaaaaaa")
+    addDataDates(function(line) table.insert(out, line) end, "|cffffd100", "|cffffffff", "|cffd6cdb8")
     pane.dates:ClearAllPoints(); pane.dates:SetPoint("TOPLEFT", 2, -(y + 4))
     pane.dates:SetWidth(w - 4)
     pane.dates:SetText(table.concat(out, "\n"))
@@ -4051,10 +3830,10 @@ function ns.ShowTierPage(pane, guide)
 end
 
 function ns.ShowAboutPage(pane)
-    local w = math.max(300, (pane:GetWidth() or 640) - 60)
+    local w = math.max(300, (frame:GetWidth() or FULL_W) - 60)   -- (a pane's own width lags behind while resizing)
     pane.child:SetWidth(w)
     pane.text:SetWidth(w)
-    local G, W, D = "|cffffd100", "|cffffffff", "|cffaaaaaa"
+    local G, W, D = "|cffffd100", "|cffffffff", "|cffd6cdb8"
     local meta = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata
     local version = meta and meta(ns.name, "Version") or "?"
     if version == "@project-version@" then version = "development build" end
@@ -4083,7 +3862,7 @@ function ns.ShowAboutPage(pane)
         end
         add(" ")
         add(G .. v.version .. "|r")
-        for _, n in ipairs(v.notes) do add("|cffaaaaaa-|r  " .. W .. tldr(n) .. "|r") end
+        for _, n in ipairs(v.notes) do add("|cffd6cdb8-|r  " .. W .. tldr(n) .. "|r") end
     end
     pane.text:SetText(table.concat(out, "\n"))
     pane.child:SetHeight((pane.text:GetStringHeight() or 400) + 20)
@@ -4186,7 +3965,7 @@ function ns.PetTrainingCheck()
             fix("Natural Armor rank " .. na .. " but Great Stamina only " .. gs .. ": for raids, unlearn some armor at a Pet Trainer and put the points into Great Stamina.")
         end
     end
-    if not any and not next(skills) then table.insert(out, "|cffaaaaaaCan't read your pet's skills here; open its spellbook to check ranks.|r") end
+    if not any and not next(skills) then table.insert(out, "|cffd6cdb8Can't read your pet's skills here; open its spellbook to check ranks.|r") end
     return { lines = out, issues = issues }
 end
 
@@ -4207,10 +3986,10 @@ function ns.PetVerdict(spec)
 end
 
 function ns.ShowPetPage(pane, spec)
-    local w = math.max(300, (pane:GetWidth() or 640) - 60)
+    local w = math.max(300, (frame:GetWidth() or FULL_W) - 60)   -- (a pane's own width lags behind while resizing)
     pane.child:SetWidth(w)
     pane.text:SetWidth(w)
-    local G, W, D, OK, BAD = "|cffffd100", "|cffffffff", "|cffaaaaaa", "|cff33ff33", "|cffffaa33"
+    local G, W, D, OK, BAD = "|cffffd100", "|cffffffff", "|cffd6cdb8", "|cff33ff33", "|cffffaa33"
     local out = {}
     local function add(s) table.insert(out, s) end
     local rec, family, status = ns.PetVerdict(spec)
