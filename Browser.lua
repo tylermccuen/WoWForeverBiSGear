@@ -468,6 +468,10 @@ end
 -- Open the quest log on a quest (whichever quest log this client has)
 function ns.OpenQuestLog(q)
     if not q then return end
+    if ns.GamepadUI() then   -- opening it from here would block the controller (see Menu.lua)
+        ns.Print("You have " .. (q.title or "this quest") .. ". Open your quest log to see it.")
+        return
+    end
     local ok = false
     if q.id and QuestMapFrame_OpenToQuestDetails then
         ok = pcall(QuestMapFrame_OpenToQuestDetails, q.id)
@@ -576,9 +580,9 @@ local function createSpecBar()
             if not f then return end
             if button == "RightButton" then
                 if not f.mine then ns.RemoveSavedSpec(f.class, f.spec); ns.RefreshBrowser()
-                elseif MenuUtil and MenuUtil.CreateContextMenu then
+                else
                     -- pick your spec by hand when the talents can't tell
-                    MenuUtil.CreateContextMenu(self, function(_, root)
+                    ns.OpenMenu(self, function(_, root)
                         root:CreateTitle("Your spec")
                         for _, sp in ipairs(ns.GetSpecsForClass(f.class)) do
                             root:CreateRadio(sp, function() return f.spec == sp end, function()
@@ -662,8 +666,8 @@ local function sourceClick(self, row)
     local pins = row.quests and ns.QuestPins and ns.QuestPins(row.quests) or {}
     if #pins == 1 then
         ns.PinOnMap(pins[1].zone, pins[1].coords, pins[1].giver)
-    elseif #pins > 1 and MenuUtil and MenuUtil.CreateContextMenu then
-        MenuUtil.CreateContextMenu(self, function(_, root)
+    elseif #pins > 1 then
+        ns.OpenMenu(self, function(_, root)
             root:CreateTitle("Pin on map")
             for _, p in ipairs(pins) do
                 root:CreateButton(p.giver .. "  |cffd6cdb8(" .. p.quest .. ", " .. p.zone .. ")|r",
@@ -1102,8 +1106,8 @@ local function createRow(i)
     haveHit:SetScript("OnLeave", function() GameTooltip:Hide() end)
     haveHit:SetScript("OnClick", function(self)
         local s = row.stock
-        if not s or not (MenuUtil and MenuUtil.CreateContextMenu) then return end
-        MenuUtil.CreateContextMenu(self, function(_, root)
+        if not s then return end
+        ns.OpenMenu(self, function(_, root)
             root:CreateTitle("Keep on hand")
             local rec = ns.ConsumeRecommended[s.kind] or 5
             for _, n in ipairs({ 1, 2, 3, 5, 10, 15, 20, 40 }) do
@@ -2356,11 +2360,7 @@ end)
 ----------------------------------------------------------------------
 -- Menus
 ----------------------------------------------------------------------
-local function openMenu(owner, build)
-    if MenuUtil and MenuUtil.CreateContextMenu then
-        MenuUtil.CreateContextMenu(owner, build)
-    end
-end
+local openMenu = ns.OpenMenu   -- Menu.lua
 
 local function classMenu(owner)
     openMenu(owner, function(_, root)

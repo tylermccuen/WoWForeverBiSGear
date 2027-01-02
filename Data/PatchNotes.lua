@@ -3,6 +3,8 @@ local _, ns = ...
 -- Made by tools/gen_patchnotes.py from CHANGELOG.md. Don't edit by hand.
 ns.PatchNotes = {
     { version = [=[1.15.1]=], notes = {
+        [=[**Fixed (controller):** with the game's gamepad interface on, changing the phase, class, spec or slot could bring up "action blocked" and stop the controller working until a `/reload`. The addon now shows its own menus and its own settings window there. Mouse and keyboard work as before.]=],
+        [=[**Controller:** quest and profession map links no longer open the quest log or the map for you in the gamepad interface, because that caused the same error. A chat message tells you what to open, and the profession pins are ready on the map when you do.]=],
         [=[**Fixed:** a "C stack overflow" error on the Professions tab when the mouse was over a profession you haven't learned while the window refreshed.]=],
         [=[**Fixed:** the About tab said "version development build" instead of the addon's version number.]=],
     } },

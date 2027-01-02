@@ -103,7 +103,7 @@ CreateAtlasMarkup = function() return "" end
 
 local ns = {}
 local events = {}
-local files = {"Core.lua","Style.lua","Data/Phases.lua","Data/DataInfo.lua","Data/Phase1Options.lua","Data/Phase1.lua","Data/Phase2.lua","Data/Crafting.lua","Data/DropRates.lua","Data/Bosses.lua","Data/Pets.lua","Data/BossTips.lua","Data/PlayerNotes.lua","Data/PatchNotes.lua","Data/Quests.lua","Items.lua","Leveling.lua","LevelTracker.lua","LinkPopup.lua","Tooltip.lua","Browser.lua","Raid.lua","Boss.lua","Quests.lua","Minimap.lua","Options.lua"}
+local files = {"Core.lua","Style.lua","Menu.lua","Data/Phases.lua","Data/DataInfo.lua","Data/Phase1Options.lua","Data/Phase1.lua","Data/Phase2.lua","Data/Crafting.lua","Data/DropRates.lua","Data/Bosses.lua","Data/Pets.lua","Data/BossTips.lua","Data/PlayerNotes.lua","Data/PatchNotes.lua","Data/Quests.lua","Items.lua","Leveling.lua","LevelTracker.lua","LinkPopup.lua","Tooltip.lua","Browser.lua","Raid.lua","Boss.lua","Quests.lua","Minimap.lua","Options.lua"}
 for _,f in ipairs(files) do assert(loadfile(f))("ForeverBestInSlot", ns) end
 local function fire(ev, ...)
   for _, f in ipairs(ALLFRAMES) do
@@ -1596,4 +1596,74 @@ check("the mouse resting on any button while the window refreshes", function()
   end
   cf.db.showAll = false
   ns.char.listMode = oldMode; ns.RefreshBrowser()
+end)
+
+-- The game's gamepad interface: an addon that opens one of the game's menus or
+-- windows gets its next protected call blocked, until a reload.
+check("gamepad interface: no game menu, settings or quest log is opened", function()
+  local f = _G.ForeverBiSFrame
+  if not f:IsShown() then ns.ToggleBrowser() end
+  local game = {}
+  local function trap(name) return function() table.insert(game, name) end end
+  local sM, sS, sQ, sG = MenuUtil, Settings.OpenToCategory, QuestMapFrame_OpenToQuestDetails, InputUtil
+  MenuUtil = { CreateContextMenu = trap("menu") }
+  Settings.OpenToCategory = trap("settings")
+  QuestMapFrame_OpenToQuestDetails = trap("quest log")
+  local gamepad = true
+  InputUtil = { IsGamepadUIEnabled = function() return gamepad end }
+  local ok, err = pcall(function()
+    local c = ns.char
+    c.listMode, c.selectedClass, c.selectedSpec, c.selectedSlot = "ranked", "HUNTER", ns.GetSpecsForClass("HUNTER")[1], "All"
+    c.selectedPhase, c.previewPhase = nil, nil
+    ns.RefreshBrowser()
+    local function button(text)
+      for _, b in ipairs(ALLFRAMES) do
+        if b.__shown ~= nil and b.__scripts.OnClick and b.styleArrow and (b:GetText() or ""):lower():find(text:lower(), 1, true) then return b end
+      end
+      error("no button " .. text)
+    end
+    local function pick(b, want)
+      b:GetScript("OnClick")(b, "LeftButton")
+      local m = _G.ForeverBiSMenu
+      if not (m and m:IsShown()) then error("no menu from " .. b:GetText()) end
+      for _, r in ipairs(m.rows) do
+        if r:IsShown() and r.entry.click and want(r.entry) then
+          r:GetScript("OnClick")(r)
+          if m:IsShown() or m.catcher:IsShown() then error("menu stayed open") end
+          return
+        end
+      end
+      error("choice missing in the menu from " .. b:GetText())
+    end
+    local spec = ns.GetSpecsForClass("HUNTER")[2]
+    pick(button(c.selectedSpec), function(e) return e.text == spec end)
+    if c.selectedSpec ~= spec then error("spec not changed") end
+    pick(button(ns.PhaseLabel(ns.LatestPhase())), function(e) return not e.checked() end)
+    if not (c.selectedPhase or c.previewPhase) then error("phase not changed") end
+    c.selectedPhase, c.previewPhase = nil, nil; ns.RefreshBrowser()
+    pick(button("Hunter"), function(e) return e.text:lower():find("mage") end)
+    if c.selectedClass ~= "MAGE" then error("class not changed") end
+    -- a tick box keeps the menu open
+    local ticked = false
+    ns.OpenMenu(f, function(_, root) root:CreateCheckbox("Tick", function() return ticked end, function() ticked = not ticked end) end)
+    local m = _G.ForeverBiSMenu
+    m.rows[1]:GetScript("OnClick")(m.rows[1])
+    if not ticked or not m:IsShown() or not m.rows[1].dot:IsShown() then error("tick box") end
+    if m.rows[2]:IsShown() then error("rows left over from the last menu") end
+    m.catcher:GetScript("OnClick")(m.catcher)
+    if m:IsShown() then error("a click outside didn't close the menu") end
+    ns.OpenOptions()
+    if not _G.ForeverBiSOptionsFrame:IsShown() then error("no settings window") end
+    ns.OpenOptions()
+    if _G.ForeverBiSOptionsFrame:IsShown() then error("settings window didn't close") end
+    ns.OpenQuestLog({ id = 1, index = 1, title = "Quest" })
+    if #game > 0 then error("opened the game's " .. table.concat(game, ", ")) end
+    -- mouse and keyboard: the game's own
+    gamepad = false
+    button("Mage"):GetScript("OnClick")(button("Mage"), "LeftButton")
+    ns.OpenOptions(); ns.OpenQuestLog({ id = 1 })
+    if table.concat(game, ",") ~= "menu,settings,quest log" then error("without a controller: " .. table.concat(game, ",")) end
+  end)
+  MenuUtil, Settings.OpenToCategory, QuestMapFrame_OpenToQuestDetails, InputUtil = sM, sS, sQ, sG
+  if not ok then error(err, 0) end
 end)

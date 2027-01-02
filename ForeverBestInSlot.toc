@@ -12,6 +12,7 @@
 
 Core.lua
 Style.lua
+Menu.lua
 Data\Phases.lua
 Data\DataInfo.lua
 Data\Phase1Options.lua
