@@ -72,6 +72,19 @@ local function columnLayout(contentWidth)
         L.avoidX, L.avoidW = L.sourceX, 0
         return L
     end
+    if frame and isNarrow() and not gear then
+        -- Enchants / Consumables: where to get the recipe | materials, side by
+        -- side when both fit, otherwise the materials go under the source
+        L.nameW = 180
+        L.sourceX = L.nameW + 50
+        local room = math.max(140, contentWidth - L.sourceX - (frame.layoutMode == "consumables" and 150 or 130))
+        L.stacked = room < 380
+        L.sourceW = L.stacked and room or math.floor((room - 12) / 2)
+        L.avoidX = L.stacked and L.sourceX or (L.sourceX + L.sourceW + 12)
+        L.avoidW = L.sourceW
+        L.dungeonX, L.dropX = L.sourceX, L.sourceX
+        return L
+    end
     if frame and isNarrow() then
         L.nameW = 180
         L.sourceX = L.nameW + 50
@@ -238,10 +251,10 @@ function ns.LayoutHeaders()
     end
     place(H.item, 4, "ITEM", true)
     place(H.dungeon, L.dungeonX, crafting and "SKILL" or "DUNGEON", (gear or crafting) and L.dungeonW > 0)
-    place(H.source, L.sourceX, crafting and "WHERE TO GET IT"
+    place(H.source, L.sourceX, crafting and (L.stacked and "SOURCE & MATERIALS" or "WHERE TO GET IT")
         or (isNarrow() and "WHERE TO GET IT" or "BOSS / SOURCE"), L.sourceW > 0)
     place(H.drop, L.dropX, "DROP", gear and L.dropW > 0)
-    place(H.avoid, L.avoidX, crafting and "MATERIALS" or "ENCHANT", not isNarrow() and L.avoidW > 0)
+    place(H.avoid, L.avoidX, crafting and "MATERIALS" or "ENCHANT", L.avoidW > 0 and not L.stacked)
     -- sorting: gear tabs (all columns), Enchants / Consumables (item, skill, where)
     for _, h in pairs(H) do
         if h.sortKey then h:EnableMouse(gear or (crafting and h.sortKey ~= "drop")) end
@@ -263,7 +276,8 @@ local function layoutRow(row)
     row.dungeon:SetWidth(math.max(1, L.dungeonW))
     row.dungeon:SetShown(L.dungeonW > 0)
     row.source:ClearAllPoints()
-    row.source:SetPoint("LEFT", L.sourceX, 0)
+    if L.stacked then row.source:SetPoint("TOPLEFT", L.sourceX, -6)
+    else row.source:SetPoint("LEFT", L.sourceX, 0) end
     row.source:SetWidth(math.max(1, L.sourceW))
     row.source:SetShown(L.sourceW > 0)
     row.drop:ClearAllPoints()
@@ -271,9 +285,11 @@ local function layoutRow(row)
     row.drop:SetWidth(math.max(1, L.dropW))
     row.drop:SetShown(L.dropW > 0)
     row.avoid:ClearAllPoints()
-    row.avoid:SetPoint("LEFT", L.avoidX, 0)
+    if L.stacked then row.avoid:SetPoint("TOPLEFT", row.source, "BOTTOMLEFT", 0, -4)
+    else row.avoid:SetPoint("LEFT", L.avoidX, 0) end
     row.avoid:SetWidth(math.max(1, L.avoidW))
-    row.avoid:SetShown(not isNarrow() and L.avoidW > 0)
+    row.avoid:SetShown(L.avoidW > 0)
+    row.stacked = L.stacked
 end
 
 local classButton, specButton, phaseButton, listTabs, slotButton, missingCheck, altCheck, altLabel, doneCheck, doneLabel, countText, viewButton
@@ -396,23 +412,46 @@ function ns.SourceLines(src)
     return src
 end
 
--- Enchants / Consumables rows grow to fit one material per line, and the
--- where-to-get-it lines
-local function craftRowHeight(data)
+-- Enchants / Consumables rows grow to fit one material per line and the
+-- where-to-get-it lines. Call it once the row is filled: the text's own height
+-- counts the lines that wrap.
+local function craftRowHeight(row, data)
     local n = data.craft and data.craft.mats and #data.craft.mats or 0
-    local from = (data.craft and data.craft.from) or data.source or ""
-    local srcLines = 1 + (from:find("%(.+%)%s*$") and 1 or 0) + (data.note and 1 or 0)
-    if #from > 46 then srcLines = srcLines + 1 end   -- a long first line wraps
-    return math.max(ROW_HEIGHT, n * 15 + 10, srcLines * 14 + 10)
+    -- the game can measure text as one line before it's first drawn, so count too
+    local srcLines, w = 0, math.max(1, row.source:GetWidth() or 1)
+    local plain = (row.source:GetText() or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|T.-|t", "xx")
+    for line in (plain .. "\n"):gmatch("(.-)\n") do srcLines = srcLines + math.max(1, math.ceil(#line * 6 / w)) end
+    local srcH = math.max(srcLines * 14, row.source:GetStringHeight() or 0)
+    local matsH = math.max(n * 15, row.avoid:GetStringHeight() or 0)
+    if row.stacked then return math.max(ROW_HEIGHT, srcH + (n > 0 and matsH + 4 or 0) + 12) end
+    return math.max(ROW_HEIGHT, srcH + 10, matsH + 10)
+end
+
+-- Stack the filled rows under each other, each as tall as it needs to be
+local function stackRows()
+    local y = 0
+    for _, row in ipairs(rows) do
+        if row:IsShown() and row.data then
+            local h = row.data.craftTab and not isMini() and craftRowHeight(row, row.data) or ROW_HEIGHT
+            row:ClearAllPoints()
+            row:SetPoint("TOPLEFT", 0, -y)
+            row:SetPoint("RIGHT", scrollChild, "RIGHT", 0, 0)
+            row:SetHeight(h)
+            y = y + h
+        end
+    end
+    scrollChild:SetHeight(math.max(1, y))
 end
 
 local function enchantCell(row, data)
     if data.craft then
-        if row.avoid.SetMaxLines then row.avoid:SetMaxLines(8) end
+        if row.avoid.SetMaxLines then row.avoid:SetMaxLines(12) end
+        row.avoid:SetFontObject("GameFontHighlight")   -- as big as the source beside it
         row.avoid:SetText(materialsText(data.craft, true))
         return
     end
     if row.avoid.SetMaxLines then row.avoid:SetMaxLines(2) end
+    row.avoid:SetFontObject("GameFontNormalSmall")
     local id = data.enchantID
     if not id then
         row.avoid:SetText(data.craftTab and "|cff9c9482-|r" or "")
@@ -659,6 +698,22 @@ end
 -- Rows
 ----------------------------------------------------------------------
 
+-- Tooltip lines: a recipe's materials with how many you have, and its source
+local function addCraftLines(craft)
+    GameTooltip:AddLine("Materials")
+    for _, m in ipairs(craft.mats or {}) do
+        local have = (C_Item.GetItemCount and C_Item.GetItemCount(m[1], true)) or 0
+        local r, g, b = 1, 0.4, 0.4
+        if have >= m[2] then r, g, b = 0.2, 1, 0.2 end
+        GameTooltip:AddDoubleLine(m[2] .. "x " .. m[3], "have " .. have, 1, 1, 1, r, g, b)
+    end
+    if craft.recipe then
+        GameTooltip:AddLine(" ")
+        GameTooltip:AddLine(craft.recipe, 1, 0.82, 0)
+        GameTooltip:AddLine(craft.from or "Where to get it: TBD", 1, 1, 1, true)
+    end
+end
+
 local function sourceClick(self, row)
     if row.boss then ns.ShowBoss(row.boss) return end
     -- a quest you have: open it in the quest log (Shift-click still pins the giver)
@@ -815,6 +870,10 @@ local function createRow(i)
         if not row.itemID then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:SetItemByID(row.itemID)
+        if row.craft then
+            GameTooltip:AddLine(" ")
+            addCraftLines(row.craft)   -- (the mini window has no room for them in the row)
+        end
         GameTooltip:Show()
     end)
     icon:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -975,18 +1034,7 @@ local function createRow(i)
     enchHit:SetScript("OnEnter", function(self)
         if row.craft then
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-            GameTooltip:AddLine("Materials")
-            for _, m in ipairs(row.craft.mats or {}) do
-                local have = (C_Item.GetItemCount and C_Item.GetItemCount(m[1], true)) or 0
-                local r, g, b = 1, 0.4, 0.4
-                if have >= m[2] then r, g, b = 0.2, 1, 0.2 end
-                GameTooltip:AddDoubleLine(m[2] .. "x " .. m[3], "have " .. have, 1, 1, 1, r, g, b)
-            end
-            if row.craft.recipe then
-                GameTooltip:AddLine(" ")
-                GameTooltip:AddLine(row.craft.recipe, 1, 0.82, 0)
-                GameTooltip:AddLine(row.craft.from or "Where to get it: TBD", 1, 1, 1, true)
-            end
+            addCraftLines(row.craft)
             GameTooltip:Show()
             return
         end
@@ -1211,20 +1259,6 @@ local function fillRow(row, data)
 
     row.slot:SetText(slotText)
     local src = data.source or ""
-    if data.craft then
-        local c = data.craft
-        if c.prof then
-            src = "|cffffd100" .. c.prof .. (c.skill and (" " .. c.skill) or "") .. "|r"
-            local TBD = "|cffc9c0abTBD|r"
-            if c.recipe then
-                src = src .. "  " .. c.recipe .. ": " .. (c.from or TBD)
-            else
-                src = src .. "  Recipe: " .. TBD
-            end
-        elseif c.from then
-            src = c.from
-        end
-    end
     -- gear tabs: dungeon in its own column, boss / source in this one
     local splitCols = not data.craft and not isNarrow()
         and (frame.layoutMode == nil or frame.layoutMode == "bis" or frame.layoutMode == "realistic"
@@ -1235,8 +1269,9 @@ local function fillRow(row, data)
         if frame.layoutMode == "ranked" then row.dungeon:SetTextColor(0.8, 0.76, 0.66)
         else row.dungeon:SetTextColor(1, 0.82, 0) end
         src = bossText
-    elseif data.craftTab and not isNarrow() then
-        -- Enchants / Consumables: skill in its own column, recipe source here
+    elseif data.craftTab then
+        -- Enchants / Consumables: skill in its own column (its own line when
+        -- narrow), recipe source here
         local c = data.craft
         if c and c.prof then
             row.dungeon:SetText("|cffffd100" .. c.prof .. "|r" .. (c.skill and ("\n|cffffffff" .. c.skill .. "|r") or ""))
@@ -1262,21 +1297,26 @@ local function fillRow(row, data)
     -- (stat notes like "1% hit" or "Agility +8" are dropped there)
     local note = data.note
     if note and not data.craftTab then note = ns.NoteWithoutStats(note) end
-    local tallCell = data.craftTab and not isNarrow()
+    local tallCell = data.craftTab and not isMini()
     if tallCell then
         -- Enchants / Consumables: one fact per line, like the materials
         -- ("Vendor: Beneris / Alynsia" / "120 Merchant's Favor" / "Agility +5")
         src = ns.SourceLines(src)
         if note then src = src .. "\n|cffd6cdb8" .. note .. "|r" end
+        local c = data.craft
+        if isNarrow() and c and c.prof then
+            src = "|cffffd100" .. c.prof .. (c.skill and (" " .. c.skill) or "") .. "|r\n" .. src
+        end
     elseif note and not data.isPre then
         src = src .. "  |cffd6cdb8(" .. note .. ")|r"
     end
-    if row.source.SetMaxLines then row.source:SetMaxLines(tallCell and 6 or 2) end
+    if row.source.SetMaxLines then row.source:SetMaxLines(tallCell and 8 or 2) end
     row.source:SetText(ns.AnnotateCost(src))
     row.enchantID = data.enchantID
     row.enchantNote, row.enchantSource = data.enchantNote, data.enchantSource
     row.slotName, row.itemID = data.slot, data.id
     row.craft = data.craft
+    row.data = data
     row.enchHit:SetShown((data.enchantID ~= nil or data.craft ~= nil) and row.avoid:IsShown())
     enchantCell(row, data)
     local ownedText = OWNED_ICON[ns.Owned[data.id]] or ""
@@ -1339,6 +1379,8 @@ local function fillRow(row, data)
         local text = ns.Style.Bright(row.itemLink or row.itemName or ""):gsub("[%[%]]", "")
         if row.isPre then text = "|cffffd100Needs:|r " .. text
         elseif row.isAlt and not row.isExtra then text = "|cff8fb8ffAlt:|r " .. text end
+        -- narrow: "Gloves - Greater Agility", so the name isn't cut off
+        if data.craftTab and isNarrow() then text = text:gsub("Enchant ", "", 1) end
         row.name:SetText(text)
     end)
     row:Show()
@@ -2298,21 +2340,12 @@ function ns.RefreshBrowser()
         fillPodium(shownSlots)
     else
         hidePodium()
-        -- Enchants / Consumables (full width): taller rows, one material per line
-        local tall = (mode == "enchants" or mode == "consumables") and not isNarrow()
-        local y = 0
         for i, data in ipairs(list) do
             local row = rows[i] or createRow(i)
-            local h = tall and craftRowHeight(data) or ROW_HEIGHT
-            row:ClearAllPoints()
-            row:SetPoint("TOPLEFT", 0, -y)
-            row:SetPoint("RIGHT", scrollChild, "RIGHT", 0, 0)
-            row:SetHeight(h)
             fillRow(row, data)
-            y = y + h
         end
         for i = #list + 1, #rows do rows[i]:Hide() end
-        scrollChild:SetHeight(math.max(1, y))
+        stackRows()
     end
 
     setCount(mode == "consumables" and "Stocked" or "Done", have, total)
@@ -3204,6 +3237,7 @@ local function createFrame()
         for _, row in ipairs(rows) do
             if row:IsShown() then layoutRow(row) end
         end
+        if scroll:IsShown() and not self.podiumOn then stackRows() end   -- other widths wrap differently
         if self.podiumOn then scrollChild:SetHeight(math.max(1, layoutPodium())) end
     end)
     scroll:SetScrollChild(scrollChild)
