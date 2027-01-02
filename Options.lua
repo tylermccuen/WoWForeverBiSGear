@@ -1,4 +1,5 @@
 local _, ns = ...
+local CreateFrame = ns.NewFrame   -- (Pad.lua)
 
 local category
 local panel
@@ -45,6 +46,7 @@ local function buildPanel()
     local c1 = checkbox(panel, "Show BiS info on item tooltips", nil,
         function() return ns.db.showTooltip end,
         function(v) ns.db.showTooltip = v end, sub, -14)
+    panel.first = c1
     local c2 = checkbox(panel, "Only show my own class on tooltips", nil,
         function() return ns.db.tooltipOwnClass end,
         function(v) ns.db.tooltipOwnClass = v end, c1)
@@ -98,7 +100,7 @@ local function buildPanel()
         holidayButton:SetText(HOLIDAY_LABELS[ns.db.holidayTheme or "auto"] or HOLIDAY_LABELS.auto)
     end
     holidayButton:SetScript("OnClick", function(self)
-        MenuUtil.CreateContextMenu(self, function(_, root)
+        ns.OpenMenu(self, function(_, root)
             for _, k in ipairs({ "auto", "christmas", "winter", "spring", "summer", "fall", "off" }) do
                 root:CreateRadio(HOLIDAY_LABELS[k],
                     function() return (ns.db.holidayTheme or "auto") == k end,
@@ -154,7 +156,7 @@ local function buildPanel()
     tmpl:SetScript("OnEscapePressed", function(self) self:ClearFocus(); refresh() end)
 
     siteButton:SetScript("OnClick", function(self)
-        MenuUtil.CreateContextMenu(self, function(_, root)
+        ns.OpenMenu(self, function(_, root)
             for _, p in ipairs(ns.LinkPresets) do
                 root:CreateRadio(p.label,
                     function() return ns.db.linkPreset == p.key end,
@@ -199,7 +201,48 @@ function ns.InitOptions()
     end
 end
 
+-- In the game's controller mode the settings open in a window of our own:
+-- opening the game's Settings from an addon blocks the controller (Menu.lua).
+local window
+local WIN_W, WIN_H = 640, 800
+local function openWindow()
+    if not window then
+        window = CreateFrame("Frame", "ForeverBiSOptionsFrame", UIParent, "BasicFrameTemplateWithInset")
+        window:SetSize(WIN_W, WIN_H)
+        window:SetPoint("CENTER")
+        window:SetFrameStrata("HIGH")
+        window:SetToplevel(true)
+        window:EnableMouse(true)
+        window:SetMovable(true)
+        window:SetClampedToScreen(true)
+        window:RegisterForDrag("LeftButton")
+        window:SetScript("OnDragStart", window.StartMoving)
+        window:SetScript("OnDragStop", window.StopMovingOrSizing)
+        window:Hide()
+        if type(window.CloseButton) == "table" then
+            window.CloseButton:SetScript("OnClick", function() ns.CloseWindow(window) end)
+        end
+        ns.RegisterGamepadFrame(window)
+        ns.PadFollow(window, { popup = true, first = function() return panel.first end })
+    end
+    local screen = UIParent:GetHeight() or 0
+    window:SetScale(screen > 0 and math.min(1, (screen - 20) / WIN_H) or 1)
+    -- (the game's Settings takes the page back by itself when it shows it)
+    panel:SetParent(window)
+    panel:ClearAllPoints()
+    panel:SetPoint("TOPLEFT", 10, -28)
+    panel:SetPoint("BOTTOMRIGHT", -10, 10)
+    panel:Show()
+    window:Show()
+    window:Raise()
+end
+
 function ns.OpenOptions()
+    if ns.GamepadUI() and panel then
+        if not (window and window:IsShown()) then openWindow()
+        elseif not ns.PadRegrab(window) then ns.CloseWindow(window) end
+        return
+    end
     if category and Settings and Settings.OpenToCategory then
         Settings.OpenToCategory(category:GetID())
     end

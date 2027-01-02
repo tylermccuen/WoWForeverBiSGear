@@ -9,6 +9,7 @@
     curve, and the curve, scaled to your pace, gives the time left.
 ]]
 local ADDON, ns = ...
+local CreateFrame = ns.NewFrame   -- (Pad.lua)
 
 ns.MAX_LEVEL = 60
 

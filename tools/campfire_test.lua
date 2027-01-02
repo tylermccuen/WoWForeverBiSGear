@@ -351,6 +351,12 @@ for _, st in ipairs(ns.guides.fishing.steps) do if st.id == "artisan" then fart 
 check(#ns.StepPins(fart) == 5, "Artisan fishing step has Nat Pagle + 4 fish spots")
 ns.ShowStepOnMap(fart)
 check(shownMap == 1005, "Show on map opens Dustwallow Marsh (Nat Pagle) first")
+WorldMapFrame.shown, shownMap = false, nil
+local wasGamepad = root.GamepadUI
+root.GamepadUI = function() return true end
+ns.ShowStepOnMap(fart)
+check(shownMap == nil and ns.mapStep == fart, "gamepad interface: the map is left for the player to open, pins ready")
+root.GamepadUI = wasGamepad
 local f4
 for _, st in ipairs(ns.guides.fishing.steps) do if st.id == "f4" then f4 = st end end
 local fac = S.faction

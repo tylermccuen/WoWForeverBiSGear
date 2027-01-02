@@ -1,4 +1,5 @@
 local _, ns = ...
+local CreateFrame = ns.NewFrame   -- (Pad.lua)
 
 local ROW_HEIGHT = 40
 local frame, scrollChild, rows = nil, nil, {}
@@ -468,6 +469,10 @@ end
 -- Open the quest log on a quest (whichever quest log this client has)
 function ns.OpenQuestLog(q)
     if not q then return end
+    if ns.GamepadUI() then   -- opening it from here would block the controller (see Menu.lua)
+        ns.Print("You have " .. (q.title or "this quest") .. ". Open your quest log to see it.")
+        return
+    end
     local ok = false
     if q.id and QuestMapFrame_OpenToQuestDetails then
         ok = pcall(QuestMapFrame_OpenToQuestDetails, q.id)
@@ -576,9 +581,9 @@ local function createSpecBar()
             if not f then return end
             if button == "RightButton" then
                 if not f.mine then ns.RemoveSavedSpec(f.class, f.spec); ns.RefreshBrowser()
-                elseif MenuUtil and MenuUtil.CreateContextMenu then
+                else
                     -- pick your spec by hand when the talents can't tell
-                    MenuUtil.CreateContextMenu(self, function(_, root)
+                    ns.OpenMenu(self, function(_, root)
                         root:CreateTitle("Your spec")
                         for _, sp in ipairs(ns.GetSpecsForClass(f.class)) do
                             root:CreateRadio(sp, function() return f.spec == sp end, function()
@@ -662,8 +667,8 @@ local function sourceClick(self, row)
     local pins = row.quests and ns.QuestPins and ns.QuestPins(row.quests) or {}
     if #pins == 1 then
         ns.PinOnMap(pins[1].zone, pins[1].coords, pins[1].giver)
-    elseif #pins > 1 and MenuUtil and MenuUtil.CreateContextMenu then
-        MenuUtil.CreateContextMenu(self, function(_, root)
+    elseif #pins > 1 then
+        ns.OpenMenu(self, function(_, root)
             root:CreateTitle("Pin on map")
             for _, p in ipairs(pins) do
                 root:CreateButton(p.giver .. "  |cffd6cdb8(" .. p.quest .. ", " .. p.zone .. ")|r",
@@ -966,6 +971,7 @@ local function createRow(i)
     enchHit:SetPoint("TOPLEFT", row.avoid, "TOPLEFT", -2, 6)
     enchHit:SetPoint("BOTTOMRIGHT", row.avoid, "BOTTOMRIGHT", 2, -6)
     enchHit:EnableMouse(true)
+    ns.PadStop(enchHit)
     enchHit:SetScript("OnEnter", function(self)
         if row.craft then
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -1102,8 +1108,8 @@ local function createRow(i)
     haveHit:SetScript("OnLeave", function() GameTooltip:Hide() end)
     haveHit:SetScript("OnClick", function(self)
         local s = row.stock
-        if not s or not (MenuUtil and MenuUtil.CreateContextMenu) then return end
-        MenuUtil.CreateContextMenu(self, function(_, root)
+        if not s then return end
+        ns.OpenMenu(self, function(_, root)
             root:CreateTitle("Keep on hand")
             local rec = ns.ConsumeRecommended[s.kind] or 5
             for _, n in ipairs({ 1, 2, 3, 5, 10, 15, 20, 40 }) do
@@ -1753,6 +1759,7 @@ local function createCard(i)
             st.why:SetPoint("CENTER", st.num, "CENTER")
         end
         st.why:EnableMouse(true)
+        ns.PadStop(st.why)
         st.why.card, st.why.place = card, place
         st.why:SetScript("OnEnter", podiumWhyEnter)
         st.why:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -1910,6 +1917,7 @@ function ns.RefreshBrowser()
     local pp = frame.previewPane
     if pp and pp.bossView and ns.char.listMode ~= "bosses" then pp.bossView:Hide(); pp.scroll:Show() end
     ns.HideLevelingBar(pp)
+    if ns.char.listMode ~= "about" then ns.HideAboutPage(pp) end
     frame.relayout = nil
     if ns.char.listMode ~= "professions" and ns.Campfire and ns.Campfire.HideDocked then ns.Campfire.HideDocked() end
     -- under 60 the Leveling tab comes first (once), and Raid Check and Bosses
@@ -1948,6 +1956,7 @@ function ns.RefreshBrowser()
         frame.raidPane:Hide()
         for _, h in pairs(frame.headers or {}) do h:Hide() end
         setCount()
+        ns.HideAboutPage(frame.previewPane)
         frame.relayout = function() ns.ShowPreview(frame.previewPane, preview) end   -- again on every resize
         frame.relayout()
         frame.previewPane:Show()
@@ -2356,11 +2365,7 @@ end)
 ----------------------------------------------------------------------
 -- Menus
 ----------------------------------------------------------------------
-local function openMenu(owner, build)
-    if MenuUtil and MenuUtil.CreateContextMenu then
-        MenuUtil.CreateContextMenu(owner, build)
-    end
-end
+local openMenu = ns.OpenMenu   -- Menu.lua
 
 local function classMenu(owner)
     openMenu(owner, function(_, root)
@@ -2601,8 +2606,10 @@ function ns.UpdateListTabs(mode, guide)
     -- under 60: the Leveling tab shows; Raid Check and Bosses wait for 60
     local leveling = ns.IsLeveling()
     for _, info in ipairs(LIST_TABS) do if info.max and leveling then have[info.mode] = false end end
+    frame.openTab = nil
     for i, info in ipairs(LIST_TABS) do
         local tab = listTabs[i]
+        if info.mode == mode then frame.openTab = i end
         -- the Pet tab is only there for hunters; the shown tabs close up
         if info.hunter then tab:SetShown(select(2, UnitClass("player")) == "HUNTER") end
         if info.leveling then tab:SetShown(leveling) end
@@ -2853,7 +2860,7 @@ local function createFrame()
     ns.RegisterGamepadFrame(frame)
 
     if type(frame.CloseButton) == "table" then
-        frame.CloseButton:SetScript("OnClick", function() frame:Hide() end)   -- works in combat
+        frame.CloseButton:SetScript("OnClick", function() ns.CloseWindow(frame) end)   -- works in combat
     end
     -- the raid panel by the character window gives way while the browser is open
     local function sync()
@@ -3276,6 +3283,11 @@ local function createFrame()
         for _, b in ipairs({ viewButton, holidayButton, guideLink, settings }) do skinButton(b) end
     end
     frame:SetScript("OnShow", function() ns.RefreshOwned(); ns.RefreshBrowser() end)
+    ns.PadSkip(frame.resizeGrip)
+    ns.PadFollow(frame, {
+        first = function() return phaseButton end,
+        tabs = function() return listTabs, frame.openTab end,
+    })
     -- apply the saved size to the columns once
     frame:GetScript("OnSizeChanged")(frame, frame:GetWidth(), frame:GetHeight())
 end
@@ -3405,6 +3417,7 @@ local function createBossView(pane)
     model.facing = 0
     model:SetScript("OnMouseDown", function(self, button) if button == "LeftButton" then self.dragX = GetCursorPosition() end end)
     model:SetScript("OnMouseUp", function(self) self.dragX = nil end)
+    ns.PadSkip(model)
     model:SetScript("OnHide", function(self) self.dragX = nil end)
     model:SetScript("OnUpdate", function(self)
         if self.dragX and IsMouseButtonDown and not IsMouseButtonDown("LeftButton") then self.dragX = nil end
@@ -3629,29 +3642,6 @@ function ns.ShowBossPage(pane, guide)
         .. "|cff33ff33*|r drops gear from your list.")
 end
 
--- About tab: what the addon is, version, links and the patch notes
-local function mdToGame(s)
-    -- **bold** -> white, `code` -> gold
-    s = s:gsub("%*%*(.-)%*%*", "|cffffffff%1|r")
-    s = s:gsub("`(.-)`", "|cffffd100%1|r")
-    return s
-end
-
--- TL;DR of a patch note: its bold title ("**Holiday button:** a holly...")
--- or, without one, its first sentence
-local function tldr(note)
-    local title = note:match("^%*%*(.-)%*%*")
-    if title then
-        title = title:gsub(":%s*$", "")
-    else
-        title = note:match("^(.-[%.!?])%s") or note
-        title = title:gsub("%*%*", ""):gsub("`", "")
-        if #title > 90 then title = title:sub(1, 87):gsub("%s+%S*$", "") .. "..." end
-    end
-    return title
-end
-ns.PatchTLDR = tldr   -- (tools/uitest.lua)
-
 -- "1.15.8 (build 12345)": the game client the player is on, so they can see
 -- whether the lists predate their patch
 function ns.ClientVersionText()
@@ -3661,7 +3651,7 @@ function ns.ClientVersionText()
     return version .. (build and build ~= "" and (" (build " .. build .. ")") or "")
 end
 
--- When each list was checked; used on the Tier List and About tabs
+-- When each list was checked, for the Tier List tab (About.lua has its own)
 local function addDataDates(add, G, W, D)
     local info = ns.DataInfo
     if not info then return end
@@ -3827,46 +3817,6 @@ function ns.ShowTierPage(pane, guide)
     pane.dates:SetWidth(w - 4)
     pane.dates:SetText(table.concat(out, "\n"))
     child:SetHeight(y + 12 + (pane.dates:GetStringHeight() or 120))
-end
-
-function ns.ShowAboutPage(pane)
-    local w = math.max(300, (frame:GetWidth() or FULL_W) - 60)   -- (a pane's own width lags behind while resizing)
-    pane.child:SetWidth(w)
-    pane.text:SetWidth(w)
-    local G, W, D = "|cffffd100", "|cffffffff", "|cffd6cdb8"
-    local meta = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata
-    local version = meta and meta(ns.name, "Version") or "?"
-    if version == "@project-version@" then version = "development build" end
-    local out = {}
-    local function add(s) table.insert(out, s) end
-    add(G .. "Forever Best In Slot|r  " .. D .. "version " .. version .. "|r")
-    add("Best-in-slot gear (Phase 1 raid lists, with the Pre-raid lists still in the Phase menu), enchants, consumables and a raid check for every spec in WoW Forever, plus step-by-step leveling guides for every profession (the Professions tab).")
-    add(" ")
-    add(D .. "Made by|r " .. W .. "Zaibrax|r")
-    add(D .. "Download and comments:|r CurseForge, \"WoW Forever BiS Gear\"")
-    add(D .. "Report a wrong item:|r leave a comment on the CurseForge page")
-    add(D .. "Commands:|r " .. G .. "/bis|r opens this window,  " .. G .. "/bis raid|r the raid check,  "
-        .. G .. "/bis spec|r what the game says your spec is,  " .. G .. "/bis holiday|r the holiday theme,  "
-        .. G .. "/bis reset|r window size and position,  " .. G .. "/fc|r profession guides")
-    add(" ")
-    addDataDates(add, G, W, D)
-    add(" ")
-    add(G .. "Patch notes|r  " .. D .. "(the short version; full notes on CurseForge)|r")
-    local shown = 0
-    for _, v in ipairs(ns.PatchNotes or {}) do
-        shown = shown + 1
-        if shown > 12 then
-            add(" ")
-            add(D .. "Older versions: see the changelog on CurseForge or GitHub.|r")
-            break
-        end
-        add(" ")
-        add(G .. v.version .. "|r")
-        for _, n in ipairs(v.notes) do add("|cffd6cdb8-|r  " .. W .. tldr(n) .. "|r") end
-    end
-    pane.text:SetText(table.concat(out, "\n"))
-    pane.child:SetHeight((pane.text:GetStringHeight() or 400) + 20)
-    if pane.scroll and pane.scroll.SetVerticalScroll then pane.scroll:SetVerticalScroll(0) end
 end
 
 -- The pet you have out: level, loyalty, happiness, training points and its
@@ -4118,9 +4068,16 @@ function ns.OpenProfessions()
     if frame:IsShown() then ns.RefreshBrowser() else frame:Show(); frame:Raise() end
 end
 
+local refreshBrowser = ns.RefreshBrowser
+function ns.RefreshBrowser()
+    refreshBrowser()
+    ns.PadChanged()
+end
+
 function ns.ToggleBrowser()
     if not frame then createFrame() end
-    if frame:IsShown() then frame:Hide() else frame:Show(); frame:Raise() end
+    if not frame:IsShown() then frame:Show(); frame:Raise()
+    elseif not ns.PadRegrab(frame) then ns.CloseWindow(frame) end
 end
 
 function ns.SetBrowserScale(scale)

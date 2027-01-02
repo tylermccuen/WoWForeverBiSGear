@@ -29,7 +29,11 @@ local function mock(name)
     if k=="SetScript" then return function(self,ev,fn) self.__scripts[ev]=fn end end
     if k=="GetScript" then return function(self,ev) return self.__scripts[ev] end end
     if k=="Show" then return function(self) self.__shown=true; if self.__scripts.OnShow then self.__scripts.OnShow(self) end end end
-    if k=="Hide" then return function(self) self.__shown=false end end
+    if k=="Hide" then return function(self)
+      local was = self.__shown; self.__shown=false
+      if was and RUN_ONHIDE and self.__scripts.OnHide then self.__scripts.OnHide(self) end
+    end end
+    if k=="IsVisible" then return function(self) return self.__shown end end
     if k=="SetShown" then return function(self, v) if v then self:Show() else self:Hide() end end end
     if k=="IsShown" then return function(self) return self.__shown end end
     if k=="GetWidth" then return function(self) return self.__w end end
@@ -44,6 +48,22 @@ local function mock(name)
     if k=="GetStringWidth" then return function(self) return 6 * #(self.__text or "") end end
     if k=="SetParent" then return function(self, p) self.__parent = p end end
     if k=="GetParent" then return function(self) return self.__parent end end
+    -- As in the game: turning off the button under the mouse runs its OnLeave, and
+    -- turning it back on runs its OnEnter. HOVERED is the button under the mouse.
+    if k=="HookScript" then return function(self, ev, fn)
+      local old = self.__scripts[ev]
+      self.__scripts[ev] = old and function(...) old(...); fn(...) end or fn
+    end end
+    if k=="IsEnabled" then return function(self) return not self.__off end end
+    if k=="Disable" then return function(self)
+      if HOVERED == self and self.__scripts.OnLeave then self.__scripts.OnLeave(self) end
+      self.__off = true
+    end end
+    if k=="Enable" then return function(self)
+      local was = self.__off; self.__off = false
+      if was and HOVERED == self and self.__scripts.OnEnter then self.__scripts.OnEnter(self) end
+    end end
+    if k=="SetEnabled" then return function(self, on) if on then self:Enable() else self:Disable() end end end
     if k=="ClearAllPoints" then return function(self) self.__pts = nil end end
     if k=="SetPoint" then return function(self, point, rel) setAnchor(self, point, rel) end end
     if k=="SetAllPoints" then return function(self, rel) self.__pts = nil; setAnchor(self, "TOPLEFT", rel); setAnchor(self, "BOTTOMRIGHT", rel) end end
@@ -87,7 +107,7 @@ CreateAtlasMarkup = function() return "" end
 
 local ns = {}
 local events = {}
-local files = {"Core.lua","Style.lua","Data/Phases.lua","Data/DataInfo.lua","Data/Phase1Options.lua","Data/Phase1.lua","Data/Phase2.lua","Data/Crafting.lua","Data/DropRates.lua","Data/Bosses.lua","Data/Pets.lua","Data/BossTips.lua","Data/PlayerNotes.lua","Data/PatchNotes.lua","Data/Quests.lua","Items.lua","Leveling.lua","LevelTracker.lua","LinkPopup.lua","Tooltip.lua","Browser.lua","Raid.lua","Boss.lua","Quests.lua","Minimap.lua","Options.lua"}
+local files = {"Core.lua","Style.lua","Menu.lua","Pad.lua","Data/Phases.lua","Data/DataInfo.lua","Data/Phase1Options.lua","Data/Phase1.lua","Data/Phase2.lua","Data/Crafting.lua","Data/DropRates.lua","Data/Bosses.lua","Data/Pets.lua","Data/BossTips.lua","Data/PlayerNotes.lua","Data/PatchNotes.lua","Data/Quests.lua","Items.lua","Leveling.lua","LevelTracker.lua","LinkPopup.lua","Tooltip.lua","Browser.lua","Raid.lua","Boss.lua","Quests.lua","About.lua","Minimap.lua","Options.lua"}
 for _,f in ipairs(files) do assert(loadfile(f))("ForeverBestInSlot", ns) end
 local function fire(ev, ...)
   for _, f in ipairs(ALLFRAMES) do
@@ -747,7 +767,10 @@ check("Tier List tab: every spec once per role, with its date", function()
   if tp:IsShown() then error("tier pane still showing over the gear") end
   ns.char.listMode = "tiers"; ns.RefreshBrowser()
   ns.char.listMode = "about"; ns.RefreshBrowser()
-  if not (f.previewPane.text:GetText() or ""):find("How current the lists are", 1, true) then error("About has no data dates") end
+  local about = f.previewPane.about
+  for i, l in ipairs(ns.DataInfo.lists) do
+    if not (about.what[i]:GetText() == l.what and about.when[i]:GetText() == l.date) then error("About has no date for " .. l.what) end
+  end
   if not (f.dataStamp and (f.dataStamp:GetText() or ""):find("Updated", 1, true)) then error("no date stamp under the list") end
   ns.char.listMode = "ranked"; ns.RefreshBrowser()
 end)
@@ -779,9 +802,23 @@ check("About tab with patch notes (and they match CHANGELOG.md)", function()
   local f = _G.ForeverBiSFrame
   if not f:IsShown() then ns.ToggleBrowser() end
   ns.RefreshBrowser()
-  local text = f.previewPane.text:GetText() or ""
-  if not (f.previewPane:IsShown() and text:find("Patch notes", 1, true) and text:find(first, 1, true)) then error("about page wrong") end
+  local v = f.previewPane.about
+  if not (f.previewPane:IsShown() and v:IsShown() and v.rows[1].name:GetText() == first) then error("about page wrong") end
+  -- the newest version is open; a click closes it, and opens an older one
+  local function notes() local n = 0; for _, fs in ipairs(v.notes) do if fs:IsShown() then n = n + 1 end end return n end
+  if notes() ~= #ns.PatchNotes[1].notes then error(notes() .. " notes shown") end
+  v.rows[1].__scripts.OnClick(v.rows[1])
+  if notes() ~= 0 then error("the newest version didn't close") end
+  v.rows[3].__scripts.OnClick(v.rows[3])
+  if notes() ~= #ns.PatchNotes[3].notes then error("the older version didn't open") end
+  v.rows[3].__scripts.OnClick(v.rows[3]); v.rows[1].__scripts.OnClick(v.rows[1])
+  v.more.__scripts.OnClick(v.more)
+  if #v.rows ~= #ns.PatchNotes then error("not every version is listed") end
+  v.more.__scripts.OnClick(v.more)
+  for i, r in ipairs(v.rows) do if r:IsShown() ~= (i <= 7) then error("row " .. i .. " wrong after Show fewer") end end
+  -- its own page only: gone on the others
   ns.char.listMode = "ranked"; ns.RefreshBrowser()
+  if v:IsShown() then error("about page left over on the Gear tab") end
 end)
 check("hunters: a Two Hand group next to one-handers (and the reverse)", function()
   UnitFactionGroup = function() return "Alliance" end
@@ -871,11 +908,25 @@ check("celebration when a slot becomes done; holiday button", function()
   if ns.db.holidayTheme ~= "auto" then error("right-click not auto") end
   pcall(ns.Celebrate, f)   -- runs without errors in the mock
 end)
-check("patch notes TL;DR", function()
-  local a = ns.PatchTLDR('**Holiday button:** a holly button next to View turns it on.')
-  if a ~= "Holiday button" then error(a) end
-  local b = ns.PatchTLDR("Tooltips now show the drop chance. More text here.")
-  if b ~= "Tooltips now show the drop chance." then error(b) end
+check("patch notes say what changed, not just \"Fixed\"", function()
+  local function is(note, want)
+    local got = ns.PatchNoteText(note):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+    if got ~= want then error(got) end
+  end
+  is("**Fixed:** the list was from wowtbc.gg v1. It's gone.", "Fixed: The list was from wowtbc.gg v1.")
+  is("**Fixed (controller):** type `/reload`.", "Fixed (controller): Type /reload.")
+  is("**Off by default.** Turn it on in Settings. More.", "Off by default. Turn it on in Settings.")
+  is("**Icons have a border**, and a bar. More.", "Icons have a border, and a bar.")
+  is("**LB and RB switch tabs,** with buttons. More.", "LB and RB switch tabs, with buttons.")
+  is("Tooltips now show the drop chance. More text here.", "Tooltips now show the drop chance.")
+  for _, v in ipairs(ns.PatchNotes) do
+    for _, n in ipairs(v.notes) do
+      local title, text = ns.PatchNoteParts(n)
+      if not text or #text < 15 then error(v.version .. ": \"" .. (title or "?") .. "\" doesn't say what changed") end
+      if (text .. (title or "")):find("[*`]") then error(v.version .. ": markup left in: " .. text) end
+    end
+  end
+  if ns.PatchSummary({ notes = { "**Fixed:** a b.", "**Tab, redone:** c d.", "**Fixed (x):** e f." } }) ~= "2 fixes, Tab" then error("summary") end
 end)
 check("where to get it: one fact per line on Enchants / Consumables", function()
   local a = ns.SourceLines("Vendor: Beneris / Alynsia (120 Merchant's Favor)")
@@ -1530,4 +1581,233 @@ check("professions: every size, tab and view, in any order", function()
   if seen ~= 81 then error("only " .. seen .. " layouts checked") end
   cf.db.showAll = false
   ns.char.listMode = "ranked"; f:SetSize(ow, oh); ns.RefreshBrowser()
+end)
+check("about page: shows the release's version number", function()
+  -- The packager swaps its version keyword for the real number in every file, so
+  -- code that compares with the keyword itself ends up comparing with the release.
+  for line in io.lines("ForeverBestInSlot.toc") do
+    local path = line:gsub("\r", ""):gsub("\\", "/")
+    if path:match("^[^#].*%.lua$") then
+      local file = assert(io.open(path, "rb")); local src = file:read("a"); file:close()
+      if src:find("@project%-version@") then error(path .. " holds the packager's version keyword") end
+    end
+  end
+  local f = _G.ForeverBiSFrame
+  if not f:IsShown() then ns.ToggleBrowser() end
+  local old, oldMode, version = C_AddOns, ns.char.listMode, nil
+  C_AddOns = setmetatable({ GetAddOnMetadata = function() return version end }, { __index = old })
+  ns.char.listMode = "about"
+  for v, want in pairs({ ["1.15.0"] = "version 1.15.0", ["@project" .. "-version@"] = "version development build" }) do
+    version = v; ns.RefreshBrowser()
+    if not f.previewPane.about.version:GetText():lower():find(want, 1, true) then error("expected: " .. want) end
+  end
+  C_AddOns = old
+  ns.char.listMode = oldMode; ns.RefreshBrowser()
+end)
+
+check("the mouse resting on any button while the window refreshes", function()
+  local f, cf = _G.ForeverBiSFrame, ns.Campfire
+  if not f:IsShown() then ns.ToggleBrowser() end
+  cf.db.showAll = true   -- every profession's tab, learned or not
+  local oldMode = ns.char.listMode
+  local buttons = 0
+  for _, mode in ipairs({ "professions", "ranked", "tiers", "about" }) do
+    ns.char.listMode = mode; ns.RefreshBrowser()
+    for i = 1, #ALLFRAMES do
+      local b = ALLFRAMES[i]
+      if b.__scripts.OnLeave and b.__scripts.OnClick and b:IsShown() then
+        HOVERED = b; buttons = buttons + 1
+        local ok, err = pcall(function() ns.RefreshBrowser(); if mode == "professions" then cf.UpdateMain() end end)
+        HOVERED = nil
+        if not ok then error(mode .. " tab: " .. tostring(err):sub(1, 200)) end
+      end
+    end
+  end
+  if buttons < 20 then error("only " .. buttons .. " buttons tried") end
+  -- guides for professions you haven't learned stay clickable, to plan ahead
+  ns.char.listMode = "professions"; ns.RefreshBrowser()
+  for _, b in ipairs(ALLFRAMES) do
+    if b.styled == true and b.icon and b.text and b:IsShown() and not b:IsEnabled() then error("a profession tab can't be clicked") end
+  end
+  cf.db.showAll = false
+  ns.char.listMode = oldMode; ns.RefreshBrowser()
+end)
+
+-- The game's gamepad interface: an addon that opens one of the game's menus or
+-- windows gets its next protected call blocked, until a reload.
+check("gamepad interface: no game menu, settings or quest log is opened", function()
+  local f = _G.ForeverBiSFrame
+  if not f:IsShown() then ns.ToggleBrowser() end
+  local game = {}
+  local function trap(name) return function() table.insert(game, name) end end
+  local sM, sS, sQ, sG = MenuUtil, Settings.OpenToCategory, QuestMapFrame_OpenToQuestDetails, InputUtil
+  MenuUtil = { CreateContextMenu = trap("menu") }
+  Settings.OpenToCategory = trap("settings")
+  QuestMapFrame_OpenToQuestDetails = trap("quest log")
+  local gamepad = true
+  InputUtil = { IsGamepadUIEnabled = function() return gamepad end }
+  local ok, err = pcall(function()
+    local c = ns.char
+    c.listMode, c.selectedClass, c.selectedSpec, c.selectedSlot = "ranked", "HUNTER", ns.GetSpecsForClass("HUNTER")[1], "All"
+    c.selectedPhase, c.previewPhase = nil, nil
+    ns.RefreshBrowser()
+    local function button(text)
+      for _, b in ipairs(ALLFRAMES) do
+        if b.__shown ~= nil and b.__scripts.OnClick and b.styleArrow and (b:GetText() or ""):lower():find(text:lower(), 1, true) then return b end
+      end
+      error("no button " .. text)
+    end
+    local function pick(b, want)
+      b:GetScript("OnClick")(b, "LeftButton")
+      local m = _G.ForeverBiSMenu
+      if not (m and m:IsShown()) then error("no menu from " .. b:GetText()) end
+      for _, r in ipairs(m.rows) do
+        if r:IsShown() and r.entry.click and want(r.entry) then
+          r:GetScript("OnClick")(r)
+          if m:IsShown() or m.catcher:IsShown() then error("menu stayed open") end
+          return
+        end
+      end
+      error("choice missing in the menu from " .. b:GetText())
+    end
+    local spec = ns.GetSpecsForClass("HUNTER")[2]
+    pick(button(c.selectedSpec), function(e) return e.text == spec end)
+    if c.selectedSpec ~= spec then error("spec not changed") end
+    pick(button(ns.PhaseLabel(ns.LatestPhase())), function(e) return not e.checked() end)
+    if not (c.selectedPhase or c.previewPhase) then error("phase not changed") end
+    c.selectedPhase, c.previewPhase = nil, nil; ns.RefreshBrowser()
+    pick(button("Hunter"), function(e) return e.text:lower():find("mage") end)
+    if c.selectedClass ~= "MAGE" then error("class not changed") end
+    -- a tick box keeps the menu open
+    local ticked = false
+    ns.OpenMenu(f, function(_, root) root:CreateCheckbox("Tick", function() return ticked end, function() ticked = not ticked end) end)
+    local m = _G.ForeverBiSMenu
+    m.rows[1]:GetScript("OnClick")(m.rows[1])
+    if not ticked or not m:IsShown() or not m.rows[1].dot:IsShown() then error("tick box") end
+    if m.rows[2]:IsShown() then error("rows left over from the last menu") end
+    m.catcher:GetScript("OnClick")(m.catcher)
+    if m:IsShown() then error("a click outside didn't close the menu") end
+    ns.OpenOptions()
+    if not _G.ForeverBiSOptionsFrame:IsShown() then error("no settings window") end
+    ns.OpenOptions()
+    if _G.ForeverBiSOptionsFrame:IsShown() then error("settings window didn't close") end
+    ns.OpenQuestLog({ id = 1, index = 1, title = "Quest" })
+    if #game > 0 then error("opened the game's " .. table.concat(game, ", ")) end
+    -- mouse and keyboard: the game's own
+    gamepad = false
+    button("Mage"):GetScript("OnClick")(button("Mage"), "LeftButton")
+    ns.OpenOptions(); ns.OpenQuestLog({ id = 1 })
+    if table.concat(game, ",") ~= "menu,settings,quest log" then error("without a controller: " .. table.concat(game, ",")) end
+  end)
+  MenuUtil, Settings.OpenToCategory, QuestMapFrame_OpenToQuestDetails, InputUtil = sM, sS, sQ, sG
+  if not ok then error(err, 0) end
+end)
+
+-- Controller (Pad.lua), with a stand-in for the game's window manager and cursor.
+-- Every call made in combat is an error there ("action blocked").
+check("controller: windows are announced, closed, tabbed, scrolled and handed back in a fight", function()
+  local f = _G.ForeverBiSFrame
+  local sI, sG, sN, sL, sB, sC = InputUtil, GamepadMode, SmartNavigation, InCombatLockdown, SetOverrideBindingClick, ClearOverrideBindings
+  local sP = ns.Print
+  local gamepad, fight, calls, shown, back, bound = true, false, 0, {}, {}, {}
+  local said = 0
+  local function name(x) return x and x.__name or "?" end
+  local function used(what) calls = calls + 1; if fight then error(what .. " in combat", 0) end end
+  local nav = { }
+  local m = { isUIFocused = false }
+  local function focus(x)
+    if nav.active == x then return end
+    local old = nav.active
+    nav.active, nav.button = x, nil
+    if old and old.UnfocusGamepad then old:UnfocusGamepad() end
+    if x and x.FocusGamepad then x:FocusGamepad() end
+    m.isUIFocused = x ~= nil
+  end
+  local function has(x) for i, v in ipairs(shown) do if v == x then return i end end end
+  function m:FrameShown(x, _, want)
+    used("FrameShown"); if has(x) then error(name(x) .. " listed twice", 0) end
+    table.insert(shown, x); if want ~= false then focus(x) end
+  end
+  function m:HandlePopupShown(x) local b = nav.active; self:FrameShown(x); back[x] = b end
+  function m:FrameHidden(x)
+    used("FrameHidden"); local i = has(x); if not i then error(name(x) .. " wasn't listed", 0) end
+    if not x:IsShown() and not nav.lateOK then error(name(x) .. " was hidden before the game heard of it", 0) end
+    table.remove(shown, i)
+    if nav.active == x then focus(has(back[x]) and back[x] or shown[1]) end
+  end
+  m.HandlePopupHide = m.FrameHidden
+  function nav:GetActiveFrame() return self.active end
+  function nav:GetCurrentButton() return self.button end
+  function nav:SetTargetButtonForFrame(_, b) used("SetTargetButton"); self.button = b end
+  function nav:SetScrollFrameForFrame(_, s) used("SetScrollFrame"); self.scroll = s end
+  function nav:RefreshButtonGroups() used("RefreshButtonGroups") end
+  function nav:RemovePanelInfo() used("RemovePanelInfo") end
+  if f:IsShown() then ns.ToggleBrowser() end
+  RUN_ONHIDE = true
+  InputUtil = { IsGamepadUIEnabled = function() return gamepad end }
+  GamepadMode, SmartNavigation = { FrameControlsManager = m }, nav
+  InCombatLockdown = function() return fight end
+  SetOverrideBindingClick = function(_, _, key, b) used("binding"); bound[key] = b end
+  ClearOverrideBindings = function() used("bindings"); wipe(bound) end
+  ns.Print = function() said = said + 1 end
+  local function want(ok, what) if not ok then error(what, 2) end end
+  local ok, err = pcall(function()
+    ns.char.listMode = "ranked"
+    for i, tab in ipairs(f.Tabs) do tab:SetShown(i > 1) end   -- (frames start hidden here; all but Leveling)
+    ns.ToggleBrowser()
+    want(has(f) and nav.active == f, "window not announced")
+    want(nav.button and nav.button:GetText() ~= "", "cursor doesn't start on the phase button")
+    want(bound.PADLSHOULDER and bound.PADRSHOULDER, "LB / RB not bound")
+    -- RB and LB step through the tabs
+    local mode = ns.char.listMode
+    local press = function(key) local b = _G[bound[key]]; b:GetScript("OnClick")(b) end
+    press("PADRSHOULDER"); local second = ns.char.listMode
+    want(second ~= mode, "RB didn't change the tab")
+    press("PADLSHOULDER"); want(ns.char.listMode == mode, "LB didn't go back: " .. tostring(ns.char.listMode))
+    local seen, n = {}, 0
+    for _ = 2, #f.Tabs do press("PADRSHOULDER"); seen[f.openTab] = true end
+    for _ in pairs(seen) do n = n + 1 end
+    want(n == #f.Tabs - 1 and ns.char.listMode == mode, "RB doesn't go round all tabs (" .. n .. ")")
+    -- a menu takes the cursor and gives it back; B closes it
+    nav.button:GetScript("OnClick")(nav.button, "LeftButton")
+    local menu = _G.ForeverBiSMenu
+    want(nav.active == menu and nav.button and nav.button.entry.checked(), "the menu's current choice isn't selected")
+    want(not bound.PADRSHOULDER, "LB / RB still switch tabs behind a menu")
+    want(menu:SmartNavigationCloseHandler() == true and not menu:IsShown() and not menu.catcher:IsShown(), "B doesn't close the menu")
+    want(nav.active == f and bound.PADRSHOULDER, "the window didn't get the cursor back")
+    -- settings and the link box are windows on top
+    ns.OpenOptions(); want(nav.active == _G.ForeverBiSOptionsFrame, "settings window")
+    ns.OpenOptions(); want(nav.active == f, "settings window didn't give the cursor back")
+    -- the right stick gets the list the cursor is in
+    local list = ns.NewFrame("ScrollFrame", nil, f); list.GetVerticalScrollRange = function() return 100 end
+    list:Show()
+    local row = ns.NewFrame("Button", nil, list)
+    f:SmartNavigationOnSelect(row); want(nav.scroll == list, "right stick")
+    list:Hide(); f:SmartNavigationOnSelect(row); want(nav.scroll ~= list, "right stick on a hidden list")
+    -- a page change never leaves the cursor on a button that's gone
+    nav.button = row; ns.RefreshBrowser(); want(nav.button ~= row, "cursor left on a hidden button")
+    -- B closes the window
+    f:SmartNavigationCloseHandler(); want(not f:IsShown() and #shown == 0 and not next(bound), "B doesn't close the window")
+    -- a fight: everything is handed back before it starts, and nothing is called in it
+    ns.ToggleBrowser(); nav.button:GetScript("OnClick")(nav.button, "LeftButton")
+    fire("PLAYER_REGEN_DISABLED"); fight = true
+    want(#shown == 0 and not next(bound) and f:IsShown() and not menu:IsShown(), "controller not handed back")
+    want(said == 1, "no message about it")
+    ns.RefreshBrowser(); ns.ToggleBrowser(); want(not f:IsShown(), "window doesn't close in a fight")
+    ns.ToggleBrowser(); ns.OpenOptions(); ns.OpenOptions(); ns.RefreshBrowser()
+    fight = false; fire("PLAYER_REGEN_ENABLED")
+    want(#shown == 0 and f:IsShown(), "took the controller after the fight by itself")
+    ns.ToggleBrowser(); want(f:IsShown() and nav.active == f, "asking for the window again didn't bring the controller back")
+    ns.ToggleBrowser(); want(not f:IsShown() and #shown == 0, "second press didn't close it")
+    -- hidden some other way (Esc)
+    ns.ToggleBrowser(); nav.lateOK = true; f:Hide(); want(#shown == 0, "still listed after Esc"); nav.lateOK = nil
+    -- mouse and keyboard: the game's controller code isn't touched
+    gamepad = false; calls = 0
+    ns.ToggleBrowser(); ns.RefreshBrowser(); ns.ToggleBrowser()
+    want(calls == 0 and not f:IsShown(), "used without a controller")
+  end)
+  RUN_ONHIDE = nil
+  InputUtil, GamepadMode, SmartNavigation, InCombatLockdown, SetOverrideBindingClick, ClearOverrideBindings = sI, sG, sN, sL, sB, sC
+  ns.Print = sP
+  if not ok then error(err, 0) end
 end)

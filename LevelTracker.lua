@@ -31,8 +31,7 @@ local function savePos(f)
 end
 
 local function menu(owner)
-    if not (MenuUtil and MenuUtil.CreateContextMenu) then return end
-    MenuUtil.CreateContextMenu(owner, function(_, root)
+    ns.OpenMenu(owner, function(_, root)
         root:CreateTitle("Level tracker")
         root:CreateCheckbox("Lock in place", function() return cfg().locked == true end,
             function() cfg().locked = not cfg().locked end)

@@ -18,6 +18,7 @@ A Best-in-Slot browser and tooltip addon for **World of Warcraft: Forever** (int
 | Copy the source guide link | **Guide link** button at the bottom of the browser |
 | Copy a link for *any* item | `/bis link` and shift-click the item into the chat box, or `/bis link 13392` |
 | Put an item in chat / preview it | Shift-click / Ctrl-click the item icon |
+| Use it with a controller | With the game's gamepad interface on: D-pad moves, A clicks, B closes, LB / RB switch tabs, right stick scrolls. Not during a fight; open the window again afterwards |
 | Toggle minimap button | `/bis minimap` |
 | Holiday theme (Auto / On / Off) | `/bis holiday`, or Settings |
 

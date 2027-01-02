@@ -1,5 +1,17 @@
 # Forever Best In Slot
 
+## 1.16.0
+- **Controller support:** with the game's gamepad interface on (Steam Deck included), the addon's window now works like the game's own. The D-pad moves the cursor over every button, item and tick box and shows its tooltip, A clicks, B closes, and the right stick scrolls the list you're in. This is brand new, so if something doesn't work with your controller, please leave a comment on the CurseForge page.
+- **LB and RB switch tabs,** with the buttons shown at both ends of the tab row.
+- **Menus, settings, the boss window and the link box** take the cursor when they open and give it back when they close. The Raid Check and profession panels beside the game's own windows are reached with LT and RT.
+- **In a fight the controller goes back to your character,** because the game doesn't let addons use it then. The window stays open; open it again afterwards (`/bis` or its key) to get the cursor back.
+- **New About tab:** what's new comes first, and every note says what changed. The newest version is open; click an older one to read it. How current each list is and the commands sit beside it, and a button copies the link to the CurseForge page.
+- **Fixed (controller):** with the game's gamepad interface on, changing the phase, class, spec or slot could bring up "action blocked" and stop the controller working until a `/reload`. The addon now shows its own menus and its own settings window there, which should stop that. Mouse and keyboard work as before.
+- **Controller:** quest and profession map links no longer open the quest log or the map for you in the gamepad interface, because that caused the same error. A chat message tells you what to open, and the profession pins are ready on the map when you do.
+- **Fixed:** a "C stack overflow" error on the Professions tab when the mouse was over a profession you haven't learned while the window refreshed.
+- **Fixed:** the About tab said "version development build" instead of the addon's version number.
+- **Fixed:** the patch notes on the About tab often said only "Fixed", without saying what was fixed.
+
 ## 1.15.0
 - **New look:** the window now has a stone frame with gold corners, a round portrait of the spec you're looking at, and the game's own red buttons and checkboxes, so it fits in with the rest of the game. Every tab has it, and so do the profession guides. Prefer the plain game window? Turn off "Stone and gold window style" in Settings, then `/reload`.
 - **Gear tab, Top 3 view:** the podium is now one tidy row per slot, with 1st place large on the left and 2nd and 3rd beside it. Rings and trinkets show both 1st place picks. Use the View button to switch between Top 3 and the list.

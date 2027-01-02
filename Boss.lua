@@ -1,4 +1,5 @@
 local _, ns = ...
+local CreateFrame = ns.NewFrame   -- (Pad.lua)
 
 --[[
     Boss popup: clicking a boss in "Where to get it" shows a small window with
@@ -58,10 +59,10 @@ local function createWindow()
     -- close with a plain Hide(): the template's close button goes through the
     -- protected panel manager, which can be blocked in combat
     if type(win.CloseButton) == "table" then
-        win.CloseButton:SetScript("OnClick", function() win:Hide() end)
+        win.CloseButton:SetScript("OnClick", function() ns.CloseWindow(win) end)
     end
     -- right-click anywhere closes it too
-    win:SetScript("OnMouseUp", function(self, button) if button == "RightButton" then self:Hide() end end)
+    win:SetScript("OnMouseUp", function(self, button) if button == "RightButton" then ns.CloseWindow(self) end end)
 
     win.title = win:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     win.title:SetPoint("TOP", 0, -5)
@@ -80,8 +81,9 @@ local function createWindow()
     end)
     model:SetScript("OnMouseUp", function(self, button)
         self.dragX = nil
-        if button == "RightButton" then win:Hide() end
+        if button == "RightButton" then ns.CloseWindow(win) end
     end)
+    ns.PadSkip(model)
     model:SetScript("OnHide", function(self) self.dragX = nil end)
     model:SetScript("OnUpdate", function(self)
         if self.dragX and IsMouseButtonDown and not IsMouseButtonDown("LeftButton") then
@@ -97,6 +99,7 @@ local function createWindow()
     win.model = model
     -- forget the model on close so the next boss never starts from the old one
     win:HookScript("OnHide", function() model:ClearModel(); win.boss = nil end)
+    ns.PadFollow(win, { popup = true })
     local bg = model:CreateTexture(nil, "BACKGROUND")
     bg:SetAllPoints()
     bg:SetColorTexture(0, 0, 0, 0.35)

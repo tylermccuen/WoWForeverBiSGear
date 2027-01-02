@@ -4,6 +4,7 @@ local ADDON, root = ...
 local ns = root.Campfire or {}
 root.Campfire = ns
 if root.CampfireOff then return end
+local CreateFrame = root.NewFrame or CreateFrame   -- (Pad.lua)
 local C = ns.C
 
 local BACKDROP = {
@@ -558,8 +559,8 @@ function ns.LayoutTabs()
       t:SetPoint("TOPLEFT", f, "BOTTOMLEFT", 12 + col * (w + 2), 1 - row * 29)
       t:SetHeight(28)
       local sk = gg and ns.Skill(gg.skills[1]) or { known = true }
-      root.Style.SetTab(t, key == selected, key == selected or sk.known or (gg and #gg.skills > 1) or false)
-      t:Enable()   -- unlearned guides stay clickable (to plan ahead), just dimmer
+      root.Style.SetTab(t, key == selected, key == selected or sk.known or (gg and #gg.skills > 1) or false, true)
+      -- (true: unlearned guides stay clickable, to plan ahead, just dimmer)
     else
     t:SetPoint("TOPLEFT", f, "BOTTOMLEFT", 12 + col * (w + gap), 6 - row * 32)
     end
@@ -567,8 +568,7 @@ function ns.LayoutTabs()
       root.Style.SetTab(t, key == selected, key == selected or (function()
         local sk = gg and ns.Skill(gg.skills[1]) or { known = true }
         return sk.known or (gg and #gg.skills > 1) or false
-      end)())
-      t:Enable()
+      end)(), true)
     elseif t.styled == true then
       -- (styled above)
     elseif key == selected then
@@ -587,6 +587,7 @@ end
 function ns.ToggleShop(force)
   if force ~= nil then shop:SetShown(force) else shop:SetShown(not shop:IsShown()) end
   updateShop()
+  if root.PadChanged then root.PadChanged() end
 end
 
 ---------------------------------------------------------------------------
@@ -634,7 +635,7 @@ function ns.MainVisible()
   return true
 end
 
-function ns.UpdateMain()
+local function updateMain()
   if not ns.MainVisible() then return end
   local visible = tabKeys()
   local empty = (#visible == 0)
@@ -655,6 +656,11 @@ function ns.UpdateMain()
   updateTree()
   updateDetail()
   updateShop()
+end
+
+function ns.UpdateMain()
+  updateMain()
+  if root.PadChanged then root.PadChanged() end   -- controller: its buttons changed too (Pad.lua)
 end
 
 -- The "Updated" line sits at the right of the footer; when the window is too
@@ -795,7 +801,8 @@ local function build()
     t.icon:SetPoint("RIGHT", t.text, "LEFT", -4, 0)
     t:SetScript("OnClick", function() ns.selectedStep = nil; ns.detailInfo = nil; ns.smallPane = "now"; ns.ShowMain(key) end)
     t:SetScript("OnEnter", function(self) if key ~= selected then self:SetBackdropBorderColor(1, 0.82, 0, 0.9) end end)
-    t:SetScript("OnLeave", function() ns.LayoutTabs() end)
+    -- (puts the old frames' hover border back; the styled tabs light up by themselves)
+    t:SetScript("OnLeave", function(self) if self.styled ~= true then ns.LayoutTabs() end end)
     -- icon-only in the small window: the name on hover
     t:HookScript("OnEnter", function(self)
       if self.text:IsShown() then return end
@@ -1009,7 +1016,7 @@ end
 
 function ns.ToggleMain()
   if ns.MainVisible() then
-    if f.docked == true then f:GetParent():Hide() else f:Hide() end
+    if f.docked == true then root.CloseWindow(f:GetParent()) else f:Hide() end
   else
     ns.ShowMain()
   end

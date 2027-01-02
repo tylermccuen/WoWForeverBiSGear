@@ -178,15 +178,22 @@ function ns.ShowStepOnMap(step)
     for _, p in ipairs(pins) do target = ns.MapIDForZone(p.zone); if target then break end end
   end
   if not target then ns.Print("Couldn't find these zones on your map."); return end
-  if WorldMapFrame and not WorldMapFrame:IsShown() then
-    if OpenWorldMap then pcall(OpenWorldMap, target) elseif ToggleWorldMap then ToggleWorldMap() end
+  -- in the game's controller mode an addon opening the map blocks the
+  -- controller (see Menu.lua), so the player opens it
+  local gamepad = root.GamepadUI and root.GamepadUI()
+  if not gamepad then
+    if WorldMapFrame and not WorldMapFrame:IsShown() then
+      if OpenWorldMap then pcall(OpenWorldMap, target) elseif ToggleWorldMap then ToggleWorldMap() end
+    end
+    if WorldMapFrame and WorldMapFrame.SetMapID then pcall(WorldMapFrame.SetMapID, WorldMapFrame, target) end
   end
-  if WorldMapFrame and WorldMapFrame.SetMapID then pcall(WorldMapFrame.SetMapID, WorldMapFrame, target) end
   ns.RefreshMapPins()
   -- list the zones in chat so pins elsewhere aren't missed
   local zones, seen = {}, {}
   for _, p in ipairs(pins) do if not seen[p.zone] then seen[p.zone] = true; table.insert(zones, p.zone) end end
-  if #zones > 1 then ns.Print("Pins for " .. C.gold .. step.title .. C.r .. " in: " .. table.concat(zones, ", ")) end
+  if gamepad then
+    ns.Print("Open your map to see the pins for " .. C.gold .. step.title .. C.r .. " in: " .. table.concat(zones, ", "))
+  elseif #zones > 1 then ns.Print("Pins for " .. C.gold .. step.title .. C.r .. " in: " .. table.concat(zones, ", ")) end
 end
 
 function ns.InitMapPins()

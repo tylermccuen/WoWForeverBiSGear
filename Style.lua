@@ -136,7 +136,7 @@ end
 -- Gold brackets on the window's corners (the top left has the portrait)
 function S.Corners(f, size)
     size = size or 30
-    local c = CreateFrame("Frame", nil, f)
+    local c = (ns.NewFrame or CreateFrame)("Frame", nil, f)
     c:SetAllPoints()
     c:SetFrameLevel(f:GetFrameLevel() + 2)
     for _, k in ipairs({ { "TOPRIGHT", 4, 4, 1, 0, 0, 1 }, { "BOTTOMLEFT", -4, -4, 0, 1, 1, 0 }, { "BOTTOMRIGHT", 4, -4, 1, 0, 1, 0 } }) do
@@ -152,7 +152,7 @@ end
 -- A round portrait in a gold ring over the window's top left corner
 function S.Portrait(f, size)
     size = size or 58
-    local p = CreateFrame("Frame", nil, f)
+    local p = (ns.NewFrame or CreateFrame)("Frame", nil, f)
     p:SetSize(size, size)
     p:SetPoint("TOPLEFT", -12, 12)
     p:SetFrameLevel(f:GetFrameLevel() + 45)
@@ -314,8 +314,9 @@ function S.TabIcon(t, icon)
     end
 end
 
--- selected: lighter, white text. enabled false: greyed out.
-function S.SetTab(t, selected, enabled)
+-- selected: lighter, white text. enabled false: greyed out, and not clickable
+-- unless clickable is true.
+function S.SetTab(t, selected, enabled, clickable)
     if not (t and t.styled == true) then return end
     t.styleSelected = selected
     t.styleEnabled = enabled ~= false
@@ -334,5 +335,9 @@ function S.SetTab(t, selected, enabled)
         t.styleIcon:SetDesaturated(enabled == false)
         t.styleIcon:SetAlpha((selected and 1) or (enabled == false and 0.4) or 0.8)
     end
-    if t.Enable then if enabled == false then t:Disable() else t:Enable() end end
+    -- Only when it changes: turning off the button under the mouse runs its OnLeave.
+    if t.Enable then
+        local on = enabled ~= false or clickable == true
+        if t:IsEnabled() ~= on then if on then t:Enable() else t:Disable() end end
+    end
 end
