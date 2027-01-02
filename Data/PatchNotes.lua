@@ -2,6 +2,10 @@ local _, ns = ...
 
 -- Made by tools/gen_patchnotes.py from CHANGELOG.md. Don't edit by hand.
 ns.PatchNotes = {
+    { version = [=[1.16.1]=], notes = {
+        [=[**Materials are back at every window size:** the Enchants and Consumables tabs hid the materials when the window was narrower than a certain width, and 1.15.0 raised that width. They now sit beside the source, or under it when there's less room, with how many you have. In the mini window, hover an item's icon to see them.]=],
+        [=[**Easier to read where to get it:** the skill, the source and the place each have their own line, nothing is cut off, and the recipe's name isn't repeated. Materials use bigger text.]=],
+    } },
     { version = [=[1.16.0]=], notes = {
         [=[**Controller support:** with the game's gamepad interface on (Steam Deck included), the addon's window now works like the game's own. The D-pad moves the cursor over every button, item and tick box and shows its tooltip, A clicks, B closes, and the right stick scrolls the list you're in. This is brand new, so if something doesn't work with your controller, please leave a comment on the CurseForge page.]=],
         [=[**LB and RB switch tabs,** with the buttons shown at both ends of the tab row.]=],

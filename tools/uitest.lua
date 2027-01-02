@@ -356,6 +356,46 @@ check("recipe + materials on Consumables and Enchants", function()
   end
   ns.char.listMode = "bis"; ns.RefreshBrowser()
 end)
+check("materials and a clean source at every window width", function()
+  local f = _G.ForeverBiSFrame
+  if not f:IsShown() then ns.ToggleBrowser() end
+  ns.char.selectedClass, ns.char.selectedSpec, ns.char.selectedPhase = "HUNTER", "Marksmanship", 1
+  ns.char.selectedSlot, ns.char.missingOnly, ns.char.hideDone = "All", false, false
+  local function rowsNow()
+    local t = {}
+    for _, r in ipairs(ALLFRAMES) do
+      if r.__shown and type(r.enchHit) == "table" and type(r.craft) == "table" and r.craft.mats then table.insert(t, r) end
+    end
+    return t
+  end
+  for _, m in ipairs({ "enchants", "consumables" }) do
+    for _, w in ipairs({ 1040, 939, 880, 700, 620 }) do
+      f:SetSize(w, 540)
+      ns.char.listMode = m; ns.RefreshBrowser()
+      local list, where = rowsNow(), m .. " at " .. w .. ": "
+      if #list == 0 then error(where .. "no rows") end
+      for _, r in ipairs(list) do
+        if not (r.avoid.__shown and r.enchHit.__shown) then error(where .. "materials hidden") end
+        local mats, src = r.avoid:GetText(), r.source:GetText()
+        for _, x in ipairs(r.craft.mats) do
+          if not mats:find(x[2] .. " " .. x[3], 1, true) then error(where .. "missing " .. x[3]) end
+        end
+        if r.craft.recipe and src:find(r.craft.recipe, 1, true) then error(where .. "recipe name repeated: " .. src) end
+        if w < 940 and r.craft.prof and not src:find(r.craft.prof, 1, true) then error(where .. "no skill: " .. src) end
+      end
+    end
+    -- the mini window has no room for the columns: the item's tooltip has them
+    f:SetSize(400, 520); ns.RefreshBrowser()
+    local r, lines = rowsNow()[1], {}
+    local saveDbl = GameTooltip.AddDoubleLine
+    GameTooltip.AddDoubleLine = function(_, a) table.insert(lines, tostring(a)) end
+    r.icon.__scripts.OnEnter(r.icon)
+    GameTooltip.AddDoubleLine = saveDbl
+    if not table.concat(lines, "\n"):find(r.craft.mats[1][3], 1, true) then error(m .. ": no materials in the mini window's tooltip") end
+  end
+  f:SetSize(1040, 540)
+  ns.char.listMode = "bis"; ns.RefreshBrowser()
+end)
 check("boss lookup + window", function()
   local tests = {
     ["Stratholme: Baron Rivendare"] = true,
