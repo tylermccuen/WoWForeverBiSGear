@@ -29,7 +29,11 @@ local function mock(name)
     if k=="SetScript" then return function(self,ev,fn) self.__scripts[ev]=fn end end
     if k=="GetScript" then return function(self,ev) return self.__scripts[ev] end end
     if k=="Show" then return function(self) self.__shown=true; if self.__scripts.OnShow then self.__scripts.OnShow(self) end end end
-    if k=="Hide" then return function(self) self.__shown=false end end
+    if k=="Hide" then return function(self)
+      local was = self.__shown; self.__shown=false
+      if was and RUN_ONHIDE and self.__scripts.OnHide then self.__scripts.OnHide(self) end
+    end end
+    if k=="IsVisible" then return function(self) return self.__shown end end
     if k=="SetShown" then return function(self, v) if v then self:Show() else self:Hide() end end end
     if k=="IsShown" then return function(self) return self.__shown end end
     if k=="GetWidth" then return function(self) return self.__w end end
@@ -103,7 +107,7 @@ CreateAtlasMarkup = function() return "" end
 
 local ns = {}
 local events = {}
-local files = {"Core.lua","Style.lua","Menu.lua","Data/Phases.lua","Data/DataInfo.lua","Data/Phase1Options.lua","Data/Phase1.lua","Data/Phase2.lua","Data/Crafting.lua","Data/DropRates.lua","Data/Bosses.lua","Data/Pets.lua","Data/BossTips.lua","Data/PlayerNotes.lua","Data/PatchNotes.lua","Data/Quests.lua","Items.lua","Leveling.lua","LevelTracker.lua","LinkPopup.lua","Tooltip.lua","Browser.lua","Raid.lua","Boss.lua","Quests.lua","Minimap.lua","Options.lua"}
+local files = {"Core.lua","Style.lua","Menu.lua","Pad.lua","Data/Phases.lua","Data/DataInfo.lua","Data/Phase1Options.lua","Data/Phase1.lua","Data/Phase2.lua","Data/Crafting.lua","Data/DropRates.lua","Data/Bosses.lua","Data/Pets.lua","Data/BossTips.lua","Data/PlayerNotes.lua","Data/PatchNotes.lua","Data/Quests.lua","Items.lua","Leveling.lua","LevelTracker.lua","LinkPopup.lua","Tooltip.lua","Browser.lua","Raid.lua","Boss.lua","Quests.lua","Minimap.lua","Options.lua"}
 for _,f in ipairs(files) do assert(loadfile(f))("ForeverBestInSlot", ns) end
 local function fire(ev, ...)
   for _, f in ipairs(ALLFRAMES) do
@@ -1665,5 +1669,114 @@ check("gamepad interface: no game menu, settings or quest log is opened", functi
     if table.concat(game, ",") ~= "menu,settings,quest log" then error("without a controller: " .. table.concat(game, ",")) end
   end)
   MenuUtil, Settings.OpenToCategory, QuestMapFrame_OpenToQuestDetails, InputUtil = sM, sS, sQ, sG
+  if not ok then error(err, 0) end
+end)
+
+-- Controller (Pad.lua), with a stand-in for the game's window manager and cursor.
+-- Every call made in combat is an error there ("action blocked").
+check("controller: windows are announced, closed, tabbed, scrolled and handed back in a fight", function()
+  local f = _G.ForeverBiSFrame
+  local sI, sG, sN, sL, sB, sC = InputUtil, GamepadMode, SmartNavigation, InCombatLockdown, SetOverrideBindingClick, ClearOverrideBindings
+  local sP = ns.Print
+  local gamepad, fight, calls, shown, back, bound = true, false, 0, {}, {}, {}
+  local said = 0
+  local function name(x) return x and x.__name or "?" end
+  local function used(what) calls = calls + 1; if fight then error(what .. " in combat", 0) end end
+  local nav = { }
+  local m = { isUIFocused = false }
+  local function focus(x)
+    if nav.active == x then return end
+    local old = nav.active
+    nav.active, nav.button = x, nil
+    if old and old.UnfocusGamepad then old:UnfocusGamepad() end
+    if x and x.FocusGamepad then x:FocusGamepad() end
+    m.isUIFocused = x ~= nil
+  end
+  local function has(x) for i, v in ipairs(shown) do if v == x then return i end end end
+  function m:FrameShown(x, _, want)
+    used("FrameShown"); if has(x) then error(name(x) .. " listed twice", 0) end
+    table.insert(shown, x); if want ~= false then focus(x) end
+  end
+  function m:HandlePopupShown(x) local b = nav.active; self:FrameShown(x); back[x] = b end
+  function m:FrameHidden(x)
+    used("FrameHidden"); local i = has(x); if not i then error(name(x) .. " wasn't listed", 0) end
+    if not x:IsShown() and not nav.lateOK then error(name(x) .. " was hidden before the game heard of it", 0) end
+    table.remove(shown, i)
+    if nav.active == x then focus(has(back[x]) and back[x] or shown[1]) end
+  end
+  m.HandlePopupHide = m.FrameHidden
+  function nav:GetActiveFrame() return self.active end
+  function nav:GetCurrentButton() return self.button end
+  function nav:SetTargetButtonForFrame(_, b) used("SetTargetButton"); self.button = b end
+  function nav:SetScrollFrameForFrame(_, s) used("SetScrollFrame"); self.scroll = s end
+  function nav:RefreshButtonGroups() used("RefreshButtonGroups") end
+  function nav:RemovePanelInfo() used("RemovePanelInfo") end
+  if f:IsShown() then ns.ToggleBrowser() end
+  RUN_ONHIDE = true
+  InputUtil = { IsGamepadUIEnabled = function() return gamepad end }
+  GamepadMode, SmartNavigation = { FrameControlsManager = m }, nav
+  InCombatLockdown = function() return fight end
+  SetOverrideBindingClick = function(_, _, key, b) used("binding"); bound[key] = b end
+  ClearOverrideBindings = function() used("bindings"); wipe(bound) end
+  ns.Print = function() said = said + 1 end
+  local function want(ok, what) if not ok then error(what, 2) end end
+  local ok, err = pcall(function()
+    ns.char.listMode = "ranked"
+    for i, tab in ipairs(f.Tabs) do tab:SetShown(i > 1) end   -- (frames start hidden here; all but Leveling)
+    ns.ToggleBrowser()
+    want(has(f) and nav.active == f, "window not announced")
+    want(nav.button and nav.button:GetText() ~= "", "cursor doesn't start on the phase button")
+    want(bound.PADLSHOULDER and bound.PADRSHOULDER, "LB / RB not bound")
+    -- RB and LB step through the tabs
+    local mode = ns.char.listMode
+    local press = function(key) local b = _G[bound[key]]; b:GetScript("OnClick")(b) end
+    press("PADRSHOULDER"); local second = ns.char.listMode
+    want(second ~= mode, "RB didn't change the tab")
+    press("PADLSHOULDER"); want(ns.char.listMode == mode, "LB didn't go back: " .. tostring(ns.char.listMode))
+    local seen, n = {}, 0
+    for _ = 2, #f.Tabs do press("PADRSHOULDER"); seen[f.openTab] = true end
+    for _ in pairs(seen) do n = n + 1 end
+    want(n == #f.Tabs - 1 and ns.char.listMode == mode, "RB doesn't go round all tabs (" .. n .. ")")
+    -- a menu takes the cursor and gives it back; B closes it
+    nav.button:GetScript("OnClick")(nav.button, "LeftButton")
+    local menu = _G.ForeverBiSMenu
+    want(nav.active == menu and nav.button and nav.button.entry.checked(), "the menu's current choice isn't selected")
+    want(not bound.PADRSHOULDER, "LB / RB still switch tabs behind a menu")
+    want(menu:SmartNavigationCloseHandler() == true and not menu:IsShown() and not menu.catcher:IsShown(), "B doesn't close the menu")
+    want(nav.active == f and bound.PADRSHOULDER, "the window didn't get the cursor back")
+    -- settings and the link box are windows on top
+    ns.OpenOptions(); want(nav.active == _G.ForeverBiSOptionsFrame, "settings window")
+    ns.OpenOptions(); want(nav.active == f, "settings window didn't give the cursor back")
+    -- the right stick gets the list the cursor is in
+    local list = ns.NewFrame("ScrollFrame", nil, f); list.GetVerticalScrollRange = function() return 100 end
+    list:Show()
+    local row = ns.NewFrame("Button", nil, list)
+    f:SmartNavigationOnSelect(row); want(nav.scroll == list, "right stick")
+    list:Hide(); f:SmartNavigationOnSelect(row); want(nav.scroll ~= list, "right stick on a hidden list")
+    -- a page change never leaves the cursor on a button that's gone
+    nav.button = row; ns.RefreshBrowser(); want(nav.button ~= row, "cursor left on a hidden button")
+    -- B closes the window
+    f:SmartNavigationCloseHandler(); want(not f:IsShown() and #shown == 0 and not next(bound), "B doesn't close the window")
+    -- a fight: everything is handed back before it starts, and nothing is called in it
+    ns.ToggleBrowser(); nav.button:GetScript("OnClick")(nav.button, "LeftButton")
+    fire("PLAYER_REGEN_DISABLED"); fight = true
+    want(#shown == 0 and not next(bound) and f:IsShown() and not menu:IsShown(), "controller not handed back")
+    want(said == 1, "no message about it")
+    ns.RefreshBrowser(); ns.ToggleBrowser(); want(not f:IsShown(), "window doesn't close in a fight")
+    ns.ToggleBrowser(); ns.OpenOptions(); ns.OpenOptions(); ns.RefreshBrowser()
+    fight = false; fire("PLAYER_REGEN_ENABLED")
+    want(#shown == 0 and f:IsShown(), "took the controller after the fight by itself")
+    ns.ToggleBrowser(); want(f:IsShown() and nav.active == f, "asking for the window again didn't bring the controller back")
+    ns.ToggleBrowser(); want(not f:IsShown() and #shown == 0, "second press didn't close it")
+    -- hidden some other way (Esc)
+    ns.ToggleBrowser(); nav.lateOK = true; f:Hide(); want(#shown == 0, "still listed after Esc"); nav.lateOK = nil
+    -- mouse and keyboard: the game's controller code isn't touched
+    gamepad = false; calls = 0
+    ns.ToggleBrowser(); ns.RefreshBrowser(); ns.ToggleBrowser()
+    want(calls == 0 and not f:IsShown(), "used without a controller")
+  end)
+  RUN_ONHIDE = nil
+  InputUtil, GamepadMode, SmartNavigation, InCombatLockdown, SetOverrideBindingClick, ClearOverrideBindings = sI, sG, sN, sL, sB, sC
+  ns.Print = sP
   if not ok then error(err, 0) end
 end)

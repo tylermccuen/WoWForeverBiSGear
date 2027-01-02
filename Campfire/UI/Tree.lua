@@ -6,6 +6,7 @@ local ADDON, root = ...
 local ns = root.Campfire or {}
 root.Campfire = ns
 if root.CampfireOff then return end
+local CreateFrame = root.NewFrame or CreateFrame   -- (Pad.lua)
 local C = ns.C
 
 local content

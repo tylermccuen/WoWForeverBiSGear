@@ -1,4 +1,5 @@
 local _, ns = ...
+local CreateFrame = ns.NewFrame   -- (Pad.lua)
 
 --[[
     Raid check: is the character's gear ready for raiding?
@@ -688,6 +689,7 @@ local function render(view, report)
         local hit = get(view.enchHits, i, function()
             local h = CreateFrame("Frame", nil, c)
             h:EnableMouse(true)
+            ns.PadStop(h)
             h:SetScript("OnEnter", function(self) if self.e then ns.EnchantTooltip(self, self.e) end end)
             h:SetScript("OnLeave", function() GameTooltip:Hide() end)
             return h
@@ -854,7 +856,7 @@ local function createPanel()
     -- close for now (it comes back next time the character window opens)
     if type(panel.CloseButton) == "table" then
         panel.CloseButton:SetScript("OnClick", function()
-            panel:Hide()
+            ns.CloseWindow(panel)
             if ns.UpdateCompact then ns.UpdateCompact() end   -- browser moves next to the character window
         end)
     end
@@ -863,6 +865,7 @@ local function createPanel()
     title:SetText("Raid check")
     panel.view = ns.CreateRaidView(panel, -30, 12, 330)
     panel:SetScript("OnShow", function() panel.view.refresh() end)
+    ns.PadFollow(panel, { beside = true })
 end
 
 function ns.RaidPanelShown()
@@ -939,7 +942,7 @@ function ns.UpdateRaidCompanion()
         panel:SetHeight(math.max(420, (char:GetHeight() or 420) * ratio))
         panel:Show()
     elseif panel then
-        panel:Hide()
+        ns.CloseWindow(panel)
     end
     if ns.UpdateCompact then ns.UpdateCompact() end   -- the browser lines up beside it
 end

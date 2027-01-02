@@ -4,6 +4,7 @@ local ADDON, root = ...
 local ns = root.Campfire or {}
 root.Campfire = ns
 if root.CampfireOff then return end
+local CreateFrame = root.NewFrame or CreateFrame   -- (Pad.lua)
 local C = ns.C
 
 local BACKDROP = {
@@ -586,6 +587,7 @@ end
 function ns.ToggleShop(force)
   if force ~= nil then shop:SetShown(force) else shop:SetShown(not shop:IsShown()) end
   updateShop()
+  if root.PadChanged then root.PadChanged() end
 end
 
 ---------------------------------------------------------------------------
@@ -633,7 +635,7 @@ function ns.MainVisible()
   return true
 end
 
-function ns.UpdateMain()
+local function updateMain()
   if not ns.MainVisible() then return end
   local visible = tabKeys()
   local empty = (#visible == 0)
@@ -654,6 +656,11 @@ function ns.UpdateMain()
   updateTree()
   updateDetail()
   updateShop()
+end
+
+function ns.UpdateMain()
+  updateMain()
+  if root.PadChanged then root.PadChanged() end   -- controller: its buttons changed too (Pad.lua)
 end
 
 -- The "Updated" line sits at the right of the footer; when the window is too
@@ -1009,7 +1016,7 @@ end
 
 function ns.ToggleMain()
   if ns.MainVisible() then
-    if f.docked == true then f:GetParent():Hide() else f:Hide() end
+    if f.docked == true then root.CloseWindow(f:GetParent()) else f:Hide() end
   else
     ns.ShowMain()
   end

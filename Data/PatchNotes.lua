@@ -2,6 +2,12 @@ local _, ns = ...
 
 -- Made by tools/gen_patchnotes.py from CHANGELOG.md. Don't edit by hand.
 ns.PatchNotes = {
+    { version = [=[1.16.0]=], notes = {
+        [=[**Controller support:** with the game's gamepad interface on (Steam Deck included), the addon's window now works like the game's own. The D-pad moves the cursor over every button, item and tick box and shows its tooltip, A clicks, B closes, and the right stick scrolls the list you're in.]=],
+        [=[**LB and RB switch tabs,** with the buttons shown at both ends of the tab row.]=],
+        [=[**Menus, settings, the boss window and the link box** take the cursor when they open and give it back when they close. The Raid Check and profession panels beside the game's own windows are reached with LT and RT.]=],
+        [=[**In a fight the controller goes back to your character,** because the game doesn't let addons use it then. The window stays open; open it again afterwards (`/bis` or its key) to get the cursor back.]=],
+    } },
     { version = [=[1.15.1]=], notes = {
         [=[**Fixed (controller):** with the game's gamepad interface on, changing the phase, class, spec or slot could bring up "action blocked" and stop the controller working until a `/reload`. The addon now shows its own menus and its own settings window there. Mouse and keyboard work as before.]=],
         [=[**Controller:** quest and profession map links no longer open the quest log or the map for you in the gamepad interface, because that caused the same error. A chat message tells you what to open, and the profession pins are ready on the map when you do.]=],
