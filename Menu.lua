@@ -20,7 +20,7 @@ local ROW_H, PAD, MIN_MENU_W = 24, 8, 140
 local menu
 
 local function closeMenu()
-    if menu then menu:Hide(); menu.catcher:Hide(); menu.owner = nil end
+    if menu and menu:IsShown() then ns.CloseWindow(menu) end
 end
 ns.CloseMenu = closeMenu
 
@@ -56,6 +56,20 @@ local function createMenu()
     menu:Hide()
     ns.Style.Panel(menu, { 0.06, 0.05, 0.035, 0.98 })
     ns.RegisterGamepadFrame(menu)
+    -- controller: B closes it, and the cursor starts on the current choice
+    ns.PadFollow(menu, { popup = true,
+        close = function() menu:Hide(); catcher:Hide(); menu.owner = nil end,
+        first = function()
+            local first
+            for _, r in ipairs(menu.rows) do
+                local e = r:IsShown() and r.entry
+                if e and e.click then
+                    if e.kind == "radio" and e.checked() then return r end
+                    first = first or r
+                end
+            end
+            return first
+        end })
     -- goes away with the window it belongs to
     menu:SetScript("OnUpdate", function(self)
         if self.owner and not self.owner:IsVisible() then closeMenu() end
@@ -72,7 +86,7 @@ end
 local function menuRow(i)
     local r = menu.rows[i]
     if r then return r end
-    r = CreateFrame("Button", nil, menu)
+    r = ns.NewFrame("Button", nil, menu)
     r.text = r:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     r.text:SetPoint("LEFT", 24, 0)
     r.text:SetJustifyH("LEFT")
@@ -107,6 +121,7 @@ local function showOwnMenu(owner, build)
     local entries = collect(build, owner)
     if #entries == 0 then return end
     if not menu then createMenu() end
+    closeMenu()   -- (one that's still open from another button)
     local width, y = MIN_MENU_W, PAD
     for i, e in ipairs(entries) do
         local r = menuRow(i)
@@ -118,6 +133,7 @@ local function showOwnMenu(owner, build)
         r:SetHeight(h)
         y = y + h
         r:EnableMouse(e.click ~= nil)
+        ns.PadSkip(r, e.click ~= nil)   -- titles and lines aren't stops
         r.line:SetShown(e.kind == "divider")
         r.box:SetShown(e.checked ~= nil)
         r.text:ClearAllPoints()

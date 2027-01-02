@@ -1,4 +1,5 @@
 local _, ns = ...
+local CreateFrame = ns.NewFrame   -- (Pad.lua)
 
 local category
 local panel
@@ -45,6 +46,7 @@ local function buildPanel()
     local c1 = checkbox(panel, "Show BiS info on item tooltips", nil,
         function() return ns.db.showTooltip end,
         function(v) ns.db.showTooltip = v end, sub, -14)
+    panel.first = c1
     local c2 = checkbox(panel, "Only show my own class on tooltips", nil,
         function() return ns.db.tooltipOwnClass end,
         function(v) ns.db.tooltipOwnClass = v end, c1)
@@ -218,9 +220,10 @@ local function openWindow()
         window:SetScript("OnDragStop", window.StopMovingOrSizing)
         window:Hide()
         if type(window.CloseButton) == "table" then
-            window.CloseButton:SetScript("OnClick", function() window:Hide() end)
+            window.CloseButton:SetScript("OnClick", function() ns.CloseWindow(window) end)
         end
         ns.RegisterGamepadFrame(window)
+        ns.PadFollow(window, { popup = true, first = function() return panel.first end })
     end
     local screen = UIParent:GetHeight() or 0
     window:SetScale(screen > 0 and math.min(1, (screen - 20) / WIN_H) or 1)
@@ -236,7 +239,8 @@ end
 
 function ns.OpenOptions()
     if ns.GamepadUI() and panel then
-        if window and window:IsShown() then window:Hide() else openWindow() end
+        if not (window and window:IsShown()) then openWindow()
+        elseif not ns.PadRegrab(window) then ns.CloseWindow(window) end
         return
     end
     if category and Settings and Settings.OpenToCategory then

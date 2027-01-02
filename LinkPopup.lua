@@ -1,4 +1,5 @@
 local _, ns = ...
+local CreateFrame = ns.NewFrame   -- (Pad.lua)
 
 -- A small window with a pre-selected text box: press Ctrl+C to copy, the window closes itself.
 local popup
@@ -33,8 +34,8 @@ local function createPopup()
     eb:SetPoint("TOPLEFT", 22, -56)
     eb:SetAutoFocus(true)
     eb:SetFontObject("ChatFontNormal")
-    eb:SetScript("OnEscapePressed", function() f:Hide() end)
-    eb:SetScript("OnEnterPressed", function() f:Hide() end)
+    eb:SetScript("OnEscapePressed", function() ns.CloseWindow(f) end)
+    eb:SetScript("OnEnterPressed", function() ns.CloseWindow(f) end)
     -- keep the text unchanged if the user types into it
     eb:SetScript("OnTextChanged", function(self, userInput)
         if userInput and self:GetText() ~= f.url then
@@ -47,7 +48,7 @@ local function createPopup()
     eb:SetScript("OnKeyDown", function(self, key)
         if key == "C" and (IsControlKeyDown() or (IsMetaKeyDown and IsMetaKeyDown())) then
             C_Timer.After(0.05, function()
-                f:Hide()
+                ns.CloseWindow(f)
                 ns.Print("Link copied: " .. (f.url or ""))
             end)
         end
@@ -58,6 +59,7 @@ local function createPopup()
     f.hint:SetPoint("TOPLEFT", eb, "BOTTOMLEFT", -6, -8)
     f.hint:SetText("Press Ctrl+C to copy (Cmd+C on Mac), then paste it in your browser or Discord.")
 
+    ns.PadFollow(f, { popup = true })
     return f
 end
 

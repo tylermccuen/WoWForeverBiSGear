@@ -66,8 +66,8 @@ function ForeverBiS_Raid() if ns.ToggleRaidCheck then ns.ToggleRaidCheck() end e
 function ForeverBiS_Reset() if ns.ResetWindow then ns.ResetWindow() end end
 
 -- Controller: when ConsolePort is installed, let its cursor move between the
--- buttons, checkboxes and rows of our windows. (With the game's own gamepad
--- cursor, the windows already work like with a mouse.)
+-- buttons, checkboxes and rows of our windows. (The game's own gamepad
+-- interface: Pad.lua.)
 function ns.RegisterGamepadFrame(f)
     if not f then return end
     local cp = _G.ConsolePort

@@ -1,4 +1,5 @@
 local _, ns = ...
+local CreateFrame = ns.NewFrame   -- (Pad.lua)
 
 local ROW_HEIGHT = 40
 local frame, scrollChild, rows = nil, nil, {}
@@ -970,6 +971,7 @@ local function createRow(i)
     enchHit:SetPoint("TOPLEFT", row.avoid, "TOPLEFT", -2, 6)
     enchHit:SetPoint("BOTTOMRIGHT", row.avoid, "BOTTOMRIGHT", 2, -6)
     enchHit:EnableMouse(true)
+    ns.PadStop(enchHit)
     enchHit:SetScript("OnEnter", function(self)
         if row.craft then
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -1757,6 +1759,7 @@ local function createCard(i)
             st.why:SetPoint("CENTER", st.num, "CENTER")
         end
         st.why:EnableMouse(true)
+        ns.PadStop(st.why)
         st.why.card, st.why.place = card, place
         st.why:SetScript("OnEnter", podiumWhyEnter)
         st.why:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -2603,8 +2606,10 @@ function ns.UpdateListTabs(mode, guide)
     -- under 60: the Leveling tab shows; Raid Check and Bosses wait for 60
     local leveling = ns.IsLeveling()
     for _, info in ipairs(LIST_TABS) do if info.max and leveling then have[info.mode] = false end end
+    frame.openTab = nil
     for i, info in ipairs(LIST_TABS) do
         local tab = listTabs[i]
+        if info.mode == mode then frame.openTab = i end
         -- the Pet tab is only there for hunters; the shown tabs close up
         if info.hunter then tab:SetShown(select(2, UnitClass("player")) == "HUNTER") end
         if info.leveling then tab:SetShown(leveling) end
@@ -2855,7 +2860,7 @@ local function createFrame()
     ns.RegisterGamepadFrame(frame)
 
     if type(frame.CloseButton) == "table" then
-        frame.CloseButton:SetScript("OnClick", function() frame:Hide() end)   -- works in combat
+        frame.CloseButton:SetScript("OnClick", function() ns.CloseWindow(frame) end)   -- works in combat
     end
     -- the raid panel by the character window gives way while the browser is open
     local function sync()
@@ -3278,6 +3283,11 @@ local function createFrame()
         for _, b in ipairs({ viewButton, holidayButton, guideLink, settings }) do skinButton(b) end
     end
     frame:SetScript("OnShow", function() ns.RefreshOwned(); ns.RefreshBrowser() end)
+    ns.PadSkip(frame.resizeGrip)
+    ns.PadFollow(frame, {
+        first = function() return phaseButton end,
+        tabs = function() return listTabs, frame.openTab end,
+    })
     -- apply the saved size to the columns once
     frame:GetScript("OnSizeChanged")(frame, frame:GetWidth(), frame:GetHeight())
 end
@@ -3407,6 +3417,7 @@ local function createBossView(pane)
     model.facing = 0
     model:SetScript("OnMouseDown", function(self, button) if button == "LeftButton" then self.dragX = GetCursorPosition() end end)
     model:SetScript("OnMouseUp", function(self) self.dragX = nil end)
+    ns.PadSkip(model)
     model:SetScript("OnHide", function(self) self.dragX = nil end)
     model:SetScript("OnUpdate", function(self)
         if self.dragX and IsMouseButtonDown and not IsMouseButtonDown("LeftButton") then self.dragX = nil end
@@ -4057,9 +4068,16 @@ function ns.OpenProfessions()
     if frame:IsShown() then ns.RefreshBrowser() else frame:Show(); frame:Raise() end
 end
 
+local refreshBrowser = ns.RefreshBrowser
+function ns.RefreshBrowser()
+    refreshBrowser()
+    ns.PadChanged()
+end
+
 function ns.ToggleBrowser()
     if not frame then createFrame() end
-    if frame:IsShown() then frame:Hide() else frame:Show(); frame:Raise() end
+    if not frame:IsShown() then frame:Show(); frame:Raise()
+    elseif not ns.PadRegrab(frame) then ns.CloseWindow(frame) end
 end
 
 function ns.SetBrowserScale(scale)

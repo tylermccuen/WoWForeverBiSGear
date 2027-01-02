@@ -6,6 +6,8 @@ local ADDON, root = ...
 local ns = root.Campfire or {}
 root.Campfire = ns
 if root.CampfireOff then return end
+local CreateFrame = root.NewFrame or CreateFrame   -- (Pad.lua)
+local function closePanel(p) if root.CloseWindow then root.CloseWindow(p) else p:Hide() end end
 local C = ns.C
 
 local WIDTH = 270
@@ -68,7 +70,7 @@ local function build()
   close:SetPoint("TOPRIGHT", 2, 2)
   close:SetScript("OnClick", function()
     ns.db.professionPanel = false
-    p:Hide()
+    closePanel(p)
     ns.Print("Profession mini guide hidden. Type /fc panel to bring it back.")
   end)
   local St = root.Style
@@ -154,6 +156,7 @@ local function build()
   p.full = smallButton("Full guide", 100)
   p.full:SetPoint("BOTTOMRIGHT", -10, 10)
   p.full:SetScript("OnClick", function() ns.ShowMain(p.guideKey) end)
+  if root.PadFollow then root.PadFollow(p, { beside = true }) end
 end
 
 -- The craft dial: a ring showing how much of the step's crafting is left. While
@@ -377,7 +380,7 @@ function ns.UpdateProfessionPanel()
   if not (ns.db and p and p:IsShown()) then return end
   local key = p.guideKey
   local g = key and ns.guides[key]
-  if not g then p:Hide() return end
+  if not g then closePanel(p) return end
   local step = ns.CurrentStep(g)
   local skillKey = openKey or g.skills[1]
   local sk = ns.Skill(skillKey)
@@ -518,7 +521,7 @@ function ns.ShowProfessionPanel(skillKey)
   if ns.ViewingOthersProfession and ns.ViewingOthersProfession() then ns.HideProfessionPanel() return end
   openKey = skillKey or (ns.OpenProfessionKey and ns.OpenProfessionKey())
   local key = guideFor(openKey)
-  if not key then if p then p:Hide() end return end
+  if not key then if p then closePanel(p) end return end
   if not p then build() end
   p.guideKey = key
   place()
@@ -528,7 +531,7 @@ end
 
 function ns.HideProfessionPanel()
   openKey = nil
-  if p then p:Hide() end
+  if p then closePanel(p) end
 end
 
 -- for the offline test

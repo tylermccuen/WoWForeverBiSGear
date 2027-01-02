@@ -136,7 +136,7 @@ end
 -- Gold brackets on the window's corners (the top left has the portrait)
 function S.Corners(f, size)
     size = size or 30
-    local c = CreateFrame("Frame", nil, f)
+    local c = (ns.NewFrame or CreateFrame)("Frame", nil, f)
     c:SetAllPoints()
     c:SetFrameLevel(f:GetFrameLevel() + 2)
     for _, k in ipairs({ { "TOPRIGHT", 4, 4, 1, 0, 0, 1 }, { "BOTTOMLEFT", -4, -4, 0, 1, 1, 0 }, { "BOTTOMRIGHT", 4, -4, 1, 0, 1, 0 } }) do
@@ -152,7 +152,7 @@ end
 -- A round portrait in a gold ring over the window's top left corner
 function S.Portrait(f, size)
     size = size or 58
-    local p = CreateFrame("Frame", nil, f)
+    local p = (ns.NewFrame or CreateFrame)("Frame", nil, f)
     p:SetSize(size, size)
     p:SetPoint("TOPLEFT", -12, 12)
     p:SetFrameLevel(f:GetFrameLevel() + 45)
