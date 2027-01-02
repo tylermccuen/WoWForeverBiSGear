@@ -103,7 +103,7 @@ CreateAtlasMarkup = function() return "" end
 
 local ns = {}
 local events = {}
-local files = {"Core.lua","Style.lua","Menu.lua","Data/Phases.lua","Data/DataInfo.lua","Data/Phase1Options.lua","Data/Phase1.lua","Data/Phase2.lua","Data/Crafting.lua","Data/DropRates.lua","Data/Bosses.lua","Data/Pets.lua","Data/BossTips.lua","Data/PlayerNotes.lua","Data/PatchNotes.lua","Data/Quests.lua","Items.lua","Leveling.lua","LevelTracker.lua","LinkPopup.lua","Tooltip.lua","Browser.lua","Raid.lua","Boss.lua","Quests.lua","Minimap.lua","Options.lua"}
+local files = {"Core.lua","Style.lua","Menu.lua","Data/Phases.lua","Data/DataInfo.lua","Data/Phase1Options.lua","Data/Phase1.lua","Data/Phase2.lua","Data/Crafting.lua","Data/DropRates.lua","Data/Bosses.lua","Data/Pets.lua","Data/BossTips.lua","Data/PlayerNotes.lua","Data/PatchNotes.lua","Data/Quests.lua","Items.lua","Leveling.lua","LevelTracker.lua","LinkPopup.lua","Tooltip.lua","Browser.lua","Raid.lua","Boss.lua","Quests.lua","About.lua","Minimap.lua","Options.lua"}
 for _,f in ipairs(files) do assert(loadfile(f))("ForeverBestInSlot", ns) end
 local function fire(ev, ...)
   for _, f in ipairs(ALLFRAMES) do
@@ -763,7 +763,10 @@ check("Tier List tab: every spec once per role, with its date", function()
   if tp:IsShown() then error("tier pane still showing over the gear") end
   ns.char.listMode = "tiers"; ns.RefreshBrowser()
   ns.char.listMode = "about"; ns.RefreshBrowser()
-  if not (f.previewPane.text:GetText() or ""):find("How current the lists are", 1, true) then error("About has no data dates") end
+  local about = f.previewPane.about
+  for i, l in ipairs(ns.DataInfo.lists) do
+    if not (about.what[i]:GetText() == l.what and about.when[i]:GetText() == l.date) then error("About has no date for " .. l.what) end
+  end
   if not (f.dataStamp and (f.dataStamp:GetText() or ""):find("Updated", 1, true)) then error("no date stamp under the list") end
   ns.char.listMode = "ranked"; ns.RefreshBrowser()
 end)
@@ -795,9 +798,23 @@ check("About tab with patch notes (and they match CHANGELOG.md)", function()
   local f = _G.ForeverBiSFrame
   if not f:IsShown() then ns.ToggleBrowser() end
   ns.RefreshBrowser()
-  local text = f.previewPane.text:GetText() or ""
-  if not (f.previewPane:IsShown() and text:find("Patch notes", 1, true) and text:find(first, 1, true)) then error("about page wrong") end
+  local v = f.previewPane.about
+  if not (f.previewPane:IsShown() and v:IsShown() and v.rows[1].name:GetText() == first) then error("about page wrong") end
+  -- the newest version is open; a click closes it, and opens an older one
+  local function notes() local n = 0; for _, fs in ipairs(v.notes) do if fs:IsShown() then n = n + 1 end end return n end
+  if notes() ~= #ns.PatchNotes[1].notes then error(notes() .. " notes shown") end
+  v.rows[1].__scripts.OnClick(v.rows[1])
+  if notes() ~= 0 then error("the newest version didn't close") end
+  v.rows[3].__scripts.OnClick(v.rows[3])
+  if notes() ~= #ns.PatchNotes[3].notes then error("the older version didn't open") end
+  v.rows[3].__scripts.OnClick(v.rows[3]); v.rows[1].__scripts.OnClick(v.rows[1])
+  v.more.__scripts.OnClick(v.more)
+  if #v.rows ~= #ns.PatchNotes then error("not every version is listed") end
+  v.more.__scripts.OnClick(v.more)
+  for i, r in ipairs(v.rows) do if r:IsShown() ~= (i <= 7) then error("row " .. i .. " wrong after Show fewer") end end
+  -- its own page only: gone on the others
   ns.char.listMode = "ranked"; ns.RefreshBrowser()
+  if v:IsShown() then error("about page left over on the Gear tab") end
 end)
 check("hunters: a Two Hand group next to one-handers (and the reverse)", function()
   UnitFactionGroup = function() return "Alliance" end
@@ -887,11 +904,25 @@ check("celebration when a slot becomes done; holiday button", function()
   if ns.db.holidayTheme ~= "auto" then error("right-click not auto") end
   pcall(ns.Celebrate, f)   -- runs without errors in the mock
 end)
-check("patch notes TL;DR", function()
-  local a = ns.PatchTLDR('**Holiday button:** a holly button next to View turns it on.')
-  if a ~= "Holiday button" then error(a) end
-  local b = ns.PatchTLDR("Tooltips now show the drop chance. More text here.")
-  if b ~= "Tooltips now show the drop chance." then error(b) end
+check("patch notes say what changed, not just \"Fixed\"", function()
+  local function is(note, want)
+    local got = ns.PatchNoteText(note):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+    if got ~= want then error(got) end
+  end
+  is("**Fixed:** the list was from wowtbc.gg v1. It's gone.", "Fixed: The list was from wowtbc.gg v1.")
+  is("**Fixed (controller):** type `/reload`.", "Fixed (controller): Type /reload.")
+  is("**Off by default.** Turn it on in Settings. More.", "Off by default. Turn it on in Settings.")
+  is("**Icons have a border**, and a bar. More.", "Icons have a border, and a bar.")
+  is("**LB and RB switch tabs,** with buttons. More.", "LB and RB switch tabs, with buttons.")
+  is("Tooltips now show the drop chance. More text here.", "Tooltips now show the drop chance.")
+  for _, v in ipairs(ns.PatchNotes) do
+    for _, n in ipairs(v.notes) do
+      local title, text = ns.PatchNoteParts(n)
+      if not text or #text < 15 then error(v.version .. ": \"" .. (title or "?") .. "\" doesn't say what changed") end
+      if (text .. (title or "")):find("[*`]") then error(v.version .. ": markup left in: " .. text) end
+    end
+  end
+  if ns.PatchSummary({ notes = { "**Fixed:** a b.", "**Tab, redone:** c d.", "**Fixed (x):** e f." } }) ~= "2 fixes, Tab" then error("summary") end
 end)
 check("where to get it: one fact per line on Enchants / Consumables", function()
   local a = ns.SourceLines("Vendor: Beneris / Alynsia (120 Merchant's Favor)")
@@ -1564,7 +1595,7 @@ check("about page: shows the release's version number", function()
   ns.char.listMode = "about"
   for v, want in pairs({ ["1.15.0"] = "version 1.15.0", ["@project" .. "-version@"] = "version development build" }) do
     version = v; ns.RefreshBrowser()
-    if not f.previewPane.text:GetText():find(want, 1, true) then error("expected: " .. want) end
+    if not f.previewPane.about.version:GetText():lower():find(want, 1, true) then error("expected: " .. want) end
   end
   C_AddOns = old
   ns.char.listMode = oldMode; ns.RefreshBrowser()

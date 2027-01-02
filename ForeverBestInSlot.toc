@@ -37,6 +37,7 @@ Browser.lua
 Raid.lua
 Boss.lua
 Quests.lua
+About.lua
 Minimap.lua
 Options.lua
 

@@ -1914,6 +1914,7 @@ function ns.RefreshBrowser()
     local pp = frame.previewPane
     if pp and pp.bossView and ns.char.listMode ~= "bosses" then pp.bossView:Hide(); pp.scroll:Show() end
     ns.HideLevelingBar(pp)
+    if ns.char.listMode ~= "about" then ns.HideAboutPage(pp) end
     frame.relayout = nil
     if ns.char.listMode ~= "professions" and ns.Campfire and ns.Campfire.HideDocked then ns.Campfire.HideDocked() end
     -- under 60 the Leveling tab comes first (once), and Raid Check and Bosses
@@ -1952,6 +1953,7 @@ function ns.RefreshBrowser()
         frame.raidPane:Hide()
         for _, h in pairs(frame.headers or {}) do h:Hide() end
         setCount()
+        ns.HideAboutPage(frame.previewPane)
         frame.relayout = function() ns.ShowPreview(frame.previewPane, preview) end   -- again on every resize
         frame.relayout()
         frame.previewPane:Show()
@@ -3629,29 +3631,6 @@ function ns.ShowBossPage(pane, guide)
         .. "|cff33ff33*|r drops gear from your list.")
 end
 
--- About tab: what the addon is, version, links and the patch notes
-local function mdToGame(s)
-    -- **bold** -> white, `code` -> gold
-    s = s:gsub("%*%*(.-)%*%*", "|cffffffff%1|r")
-    s = s:gsub("`(.-)`", "|cffffd100%1|r")
-    return s
-end
-
--- TL;DR of a patch note: its bold title ("**Holiday button:** a holly...")
--- or, without one, its first sentence
-local function tldr(note)
-    local title = note:match("^%*%*(.-)%*%*")
-    if title then
-        title = title:gsub(":%s*$", "")
-    else
-        title = note:match("^(.-[%.!?])%s") or note
-        title = title:gsub("%*%*", ""):gsub("`", "")
-        if #title > 90 then title = title:sub(1, 87):gsub("%s+%S*$", "") .. "..." end
-    end
-    return title
-end
-ns.PatchTLDR = tldr   -- (tools/uitest.lua)
-
 -- "1.15.8 (build 12345)": the game client the player is on, so they can see
 -- whether the lists predate their patch
 function ns.ClientVersionText()
@@ -3661,7 +3640,7 @@ function ns.ClientVersionText()
     return version .. (build and build ~= "" and (" (build " .. build .. ")") or "")
 end
 
--- When each list was checked; used on the Tier List and About tabs
+-- When each list was checked, for the Tier List tab (About.lua has its own)
 local function addDataDates(add, G, W, D)
     local info = ns.DataInfo
     if not info then return end
@@ -3827,47 +3806,6 @@ function ns.ShowTierPage(pane, guide)
     pane.dates:SetWidth(w - 4)
     pane.dates:SetText(table.concat(out, "\n"))
     child:SetHeight(y + 12 + (pane.dates:GetStringHeight() or 120))
-end
-
-function ns.ShowAboutPage(pane)
-    local w = math.max(300, (frame:GetWidth() or FULL_W) - 60)   -- (a pane's own width lags behind while resizing)
-    pane.child:SetWidth(w)
-    pane.text:SetWidth(w)
-    local G, W, D = "|cffffd100", "|cffffffff", "|cffd6cdb8"
-    local meta = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata
-    local version = meta and meta(ns.name, "Version") or "?"
-    -- (not the packager's whole keyword: it would be swapped for the version here too)
-    if version:sub(1, 1) == "@" then version = "development build" end
-    local out = {}
-    local function add(s) table.insert(out, s) end
-    add(G .. "Forever Best In Slot|r  " .. D .. "version " .. version .. "|r")
-    add("Best-in-slot gear (Phase 1 raid lists, with the Pre-raid lists still in the Phase menu), enchants, consumables and a raid check for every spec in WoW Forever, plus step-by-step leveling guides for every profession (the Professions tab).")
-    add(" ")
-    add(D .. "Made by|r " .. W .. "Zaibrax|r")
-    add(D .. "Download and comments:|r CurseForge, \"WoW Forever BiS Gear\"")
-    add(D .. "Report a wrong item:|r leave a comment on the CurseForge page")
-    add(D .. "Commands:|r " .. G .. "/bis|r opens this window,  " .. G .. "/bis raid|r the raid check,  "
-        .. G .. "/bis spec|r what the game says your spec is,  " .. G .. "/bis holiday|r the holiday theme,  "
-        .. G .. "/bis reset|r window size and position,  " .. G .. "/fc|r profession guides")
-    add(" ")
-    addDataDates(add, G, W, D)
-    add(" ")
-    add(G .. "Patch notes|r  " .. D .. "(the short version; full notes on CurseForge)|r")
-    local shown = 0
-    for _, v in ipairs(ns.PatchNotes or {}) do
-        shown = shown + 1
-        if shown > 12 then
-            add(" ")
-            add(D .. "Older versions: see the changelog on CurseForge or GitHub.|r")
-            break
-        end
-        add(" ")
-        add(G .. v.version .. "|r")
-        for _, n in ipairs(v.notes) do add("|cffd6cdb8-|r  " .. W .. tldr(n) .. "|r") end
-    end
-    pane.text:SetText(table.concat(out, "\n"))
-    pane.child:SetHeight((pane.text:GetStringHeight() or 400) + 20)
-    if pane.scroll and pane.scroll.SetVerticalScroll then pane.scroll:SetVerticalScroll(0) end
 end
 
 -- The pet you have out: level, loyalty, happiness, training points and its

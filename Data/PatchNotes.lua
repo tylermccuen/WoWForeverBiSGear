@@ -3,10 +3,12 @@ local _, ns = ...
 -- Made by tools/gen_patchnotes.py from CHANGELOG.md. Don't edit by hand.
 ns.PatchNotes = {
     { version = [=[1.15.1]=], notes = {
+        [=[**New About tab:** what's new comes first, and every note says what changed. The newest version is open; click an older one to read it. How current each list is and the commands sit beside it, and a button copies the link to the CurseForge page.]=],
         [=[**Fixed (controller):** with the game's gamepad interface on, changing the phase, class, spec or slot could bring up "action blocked" and stop the controller working until a `/reload`. The addon now shows its own menus and its own settings window there. Mouse and keyboard work as before.]=],
         [=[**Controller:** quest and profession map links no longer open the quest log or the map for you in the gamepad interface, because that caused the same error. A chat message tells you what to open, and the profession pins are ready on the map when you do.]=],
         [=[**Fixed:** a "C stack overflow" error on the Professions tab when the mouse was over a profession you haven't learned while the window refreshed.]=],
         [=[**Fixed:** the About tab said "version development build" instead of the addon's version number.]=],
+        [=[**Fixed:** the patch notes on the About tab often said only "Fixed", without saying what was fixed.]=],
     } },
     { version = [=[1.15.0]=], notes = {
         [=[**New look:** the window now has a stone frame with gold corners, a round portrait of the spec you're looking at, and the game's own red buttons and checkboxes, so it fits in with the rest of the game. Every tab has it, and so do the profession guides. Prefer the plain game window? Turn off "Stone and gold window style" in Settings, then `/reload`.]=],
